@@ -30,7 +30,7 @@ def main():
     if min(args.batch_size, args.iterations, *args.workers) < 1:
         parser.error("dimensions positives requises")
     config = yaml.safe_load(
-        (Path(__file__).resolve().parents[1] / "configs/ppo_phase4_vectorized.yaml").read_text(
+        (Path(__file__).resolve().parents[1] / "configs/socle_universel.yaml").read_text(
             encoding="utf-8"
         )
     )

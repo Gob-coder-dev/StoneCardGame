@@ -11,7 +11,7 @@ from samstone_rl.training.deck_evolution import RankedCandidate
 from .store import MatchRecord
 
 
-def write_phase_six_report(
+def write_deck_search_report(
     output_directory: str | Path,
     god_id: str,
     ranking: Iterable[RankedCandidate],
@@ -54,11 +54,11 @@ def write_phase_six_report(
         ],
         "card_usage": dict(sorted(usage.items(), key=lambda item: (-item[1], item[0]))),
     }
-    temporary = output / f"phase6_{god_id}.json.tmp"
-    target = output / f"phase6_{god_id}.json"
+    temporary = output / f"deck_search_{god_id}.json.tmp"
+    target = output / f"deck_search_{god_id}.json"
     temporary.write_text(json.dumps(payload, indent=2), encoding="utf-8")
     temporary.replace(target)
-    csv_target = output / f"phase6_{god_id}.csv"
+    csv_target = output / f"deck_search_{god_id}.csv"
     csv_temporary = csv_target.with_suffix(csv_target.suffix + ".tmp")
     with csv_temporary.open("w", encoding="utf-8", newline="") as stream:
         writer = csv.writer(stream)

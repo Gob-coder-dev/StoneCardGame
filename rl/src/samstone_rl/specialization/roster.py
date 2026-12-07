@@ -7,8 +7,9 @@ from pathlib import Path
 from typing import Any
 
 from samstone_rl.utils.certification import require_certified
-from samstone_rl.utils.checkpoints import file_checksum, load_checkpoint
+from samstone_rl.utils.checkpoints import atomic_text, file_checksum, load_checkpoint
 from samstone_rl.utils.provenance import provenance
+from samstone_rl.utils.run_layout import artifact_path
 
 BOSS_GODS = ("veskar", "nerava", "kharun", "ilyr", "sylkha", "enigma")
 
@@ -29,16 +30,19 @@ class BossDeck:
 class BossRoster:
     catalog_checksum: str
     policy_checksum: str
-    phase5_checkpoint: str
+    self_play_checkpoint: str
     decks: tuple[BossDeck, ...]
     source_checksums: dict[str, str]
     engine_checksum: str
+    pilot: bool = False
+    schema_version: int = 3
 
     @classmethod
     def load(cls, path: str | Path) -> BossRoster:
         source = Path(path).resolve()
         payload = json.loads(source.read_text(encoding="utf-8"))
-        if payload.get("schema_version") != 2:
+        version = payload.get("schema_version")
+        if version not in (2, 3):
             raise ValueError("version de registre de boss incompatible")
         decks = tuple(
             BossDeck(
@@ -53,10 +57,12 @@ class BossRoster:
         roster = cls(
             str(payload["catalog_checksum"]),
             str(payload["policy_checksum"]),
-            str(payload["phase5_checkpoint"]),
+            str(payload["phase5_checkpoint" if version == 2 else "self_play_checkpoint"]),
             decks,
             {str(key): str(value) for key, value in payload["source_checksums"].items()},
             str(payload["engine_checksum"]),
+            payload.get("pilot") is True,
+            version,
         )
         roster.validate()
         return roster
@@ -67,7 +73,7 @@ class BossRoster:
         if not self.catalog_checksum or not self.policy_checksum or not self.engine_checksum:
             raise ValueError("checksums catalogue/politique absents")
         if len(self.source_checksums) != len(BOSS_GODS):
-            raise ValueError("les six rapports de phase 6 sont requis")
+            raise ValueError("les six rapports de recherche de decks sont requis")
         for item in self.decks:
             if len(item.stone_ids) != 8 or not item.deck_hash:
                 raise ValueError(f"deck invalide pour {item.god_id}")
@@ -84,41 +90,64 @@ class BossRoster:
 
     def to_dict(self) -> dict[str, Any]:
         return {
-            "schema_version": 2,
+            "schema_version": self.schema_version,
             "engine_checksum": self.engine_checksum,
             "catalog_checksum": self.catalog_checksum,
             "policy_checksum": self.policy_checksum,
-            "phase5_checkpoint": self.phase5_checkpoint,
+            (
+                "phase5_checkpoint" if self.schema_version == 2 else "self_play_checkpoint"
+            ): self.self_play_checkpoint,
             "decks": [item.to_dict() for item in self.decks],
             "source_checksums": dict(sorted(self.source_checksums.items())),
+            **({"pilot": True} if self.pilot else {}),
         }
 
 
+def require_pilot_source(checkpoint: dict) -> None:
+    current = provenance()
+    recorded = checkpoint.get("provenance", {})
+    if not checkpoint.get("self_play") or any(
+        recorded.get(key) != current[key]
+        for key in ("schema", "content", "game_rules", "feature_schema")
+    ):
+        raise ValueError(
+            "la politique pilote doit provenir de le self-play et des regles actuelles"
+        )
+
+
 def build_boss_roster(
-    reports_directory: str | Path, phase5_checkpoint: str | Path, output_path: str | Path
+    reports_directory: str | Path,
+    self_play_checkpoint: str | Path,
+    output_path: str | Path,
+    *,
+    pilot: bool = False,
+    reuse: bool = False,
 ) -> BossRoster:
     reports = Path(reports_directory).resolve()
-    checkpoint = Path(phase5_checkpoint).resolve()
+    checkpoint = Path(self_play_checkpoint).resolve()
     if not checkpoint.is_file():
         raise FileNotFoundError(checkpoint)
-    require_certified(load_checkpoint(checkpoint), "phase5", provenance())
+    source = load_checkpoint(checkpoint)
+    if pilot:
+        require_pilot_source(source)
+    else:
+        require_certified(source, "self_play", provenance())
     policy_checksum = file_checksum(checkpoint)
     decks: list[BossDeck] = []
     catalog_checksums: set[str] = set()
     engine_checksums: set[str] = set()
     source_checksums: dict[str, str] = {}
     for god_id in BOSS_GODS:
-        path = reports / f"phase6_gate_{god_id}.json"
+        path = artifact_path(reports, f"deck_search_gate_{god_id}.json")
         if not path.is_file():
             raise FileNotFoundError(path)
         payload = json.loads(path.read_text(encoding="utf-8"))
         if (
             payload.get("version") != 1
             or payload.get("god_id") != god_id
-            or not payload.get("official")
-            or not payload.get("passed")
+            or (not pilot and (not payload.get("official") or not payload.get("passed")))
         ):
-            raise ValueError(f"rapport phase 6 non officiel ou refuse: {god_id}")
+            raise ValueError(f"rapport recherche de decks non officiel ou refuse: {god_id}")
         if payload.get("policy_checksum") != policy_checksum:
             raise ValueError(f"politique differente dans le rapport {god_id}")
         thresholds = payload.get("thresholds", {})
@@ -127,8 +156,11 @@ def build_boss_roster(
         finalists = [
             item
             for item in payload.get("finalists", [])
-            if item["win_rate"] >= minimum_win_rate
-            and item["worst_matchup_win_rate"] >= minimum_matchup
+            if pilot
+            or (
+                item["win_rate"] >= minimum_win_rate
+                and item["worst_matchup_win_rate"] >= minimum_matchup
+            )
         ]
         if not finalists:
             raise ValueError(f"aucun deck finaliste admissible pour {god_id}")
@@ -163,11 +195,27 @@ def build_boss_roster(
         tuple(decks),
         source_checksums,
         engine_checksums.pop(),
+        pilot,
     )
     roster.validate()
     target = Path(output_path).resolve()
+    if reuse and target.is_file():
+        existing = BossRoster.load(target)
+        if any(
+            getattr(existing, key) != getattr(roster, key)
+            for key in (
+                "catalog_checksum",
+                "policy_checksum",
+                "decks",
+                "source_checksums",
+                "engine_checksum",
+                "pilot",
+            )
+        ):
+            raise ValueError(
+                "le registre existant utilise des resultats differents; choisir un nouveau dossier"
+            )
+        return existing
     target.parent.mkdir(parents=True, exist_ok=True)
-    temporary = target.with_suffix(target.suffix + ".tmp")
-    temporary.write_text(json.dumps(roster.to_dict(), indent=2), encoding="utf-8")
-    temporary.replace(target)
+    atomic_text(target, json.dumps(roster.to_dict(), indent=2))
     return roster

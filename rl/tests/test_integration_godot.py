@@ -23,7 +23,7 @@ from samstone_rl.evaluation import (
 )
 from samstone_rl.models.actor_critic import ActorCritic
 from samstone_rl.opponents import CheckpointOpponent, GodotProfileOpponent
-from samstone_rl.training.ppo_cleanrl import PPOTrainer
+from samstone_rl.training.foundation import PPOTrainer
 
 
 @pytest.mark.skipif(not os.environ.get("GODOT_BIN"), reason="GODOT_BIN non defini")
@@ -159,8 +159,8 @@ def test_godot_catalog_validation_and_batch_protocol():
 
 
 @pytest.mark.skipif(not os.environ.get("GODOT_BIN"), reason="GODOT_BIN non defini")
-def test_phase_six_reference_decks_are_accepted_by_godot():
-    config_path = Path(__file__).resolve().parents[1] / "configs" / "deck_evolution.yaml"
+def test_deck_search_reference_decks_are_accepted_by_godot():
+    config_path = Path(__file__).resolve().parents[1] / "configs" / "recherche_decks.yaml"
     config = yaml.safe_load(config_path.read_text(encoding="utf-8"))
     bridge = GodotProcess()
     try:
@@ -273,7 +273,7 @@ def test_batched_deck_evaluator_runs_policy_on_both_sides(tmp_path):
 
 
 @pytest.mark.skipif(not os.environ.get("GODOT_BIN"), reason="GODOT_BIN non defini")
-def test_phase_six_cli_pilot_end_to_end(tmp_path):
+def test_deck_search_cli_pilot_end_to_end(tmp_path):
     root = Path(__file__).resolve().parents[1]
     checkpoint_path = tmp_path / "policy.pt"
     model = ActorCritic(929, 128, 16)
@@ -320,7 +320,7 @@ def test_phase_six_cli_pilot_end_to_end(tmp_path):
 
     command = [
         sys.executable,
-        str(root / "scripts" / "run_deck_evolution.py"),
+        str(root / "scripts" / "search_decks.py"),
         "veskar",
         str(checkpoint_path),
         "--config",
@@ -336,8 +336,8 @@ def test_phase_six_cli_pilot_end_to_end(tmp_path):
     assert completed.returncode == 0, completed.stdout + completed.stderr
     assert (output / "state_veskar.json").is_file()
     assert (output / "matches.sqlite3").is_file()
-    assert (output / "reports" / "phase6_veskar.json").is_file()
-    assert (output / "reports" / "phase6_gate_veskar.json").is_file()
+    assert (output / "reports" / "deck_search_veskar.json").is_file()
+    assert (output / "reports" / "deck_search_gate_veskar.json").is_file()
     with sqlite3.connect(output / "matches.sqlite3") as connection:
         match_count = int(connection.execute("SELECT COUNT(*) FROM matches").fetchone()[0])
         action_count = int(connection.execute("SELECT COUNT(*) FROM match_actions").fetchone()[0])
@@ -405,9 +405,7 @@ def test_phase_six_cli_pilot_end_to_end(tmp_path):
 @pytest.mark.skipif(not os.environ.get("GODOT_BIN"), reason="GODOT_BIN non defini")
 def test_short_ppo_run_writes_metrics_evaluation_and_atomic_checkpoint(tmp_path):
     root = Path(__file__).resolve().parents[1]
-    config = yaml.safe_load(
-        (root / "configs" / "ppo_phase4_tactical.yaml").read_text(encoding="utf-8")
-    )
+    config = yaml.safe_load((root / "configs" / "socle_tactique.yaml").read_text(encoding="utf-8"))
     config["output_dir"] = str(tmp_path / "ppo_run")
     config["environment"].update({"backend": "godot", "evaluation_backend": "godot"})
     config["environment"]["scenarios"] = config["environment"]["scenarios"][:1]
@@ -454,9 +452,7 @@ def test_short_ppo_run_writes_metrics_evaluation_and_atomic_checkpoint(tmp_path)
 @pytest.mark.skipif(not os.environ.get("GODOT_BIN"), reason="GODOT_BIN non defini")
 def test_vectorized_ppo_collects_from_four_godot_environments(tmp_path):
     root = Path(__file__).resolve().parents[1]
-    config = yaml.safe_load(
-        (root / "configs" / "ppo_phase4_tactical.yaml").read_text(encoding="utf-8")
-    )
+    config = yaml.safe_load((root / "configs" / "socle_tactique.yaml").read_text(encoding="utf-8"))
     config["output_dir"] = str(tmp_path / "ppo_vectorized_run")
     config["environment"].update({"backend": "godot", "evaluation_backend": "godot"})
     config["environment"]["scenarios"] = config["environment"]["scenarios"][:1]
@@ -502,9 +498,7 @@ def test_vectorized_ppo_collects_from_four_godot_environments(tmp_path):
 @pytest.mark.skipif(not os.environ.get("GODOT_BIN"), reason="GODOT_BIN non defini")
 def test_fast_python_training_is_evaluated_by_vectorized_godot_oracles(tmp_path):
     root = Path(__file__).resolve().parents[1]
-    config = yaml.safe_load(
-        (root / "configs" / "ppo_phase4_tactical.yaml").read_text(encoding="utf-8")
-    )
+    config = yaml.safe_load((root / "configs" / "socle_tactique.yaml").read_text(encoding="utf-8"))
     config["output_dir"] = str(tmp_path / "ppo_fast_run")
     config["environment"]["scenarios"] = config["environment"]["scenarios"][:2]
     config["ppo"].update(
@@ -555,11 +549,9 @@ def test_fast_python_training_is_evaluated_by_vectorized_godot_oracles(tmp_path)
 
 
 @pytest.mark.skipif(not os.environ.get("GODOT_BIN"), reason="GODOT_BIN non defini")
-def test_official_phase_four_config_runs_and_records_its_first_stage(tmp_path):
+def test_official_foundation_config_runs_and_records_its_first_stage(tmp_path):
     root = Path(__file__).resolve().parents[1]
-    config = yaml.safe_load(
-        (root / "configs" / "ppo_phase4_tactical.yaml").read_text(encoding="utf-8")
-    )
+    config = yaml.safe_load((root / "configs" / "socle_tactique.yaml").read_text(encoding="utf-8"))
     config["output_dir"] = str(tmp_path / "ppo_progressive_run")
     config["environment"]["scenarios"] = config["environment"]["scenarios"][:2]
     config["ppo"].update(
@@ -586,7 +578,7 @@ def test_official_phase_four_config_runs_and_records_its_first_stage(tmp_path):
             "snapshot_every_updates": 0,
         }
     )
-    config_path = tmp_path / "ppo_phase4_smoke.yaml"
+    config_path = tmp_path / "ppo_foundation_smoke.yaml"
     config_path.write_text(yaml.safe_dump(config), encoding="utf-8")
 
     trainer = PPOTrainer(config_path)
@@ -609,9 +601,7 @@ def test_official_phase_four_config_runs_and_records_its_first_stage(tmp_path):
 @pytest.mark.skipif(not os.environ.get("GODOT_BIN"), reason="GODOT_BIN non defini")
 def test_adaptive_god_sampling_is_logged_by_vectorized_ppo(tmp_path):
     root = Path(__file__).resolve().parents[1]
-    config = yaml.safe_load(
-        (root / "configs" / "ppo_phase4_tactical.yaml").read_text(encoding="utf-8")
-    )
+    config = yaml.safe_load((root / "configs" / "socle_tactique.yaml").read_text(encoding="utf-8"))
     config["output_dir"] = str(tmp_path / "ppo_adaptive_run")
     config["environment"].update({"backend": "godot", "evaluation_backend": "godot"})
     config["environment"]["scenarios"] = config["environment"]["scenarios"][:2]

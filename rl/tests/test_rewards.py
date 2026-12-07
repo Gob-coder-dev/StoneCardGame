@@ -11,7 +11,7 @@ from samstone_rl.envs.samstone_env import RewardScheme, SamStoneEnv
 from samstone_rl.opponents import RandomOpponent
 
 ROOT = Path(__file__).parents[1]
-CONFIG = ROOT / "configs/ppo_phase4_vectorized.yaml"
+CONFIG = ROOT / "configs/socle_universel.yaml"
 GODS = ("veskar", "nerava", "kharun", "ilyr", "sylkha", "enigma")
 
 
@@ -106,9 +106,9 @@ def test_shaping_scope_is_immutable_and_preserves_defaults_for_other_gods():
 def test_scoped_shaping_matches_scalar_and_batch_for_whole_games(agent, god):
     scenario = next(
         s
-        for s in yaml.safe_load((ROOT / "configs/ppo_phase4_vectorized.yaml").read_text())[
-            "environment"
-        ]["scenarios"]
+        for s in yaml.safe_load((ROOT / "configs/socle_universel.yaml").read_text())["environment"][
+            "scenarios"
+        ]
         if s["god"] == god
     )
     options = {

@@ -15,6 +15,7 @@ from samstone_rl.utils.certification import certify_checkpoint
 from samstone_rl.utils.checkpoints import file_checksum, save_checkpoint
 from samstone_rl.utils.checkpoints import load_checkpoint as read_checkpoint
 from samstone_rl.utils.rules_compatibility import noncombat_change_proof, rules_sources
+from samstone_rl.utils.run_layout import CHECKPOINT_SCHEMA, accepts_layout_migration
 
 
 class CheckpointMixin:
@@ -74,7 +75,7 @@ class CheckpointMixin:
             "best_win_rate": self.best_win_rate,
             "best_stage_index": self.best_stage_index,
             "config": self.config,
-            "checkpoint_schema": 2,
+            "checkpoint_schema": CHECKPOINT_SCHEMA,
             "policy_spec": policy_spec(self.config),
             "profile_backend": self.config.get("environment", {}).get("profile_backend", "python"),
             "weight_source": getattr(self, "_weight_source", None),
@@ -89,10 +90,10 @@ class CheckpointMixin:
             },
             **self._checkpoint_extra(),
         }
-        if self._phase4_auto_enabled:
+        if self._foundation_auto_enabled:
             from copy import deepcopy
 
-            payload["phase4_automation"] = deepcopy(self._phase4_auto)
+            payload["foundation_automation"] = deepcopy(self._foundation_auto)
         if self.auxiliary_head is not None:
             assert self.auxiliary_optimizer is not None
             payload["auxiliary"] = {
@@ -104,8 +105,10 @@ class CheckpointMixin:
             payload["rng"]["torch_cuda"] = torch.cuda.get_rng_state_all()
         if self.device.type == "privateuseone":
             payload = self._checkpoint_to_cpu(payload)
-        if name in ("phase4_validated.pt", "phase5_validated.pt"):
-            certify_checkpoint(payload, name.split("_")[0], evaluation, self._evaluation_manifest())
+        if name in ("foundation_validated.pt", "self_play_validated.pt"):
+            certify_checkpoint(
+                payload, name.removesuffix("_validated.pt"), evaluation, self._evaluation_manifest()
+            )
         save_checkpoint(target, payload)
 
     def load_checkpoint(
@@ -121,6 +124,10 @@ class CheckpointMixin:
         # Loading on CPU is portable; load_state_dict then copies tensors to
         # the model and optimizer device.
         checkpoint = read_checkpoint(checkpoint_path)
+        layout_migration = load_training_state and accepts_layout_migration(
+            checkpoint, self.provenance
+        )
+        self._layout_migration = layout_migration
         source_change = None
         noncombat_proof = None
         if load_training_state:
@@ -155,7 +162,11 @@ class CheckpointMixin:
                 if not (
                     compatible_sources
                     and ("game_rules" not in changed or noncombat_proof is not None)
-                    and ("python_source" not in changed or allow_python_source_change)
+                    and (
+                        "python_source" not in changed
+                        or allow_python_source_change
+                        or layout_migration
+                    )
                 ):
                     detail = (
                         "seul le code Python differe; apres verification des changements, "
@@ -171,6 +182,8 @@ class CheckpointMixin:
                     "previous": saved,
                     "current": self.provenance,
                 }
+                if layout_migration:
+                    source_change["migration"] = "run_layout_v3"
             saved_oracle = checkpoint.get("oracle_manifest")
             if saved_oracle is not None and saved_oracle != self._evaluation_manifest():
                 current_oracle = self._evaluation_manifest()
@@ -306,7 +319,7 @@ class CheckpointMixin:
         if source_change is not None:
             self.tracker.update_manifest(extra={"resume_source_change": source_change})
         self._noncombat_source_migration = noncombat_proof
-        self._restore_phase_four_automation(checkpoint, criteria_changed)
+        self._restore_foundation_automation(checkpoint, criteria_changed)
         return checkpoint
 
     @staticmethod

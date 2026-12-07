@@ -15,11 +15,12 @@ from samstone_rl.specialization.gate import (
     judge_specialist,
     validate_boss_roster,
 )
+from samstone_rl.specialization.ladder import BossLadderTrainer
 from samstone_rl.specialization.roster import file_checksum
 from samstone_rl.specialization.trainer import BossSpecialistTrainer
 
 
-def _validated_phase5(path: Path, hidden: int = 16) -> None:
+def _validated_self_play(path: Path, hidden: int = 16) -> None:
     model_config = {"architecture": "tactical_actor_critic", "hidden_dim": hidden}
     model = build_policy({"model": model_config})
     torch.save(
@@ -34,9 +35,9 @@ def _validated_phase5(path: Path, hidden: int = 16) -> None:
                     "completed": True,
                     "awaiting_final_validation": False,
                 },
-                "phase5": {"completed": True},
+                "self_play": {"completed": True},
             },
-            "phase5",
+            "self_play",
         ),
         path,
     )
@@ -46,7 +47,7 @@ def _build_roster(tmp_path: Path, checkpoint: Path) -> BossRoster:
     reports = tmp_path / "reports"
     reports.mkdir()
     scenarios = yaml.safe_load(
-        (Path(__file__).resolve().parents[1] / "configs" / "ppo_self_play_v2.yaml").read_text(
+        (Path(__file__).resolve().parents[1] / "configs" / "self_play.yaml").read_text(
             encoding="utf-8"
         )
     )["environment"]["scenarios"]
@@ -71,31 +72,31 @@ def _build_roster(tmp_path: Path, checkpoint: Path) -> BossRoster:
                 }
             ],
         }
-        (reports / f"phase6_gate_{scenario['god']}.json").write_text(
+        (reports / f"deck_search_gate_{scenario['god']}.json").write_text(
             json.dumps(payload), encoding="utf-8"
         )
     return build_boss_roster(reports, checkpoint, tmp_path / "boss_roster.json")
 
 
 def test_roster_requires_six_official_consistent_reports(tmp_path):
-    checkpoint = tmp_path / "phase5_validated.pt"
-    _validated_phase5(checkpoint)
+    checkpoint = tmp_path / "self_play_validated.pt"
+    _validated_self_play(checkpoint)
     roster = _build_roster(tmp_path, checkpoint)
     assert tuple(item.god_id for item in roster.decks) == BOSS_GODS
     assert BossRoster.load(tmp_path / "boss_roster.json").checksum() == roster.checksum()
-    payload = json.loads((tmp_path / "reports" / "phase6_gate_veskar.json").read_text())
+    payload = json.loads((tmp_path / "reports" / "deck_search_gate_veskar.json").read_text())
     payload["official"] = False
-    (tmp_path / "reports" / "phase6_gate_veskar.json").write_text(json.dumps(payload))
+    (tmp_path / "reports" / "deck_search_gate_veskar.json").write_text(json.dumps(payload))
     with pytest.raises(ValueError, match="non officiel"):
         build_boss_roster(tmp_path / "reports", checkpoint, tmp_path / "bad.json")
 
 
 def test_specialist_trainer_uses_fixed_god_and_final_deck_and_resumes(tmp_path):
-    universal = tmp_path / "phase5_validated.pt"
-    _validated_phase5(universal)
+    universal = tmp_path / "self_play_validated.pt"
+    _validated_self_play(universal)
     roster = _build_roster(tmp_path, universal)
     config = yaml.safe_load(
-        (Path(__file__).resolve().parents[1] / "configs" / "boss_specialization.yaml").read_text(
+        (Path(__file__).resolve().parents[1] / "configs" / "specialisation_boss.yaml").read_text(
             encoding="utf-8"
         )
     )
@@ -132,6 +133,57 @@ def test_specialist_trainer_uses_fixed_god_and_final_deck_and_resumes(tmp_path):
         resumed.close()
 
 
+def test_pilot_specialist_resumes_pending_validation_and_stops_after_two_promotions(tmp_path):
+    universal = tmp_path / "self_play_validated.pt"
+    _validated_self_play(universal)
+    checkpoint = torch.load(universal, map_location="cpu", weights_only=False)
+    config_dir = Path(__file__).resolve().parents[1] / "configs"
+    scenarios = yaml.safe_load((config_dir / "self_play.yaml").read_text(encoding="utf-8"))[
+        "environment"
+    ]["scenarios"]
+    for scenario in scenarios:
+        scenario["training_decks"] = {"6": [scenario["deck"]]}
+        scenario["holdout_decks"] = {"6": [scenario["deck"]]}
+    checkpoint["config"]["environment"] = {"scenarios": scenarios}
+    torch.save(checkpoint, universal)
+    _build_roster(tmp_path, universal)
+    roster = tmp_path / "pilot_roster.json"
+    build_boss_roster(tmp_path / "reports", universal, roster, pilot=True)
+
+    config = yaml.safe_load((config_dir / "specialisation_boss.yaml").read_text(encoding="utf-8"))
+    config["model"]["hidden_dim"] = 16
+    config["monitoring"]["tensorboard"] = False
+    settings = config["specialization"]["ladder"]
+    settings.update(
+        output_root=str(tmp_path / "pilot"),
+        screen_games_per_slice=1,
+        confirmation_games_per_slice=1,
+        guard_games_per_slice=1,
+    )
+    path = tmp_path / "boss.yaml"
+    path.write_text(yaml.safe_dump(config), encoding="utf-8")
+
+    def wins(cases, *_):
+        return [{"winner": case["player"]} for case in cases]
+
+    with BossLadderTrainer(path, "veskar", roster, universal_checkpoint=universal) as trainer:
+        trainer.arena.run = wins
+        trainer._current_update, trainer._current_global_step = 100, 102400
+        assert trainer.evaluate(10000)["ladder_promoted"]
+        trainer.ladder["pending"] = {"step": 204800, "update": 200, "offset": 20000}
+        trainer._save("latest.pt", 204800, {}, 200)
+        latest = trainer.output / "latest.pt"
+    with BossLadderTrainer(path, "veskar", roster, resume=latest) as resumed:
+        assert resumed._champion_path().name == "palier_1.pt"
+        resumed.arena.run = wins
+        assert resumed._before_training()
+        assert resumed._champion_path().name == "palier_2.pt"
+        state = json.loads(
+            (resumed.output / "specialization_status.json").read_text(encoding="utf-8")
+        )
+        assert (state["status"], state["promotions"]) == ("completed", 2)
+
+
 def test_specialist_gate_and_global_roster_gate(tmp_path):
     settings = {
         "minimum_overall_score": 0.52,
@@ -163,8 +215,8 @@ def test_specialist_gate_and_global_roster_gate(tmp_path):
         candidate, universal, {"win_rate": 0.80}, {"win_rate": 0.82}, settings
     )[0]
 
-    universal_path = tmp_path / "phase5_validated.pt"
-    _validated_phase5(universal_path)
+    universal_path = tmp_path / "self_play_validated.pt"
+    _validated_self_play(universal_path)
     roster = _build_roster(tmp_path, universal_path)
     root = tmp_path / "bosses"
     for god_id in BOSS_GODS:
@@ -216,11 +268,11 @@ def test_specialist_gate_and_global_roster_gate(tmp_path):
 
 @pytest.mark.skipif(not os.environ.get("GODOT_BIN"), reason="GODOT_BIN non defini")
 def test_specialist_validator_plays_a_real_godot_match(tmp_path):
-    universal = tmp_path / "phase5_validated.pt"
-    _validated_phase5(universal)
+    universal = tmp_path / "self_play_validated.pt"
+    _validated_self_play(universal)
     roster = _build_roster(tmp_path, universal)
     config = yaml.safe_load(
-        (Path(__file__).resolve().parents[1] / "configs" / "boss_specialization.yaml").read_text(
+        (Path(__file__).resolve().parents[1] / "configs" / "specialisation_boss.yaml").read_text(
             encoding="utf-8"
         )
     )

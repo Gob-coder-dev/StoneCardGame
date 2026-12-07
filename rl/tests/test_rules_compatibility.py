@@ -8,7 +8,7 @@ import pytest
 from test_contracts import tiny_config
 
 from samstone_rl.observability import RunTracker
-from samstone_rl.training.ppo_cleanrl import PPOTrainer
+from samstone_rl.training.foundation import PPOTrainer
 from samstone_rl.utils.checkpoints import load_checkpoint, save_checkpoint
 from samstone_rl.utils.provenance import game_rules_checksum
 from samstone_rl.utils.rules_compatibility import (

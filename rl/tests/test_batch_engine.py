@@ -335,7 +335,7 @@ def test_vector_workspace_is_reused_without_growing_for_same_batch():
         batch.close()
 
 
-def test_vector_tactical_batch_matches_scalar_across_all_phase4_scenarios():
+def test_vector_tactical_batch_matches_scalar_across_all_foundation_scenarios():
     size = len(SCENARIOS)
     reward = RewardScheme(terminal=2.0, board_control_delta=0.05)
     vector = BatchSamStoneEnv(size, reward, tactical_features=True, vector_tactical=True)

@@ -11,7 +11,7 @@ from pathlib import Path
 import torch
 import yaml
 
-from samstone_rl.training.ppo_cleanrl import PPOTrainer
+from samstone_rl.training.foundation import PPOTrainer
 from samstone_rl.utils.provenance import provenance
 
 
@@ -19,7 +19,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(
         description="Mesure un vrai cycle collecte + optimisation PPO sur le moteur Python."
     )
-    parser.add_argument("--config", type=Path, default=Path("configs/ppo_phase4_vectorized.yaml"))
+    parser.add_argument("--config", type=Path, default=Path("configs/socle_universel.yaml"))
     parser.add_argument("--updates", type=int, default=5)
     parser.add_argument("--warmup", type=int, default=0, help="updates exclues des mesures")
     parser.add_argument("--output", type=Path, help="rapport JSON reproductible")

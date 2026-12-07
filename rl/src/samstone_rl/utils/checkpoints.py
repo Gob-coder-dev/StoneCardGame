@@ -17,6 +17,8 @@ from typing import Any
 
 import torch
 
+from .run_layout import canonical_checkpoint
+
 
 def file_checksum(path: str | Path) -> str:
     digest = hashlib.sha256()
@@ -107,4 +109,4 @@ def load_checkpoint(path: str | Path) -> dict[str, Any]:
         fields = sidecar.read_text(encoding="ascii").split()
         if not fields or fields[0] != actual:
             raise ValueError(f"checksum invalide pour {target}")
-    return torch.load(target, map_location="cpu", weights_only=False)
+    return canonical_checkpoint(torch.load(target, map_location="cpu", weights_only=False))

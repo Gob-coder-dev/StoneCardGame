@@ -45,7 +45,7 @@ def collect_stats(run_directory: str | Path) -> dict[str, Any]:
                 if isinstance(anchors, dict)
                 else 0
             )
-            mixed = metrics.get("mixed_vs_phase4", {})
+            mixed = metrics.get("mixed_vs_foundation", {})
             mixed_count = int(mixed.get("games", 0)) if isinstance(mixed, dict) else 0
             primary_games += primary
             anchor_games += anchoring
@@ -87,7 +87,7 @@ def collect_stats(run_directory: str | Path) -> dict[str, Any]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Affiche les compteurs cumules d'un run PPO.")
-    parser.add_argument("run", type=Path, nargs="?", default=Path("runs/ppo_phase4_aligned_v3"))
+    parser.add_argument("run", type=Path, nargs="?", default=Path("runs/01_socle_universel"))
     parser.add_argument(
         "--json",
         action="store_true",
@@ -104,7 +104,7 @@ def main() -> int:
     if evaluation["anchor_games"] or evaluation["mixed_games"]:
         print(f"  dont bots du palier courant: {evaluation['primary_games']}")
         print(f"  dont anciens paliers: {evaluation['anchor_games']}")
-        print(f"  dont tournoi mixte phase 5: {evaluation['mixed_games']}")
+        print(f"  dont tournoi mixte self-play: {evaluation['mixed_games']}")
     print(f"Parties d entrainement: {training['episodes_completed_estimate']}")
     print(f"Total observe: {stats['total_observed_games_estimate']}")
     print(f"Dernier step entrainement: {training['latest_step']}")

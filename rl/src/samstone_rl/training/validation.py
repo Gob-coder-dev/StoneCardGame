@@ -49,7 +49,7 @@ class StageResult:
 
 
 @dataclass(frozen=True)
-class PhaseFourGateReport:
+class FoundationGateReport:
     passed: bool
     overall_threshold: float
     confidence_floor: float
@@ -84,7 +84,7 @@ class PhaseFourGateReport:
         maximum_slice_loss_rate: float | None = None,
         god_thresholds: dict | None = None,
         core_god_thresholds: dict | None = None,
-    ) -> PhaseFourGateReport:
+    ) -> FoundationGateReport:
         collected = tuple(slices)
         expected = tuple(expected_stages)
         gods = tuple(expected_gods)

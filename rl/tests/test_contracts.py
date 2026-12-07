@@ -20,8 +20,8 @@ from samstone_rl.models.export import export_policy
 from samstone_rl.models.policy import build_policy, policy_spec, restore_policy
 from samstone_rl.opponents.checkpoint import CheckpointOpponent
 from samstone_rl.tactics import TacticalActionEncoder
+from samstone_rl.training.foundation import PPOTrainer
 from samstone_rl.training.league import SelfPlayLeague
-from samstone_rl.training.ppo_cleanrl import PPOTrainer
 from samstone_rl.utils.certification import require_certified
 from samstone_rl.utils.checkpoints import (
     file_checksum,
@@ -32,7 +32,7 @@ from samstone_rl.utils.optim import DirectMLAdam
 from samstone_rl.utils.provenance import game_rules_checksum, provenance
 from samstone_rl.utils.statistics import sign_test
 
-CONFIG = Path(__file__).resolve().parents[1] / "configs/ppo_phase4_vectorized.yaml"
+CONFIG = Path(__file__).resolve().parents[1] / "configs/socle_universel.yaml"
 SCENARIOS = yaml.safe_load(CONFIG.read_text(encoding="utf-8"))["environment"]["scenarios"]
 GODOT = pytest.mark.skipif(not os.environ.get("GODOT_BIN"), reason="GODOT_BIN non defini")
 
@@ -144,13 +144,15 @@ def test_certificate_rejects_changed_weights_or_rules(tmp_path):
     from checkpoint_fixtures import certified
 
     config = {"model": {"architecture": "tactical_actor_critic", "hidden_dim": 16}}
-    payload = certified({"config": config, "model": build_policy(config).state_dict()}, "phase4")
-    require_certified(payload, "phase4", provenance())
+    payload = certified(
+        {"config": config, "model": build_policy(config).state_dict()}, "foundation"
+    )
+    require_certified(payload, "foundation", provenance())
     with pytest.raises(ValueError, match="certification"):
-        require_certified(payload, "phase4", {**provenance(), "game_rules": "different"})
+        require_certified(payload, "foundation", {**provenance(), "game_rules": "different"})
     payload["model"]["critic.bias"].add_(1.0)
     with pytest.raises(ValueError, match="certification"):
-        require_certified(payload, "phase4", provenance())
+        require_certified(payload, "foundation", provenance())
 
 
 def test_factorized_policy_preserves_logits_and_gradients():

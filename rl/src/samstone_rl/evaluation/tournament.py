@@ -100,8 +100,12 @@ def run_tournament(
                 executor.submit(worker, env, pending[i :: len(environments)])
                 for i, env in enumerate(environments)
             ]
-            for future in futures:
-                future.result()
+            try:
+                for future in futures:
+                    future.result()
+            except BaseException:
+                stopped.set()
+                raise
         return [completed[index] for index in range(len(cases))]
     finally:
         connection.close()

@@ -11,7 +11,7 @@ requires-python = ">=3.11,<3.12"
 dynamic = ["dependencies"]
 
 [project.scripts]
-samstone-train = "samstone_rl.training.ppo_cleanrl:main"
+samstone-train = "samstone_rl.training.foundation:main"
 
 [project.optional-dependencies]
 dev = ["pytest==9.1.1", "ruff==0.17.3"]

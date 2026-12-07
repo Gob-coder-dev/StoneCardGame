@@ -80,16 +80,19 @@ class BossSpecialistValidator:
         god_id: str,
         checkpoint_path: str | Path,
         godot_path: str | None = None,
+        output_root: str | Path | None = None,
     ) -> None:
         self.config_path = Path(config_path).resolve()
         self.config = yaml.safe_load(self.config_path.read_text(encoding="utf-8"))
         self.roster = BossRoster.load(roster_path)
+        if self.roster.pilot:
+            raise ValueError("un registre pilote ne produit pas de certification officielle")
         if self.roster.catalog_checksum != StoneCatalog().checksum:
             raise ValueError("les cartes ont change depuis la creation du registre")
         self.god_id = god_id
         self.deck = self.roster.deck(god_id)
         self.checkpoint_path = Path(checkpoint_path).resolve()
-        root = Path(self.config["specialization"]["output_root"])
+        root = Path(output_root or self.config["specialization"]["output_root"])
         if not root.is_absolute():
             root = self.config_path.parent.parent / root
         self.output = (root / god_id).resolve()

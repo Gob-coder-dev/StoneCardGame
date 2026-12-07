@@ -41,6 +41,7 @@ def test_swarm_capture_keeps_existing_faces_and_retracts_only_lost_donor():
     assert cloned.swarm == source.swarm
     assert cloned.swarm_placements == source.swarm_placements
 
+
 ALL_SCENARIOS = (
     (
         "veskar",

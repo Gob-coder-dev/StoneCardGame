@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Any, Literal, NotRequired, TypedDict
+from typing import Any, Literal, TypedDict
 
 import numpy as np
 import torch
@@ -27,7 +27,6 @@ class PolicySpec(TypedDict):
     feature_size: int
     hidden_dim: int
     action_hidden_dim: int
-    veskar_extensions: NotRequired[dict[str, bool]]
 
 
 def policy_spec(config: dict[str, Any]) -> PolicySpec:
@@ -44,14 +43,8 @@ def policy_spec(config: dict[str, Any]) -> PolicySpec:
         "action_hidden_dim": int(model.get("action_hidden_dim", 128)) if tactical else 0,
     }
     extensions = model.get("veskar_extensions", {})
-    if set(extensions) - {"outcome", "adapter"} or any(
-        not isinstance(v, bool) for v in extensions.values()
-    ):
-        raise ValueError("extensions Veskar invalides")
     if any(extensions.values()):
-        if not tactical:
-            raise ValueError("extensions Veskar reservees au modele tactique")
-        result["veskar_extensions"] = {k: extensions.get(k, False) for k in ("outcome", "adapter")}
+        raise ValueError("checkpoint experimental Veskar : utiliser les sources archivees")
     return result
 
 
@@ -59,20 +52,12 @@ def build_policy(config: dict[str, Any], device: str | torch.device = "cpu") -> 
     spec = policy_spec(config)
     architecture = config.get("model", {}).get("architecture", "actor_critic")
     if architecture == "tactical_actor_critic":
-        model_class = TacticalActorCritic
-        extra = {}
-        if "veskar_extensions" in spec:
-            from .veskar_policy import VeskarPolicy
-
-            model_class = VeskarPolicy
-            extra = spec["veskar_extensions"]
-        model: Policy = model_class(
+        model: Policy = TacticalActorCritic(
             spec["observation_size"],
             spec["action_count"],
             spec["feature_size"],
             spec["hidden_dim"],
             spec["action_hidden_dim"],
-            **extra,
         )
     elif architecture == "actor_critic":
         model = ActorCritic(spec["observation_size"], spec["action_count"], spec["hidden_dim"])

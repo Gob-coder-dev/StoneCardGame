@@ -327,8 +327,17 @@ class VectorTacticalEvaluator:
         source_shields = source_defense - source_attack
         if self.vector_effects:
             self.effects.apply_post_move_effects(
-                states, observers, board_stones, safe_indices, captures, ties, vector_mask,
-                source_swarm_changed, raw_after, source_shields, defenses,
+                states,
+                observers,
+                board_stones,
+                safe_indices,
+                captures,
+                ties,
+                vector_mask,
+                source_swarm_changed,
+                raw_after,
+                source_shields,
+                defenses,
             )
 
         stone_after = self.workspace.view("stone_after", batch)
@@ -361,10 +370,13 @@ class VectorTacticalEvaluator:
             if axial:
                 # Existing waves reach only their recorded targets and lose
                 # all targets when their source is captured.
-                wave_targets = np.asarray([
-                    [cell.stone.miasma_targets if cell.stone else 0 for cell in state.board]
-                    for state in states
-                ], dtype=np.int32)
+                wave_targets = np.asarray(
+                    [
+                        [cell.stone.miasma_targets if cell.stone else 0 for cell in state.board]
+                        for state in states
+                    ],
+                    dtype=np.int32,
+                )
                 keep_wave = owners_after == owners[:, None, None, :]
                 new_source = ACTION_CELLS[None, :, None, None] == np.arange(BOARD_CELLS)
             for target in range(BOARD_CELLS):
@@ -372,7 +384,9 @@ class VectorTacticalEvaluator:
                 if axial:
                     marked = ((wave_targets >> target) & 1).astype(bool)[:, None, None, :]
                     new_target = (owners[:, target] != 0)[:, None, None, None]
-                    covers_target &= (active_aura == 1) | (marked & keep_wave) | (new_source & new_target)
+                    covers_target &= (
+                        (active_aura == 1) | (marked & keep_wave) | (new_source & new_target)
+                    )
                 miasma[..., target] = np.sum(
                     covers_target & (owners_after != owners_after[..., target, None]),
                     axis=-1,
@@ -502,7 +516,9 @@ class VectorTacticalEvaluator:
                 success = active & enemy & (strength > defense)
                 result[rows, actions, samples, targets] |= success
                 if distance == 0 and has_pillage:
-                    ties[rows, actions, samples, targets] |= active & enemy & can_pillage & (strength == defense)
+                    ties[rows, actions, samples, targets] |= (
+                        active & enemy & can_pillage & (strength == defense)
+                    )
                 active &= ~(enemy & (~success | (ranged <= 0)))
         result[:, :, 1:] = np.where(same[..., None, None], result[:, :, :1], result[:, :, 1:])
         if has_pillage:

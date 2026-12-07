@@ -9,6 +9,7 @@ from typing import Any
 from samstone_rl.models.policy import policy_spec
 
 from .checkpoints import state_checksum
+from .run_layout import canonical_stage
 
 
 def certify_checkpoint(
@@ -18,7 +19,7 @@ def certify_checkpoint(
         raise ValueError("une certification exige une validation Godot reussie")
     payload["certification"] = {
         "schema": 1,
-        "phase": phase,
+        "phase": canonical_stage(phase),
         "weights": state_checksum(payload["model"]),
         "report": report,
         "report_sha256": _report_checksum(report),
@@ -32,7 +33,7 @@ def require_certified(payload: dict[str, Any], phase: str, current: dict[str, An
     oracle = certificate.get("oracle", {})
     if (
         certificate.get("schema") != 1
-        or certificate.get("phase") != phase
+        or canonical_stage(certificate.get("phase")) != canonical_stage(phase)
         or not report.get("passed")
         or certificate.get("report_sha256") != _report_checksum(report)
         or certificate.get("weights") != state_checksum(payload["model"])

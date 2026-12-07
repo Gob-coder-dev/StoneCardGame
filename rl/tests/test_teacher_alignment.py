@@ -47,9 +47,7 @@ def test_native_teacher_cannot_read_hidden_hand_or_start_godot(monkeypatch):
 
     monkeypatch.setattr(GodotProcess, "start", forbidden)
     scenario = yaml.safe_load(
-        (Path(__file__).parents[1] / "configs/ppo_phase4_vectorized.yaml").read_text(
-            encoding="utf-8"
-        )
+        (Path(__file__).parents[1] / "configs/socle_universel.yaml").read_text(encoding="utf-8")
     )["environment"]["scenarios"][0]
     match = dict(
         human_god=scenario["god"],
@@ -87,9 +85,7 @@ def test_python_worker_scores_are_identical_to_serial_and_close():
     from samstone_rl.fast_engine.profile_pool import PythonProfilePool
 
     scenario = yaml.safe_load(
-        (Path(__file__).parents[1] / "configs/ppo_phase4_vectorized.yaml").read_text(
-            encoding="utf-8"
-        )
+        (Path(__file__).parents[1] / "configs/socle_universel.yaml").read_text(encoding="utf-8")
     )["environment"]["scenarios"][0]
     catalog = StoneCatalog()
     simulators = []
@@ -151,9 +147,7 @@ def test_public_teacher_scores_match_profile_ai_through_full_games(blocked_count
     from pathlib import Path
 
     config = yaml.safe_load(
-        (Path(__file__).parents[1] / "configs/ppo_phase4_vectorized.yaml").read_text(
-            encoding="utf-8"
-        )
+        (Path(__file__).parents[1] / "configs/socle_universel.yaml").read_text(encoding="utf-8")
     )
     oracle = ProfileOracle(2)
     simulator = FastSimulator()

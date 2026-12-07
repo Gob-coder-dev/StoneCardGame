@@ -210,7 +210,7 @@ def main() -> int:
     parser.add_argument(
         "--config",
         type=Path,
-        default=Path(__file__).resolve().parents[1] / "configs" / "ppo_phase4_vectorized.yaml",
+        default=Path(__file__).resolve().parents[1] / "configs" / "socle_universel.yaml",
     )
     parser.add_argument("--stage", default="precision_025")
     parser.add_argument(

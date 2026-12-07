@@ -10,9 +10,11 @@ from samstone_rl.specialization.gate import validate_boss_roster
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Valide les six checkpoints specialises.")
-    parser.add_argument("root", type=Path, nargs="?", default=Path("runs/boss_specialists"))
     parser.add_argument(
-        "--roster", type=Path, default=Path("runs/boss_specialists/boss_roster.json")
+        "root", type=Path, nargs="?", default=Path("runs/04_specialisation_boss/officiel")
+    )
+    parser.add_argument(
+        "--roster", type=Path, default=Path("runs/04_specialisation_boss/officiel/boss_roster.json")
     )
     args = parser.parse_args()
     report = validate_boss_roster(args.root, args.roster)

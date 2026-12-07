@@ -15,12 +15,13 @@ import torch
 from samstone_rl.bridge import GodotProtocolError
 from samstone_rl.envs.samstone_env import SamStoneEnv
 from samstone_rl.evaluation.tournament import run_tournament
-from samstone_rl.training.phase_four_gate import phase_four_cases, phase_four_report
+from samstone_rl.training.foundation_gate import foundation_cases, foundation_report
 from samstone_rl.training.validation import (
-    PhaseFourGateReport,
+    FoundationGateReport,
     wilson_lower,
 )
 from samstone_rl.utils.checkpoints import policy_checksum
+from samstone_rl.utils.run_layout import artifact_path
 
 
 class EvaluationMixin:
@@ -257,14 +258,14 @@ class EvaluationMixin:
 
     def run_final_gate(
         self, *, seed_offset=0, identity=None, on_progress=None
-    ) -> PhaseFourGateReport:
+    ) -> FoundationGateReport:
         if not self.curriculum.awaiting_final_validation:
             raise RuntimeError("le dernier palier doit etre battu avant la validation finale")
         if self.evaluation_backend != "godot":
             raise RuntimeError("la certification finale exige le moteur Godot")
         self._prepare_evaluation_inference()
         oracle = self._evaluation_manifest()
-        cases = phase_four_cases(self.config, seed_offset)
+        cases = foundation_cases(self.config, seed_offset)
 
         def play(env, case):
             return self._evaluation_game_with_retry(
@@ -283,7 +284,7 @@ class EvaluationMixin:
                 cases,
                 self.evaluation_envs,
                 play,
-                self.output / "evaluations/phase4",
+                artifact_path(self.output, "evaluations/foundation"),
                 identity
                 or {
                     "provenance": self.provenance,
@@ -296,9 +297,9 @@ class EvaluationMixin:
         finally:
             for env, (opponent, player) in zip(self.evaluation_envs, previous, strict=True):
                 env.opponent, env.agent_player = opponent, player
-        report = phase_four_report(self.config, cases, outcomes)
+        report = foundation_report(self.config, cases, outcomes)
         self.curriculum.accept_final_validation(report.passed)
-        gate_path = self.output / "phase4_gate.json"
+        gate_path = self.output / "foundation_gate.json"
         from samstone_rl.utils.checkpoints import atomic_text
 
         atomic_text(gate_path, json.dumps(report.to_dict(), indent=2))

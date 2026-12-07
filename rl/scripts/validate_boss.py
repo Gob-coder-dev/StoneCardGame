@@ -16,15 +16,16 @@ def main() -> int:
     parser.add_argument(
         "--config",
         type=Path,
-        default=Path(__file__).resolve().parents[1] / "configs" / "boss_specialization.yaml",
+        default=Path(__file__).resolve().parents[1] / "configs" / "specialisation_boss.yaml",
     )
     parser.add_argument(
-        "--roster", type=Path, default=Path("runs/boss_specialists/boss_roster.json")
+        "--roster", type=Path, default=Path("runs/04_specialisation_boss/officiel/boss_roster.json")
     )
     parser.add_argument("--godot")
+    parser.add_argument("--output-root", type=Path)
     args = parser.parse_args()
     validator = BossSpecialistValidator(
-        args.config, args.roster, args.god_id, args.checkpoint, args.godot
+        args.config, args.roster, args.god_id, args.checkpoint, args.godot, args.output_root
     )
     report = validator.run()
     path = validator.write(report)

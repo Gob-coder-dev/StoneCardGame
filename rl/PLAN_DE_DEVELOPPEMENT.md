@@ -36,7 +36,7 @@ normalisées et un tri de chemins identique entre plateformes. La provenance
 Python identifie le code d'apprentissage ; le manifeste de l'arbitre contient
 la version de Godot et les schémas.
 
-Les checkpoints v2 conservent ces identités, les poids, Adam, le curriculum,
+Les checkpoints v3 conservent ces identités, les poids, Adam, le curriculum,
 les RNG et les compteurs d'évaluation. Un journal permet de récupérer un
 remplacement interrompu du modèle et de son empreinte. Une autre corruption
 est rejetée. Une reprise redémarre les épisodes en cours.
@@ -46,21 +46,25 @@ contient 929 valeurs ; 128 actions sont possibles et les features tactiques v2
 contiennent 79 valeurs par action. Leur signification est indépendante de
 l'heuristique du bot enseignant.
 
+Les fichiers historiques restent lisibles. Un identifiant sémantique distingue
+le socle, le self-play et la spécialisation lorsque les anciens noms numériques
+se recouvrent. Les certificats et rapports bruts conservent leurs empreintes.
+
 ## Phases et critères
 
-### Phase 4 — politique universelle
+### Phase 1 — socle universel
 
 Logiciel implémenté. Huit paliers : précision 0, 25, 50 et 100 %, puis
 anticipation 25, 50, 75 et 100 %. La configuration exige deux confirmations
 successives de 500 parties, au moins 80 % de victoires, au plus 10 % de défaites
 et une borne de confiance des non-défaites de 87 %. La validation finale de
-phase 4 utilise également 80 % / 10 % / 87 % pour certifier le socle généraliste.
+phase 1 utilise également 80 % / 10 % / 87 % pour certifier le socle généraliste.
 Les exigences des boss spécialisés restent indépendantes et inchangées.
 Veskar est évalué séparément avec 60 % de victoires minimum et 20 % de défaites
 maximum. Les seuils 80 % / 10 % / 87 % ci-dessus s’appliquent au groupe des autres
 dieux. L’exception de Veskar est vérifiée sur l’ensemble de ses parties de chaque
 palier ; ses tranches restent complètes sans seuil de taux supplémentaire par
-petite série. Elle s’applique aux promotions et à la validation finale de phase 4.
+petite série. Elle s’applique aux promotions et à la validation finale de phase 1.
 Les confirmations utilisent des seeds
 renouvelés et leur compteur est sauvegardé.
 
@@ -79,11 +83,11 @@ Le tournoi final représente 19 200 matchs : huit paliers, six dieux, deux camps
 deux ordres et 100 parties par tranche. Les résultats sont enregistrés
 progressivement dans SQLite et les cas manquants peuvent être repris.
 L'identité du registre inclut poids, moteur, contexte et planning.
-Sa réussite permet de produire `phase4_validated.pt` avec une certification
+Sa réussite permet de produire `foundation_validated.pt` avec une certification
 liée aux poids exacts.
 
 La commande PPO principale orchestre cette validation automatiquement via
-`training/phase_four_automation.py`. Le candidat et son identité sont figés
+`training/foundation_automation.py`. Le candidat et son identité sont figés
 avant le premier match. `latest.pt` contient l'état du cycle et reprend une
 validation interrompue avant toute nouvelle optimisation. Une erreur technique
 arrête le programme et ne compte pas comme un échec statistique.
@@ -92,14 +96,14 @@ Après un échec des critères, Adam et le curriculum sont conservés ; les
 confirmations sont réinitialisées. Il faut au moins 100 nouvelles mises à jour,
 des poids différents et les deux confirmations habituelles avant un nouveau
 tournoi, avec des seeds distincts. Les critères ne sont pas assouplis.
-`phase4_automation.maximum_failed_attempts` borne le nombre d'échecs à trois.
+`foundation_automation.maximum_failed_attempts` borne le nombre d'échecs à trois.
 Le budget PPO reste applicable ; une validation déjà en cours peut néanmoins
 se terminer après épuisement du budget. Une réussite sauvegarde le certificat
-et arrête la phase 4 sans démarrer la phase 5. L'état est publié dans
-`phase4_status.json` et la progression finale dans les métriques de suivi.
+et arrête la phase 1 sans démarrer la phase 2. L'état est publié dans
+`foundation_status.json` et la progression finale dans les métriques de suivi.
 
 Une révision explicite des critères peut être appliquée à un tournoi Godot
-déjà terminé avec `validate_phase4.py --reuse-recorded`. La commande retrouve
+déjà terminé avec `validate_foundation.py --reuse-recorded`. La commande retrouve
 le candidat figé et le registre SQLite grâce à l'identité originale et au
 planning original, vérifie les poids, le moteur et la couverture complète,
 puis utilise la même fonction de calcul que la validation en direct.
@@ -111,10 +115,10 @@ recalcul. Les snapshots originaux sont conservés ; l'ancien `latest.pt` est
 archivé avant remplacement. Ce résultat ne mesure pas une généralisation
 sur de nouvelles parties.
 
-### Phase 5 — self-play
+### Phase 2 — self-play
 
 Le protocole `champion_v1` remplace le renouvellement des adversaires à
-intervalles fixes. Le modèle certifié de phase 4 est le champion initial.
+intervalles fixes. Le modèle certifié de phase 1 est le champion initial.
 Le candidat conserve son optimiseur PPO et apprend en Python. Les poids de
 tirage sont 60 % champion, 20 % anciens champions et 20 % bots, renormalisés
 quand une catégorie n'existe pas encore. Chaque épisode garde son adversaire.
@@ -140,13 +144,13 @@ qui pénaliserait un désavantage naturel entre dieux. Jusqu'à trois anciens
 champions, dont toujours la référence initiale, servent de garde : score minimum
 48 % et baisse maximale de 5 points par rapport au champion courant contre
 chaque référence. Les bots des huit paliers contrôlent aussi la conservation
-du taux de victoire de phase 4, avec une baisse maximale de 5 points par palier
+du taux de victoire de phase 1, avec une baisse maximale de 5 points par palier
 et 8 points par dieu. Toutes ces valeurs se trouvent dans le YAML.
 
 Le champion est remplacé seulement après réussite des contrôles. L'objectif
 de campagne est de trois promotions ; ce nombre ne prouve pas un niveau optimal.
 La dernière exige en plus 1 728 duels sur de nouvelles seeds et de nouveaux
-contrôles historiques et Godot. Sa réussite produit `phase5_validated.pt`, puis
+contrôles historiques et Godot. Sa réussite produit `self_play_validated.pt`, puis
 arrête automatiquement le run. La patience est de 1 500 mises à jour sans
 promotion ; le budget PPO reste une limite indépendante. Les arrêts pour
 plateau ou budget épuisé ont le code de sortie 2 et ne produisent pas de certificat.
@@ -171,14 +175,14 @@ Les décisions du champion utilisent un masque construit depuis l'état du jeu,
 en conservant la convention du codec pour les cartes répétées.
 
 Une migration de l'ancien plan conserve poids, Adam et compteurs mais démarre
-le nouveau curriculum à zéro promotion avec la phase 4 comme référence.
+le nouveau curriculum à zéro promotion avec la phase 1 comme référence.
 Les anciens fichiers et le manifeste de ligue sont archivés, sans attribuer
 de validation rétroactive aux snapshots non évalués. Le statut est publié dans
-`phase5_status.json`, les métriques dans TensorBoard et les preuves dans
-`evaluations/phase5/`. `validate_phase5.py` vérifie le certificat automatique ;
+`self_play_status.json`, les métriques dans TensorBoard et les preuves dans
+`evaluations/self_play/`. `validate_self_play.py` vérifie le certificat automatique ;
 il ne relance plus une ancienne campagne manuelle.
 
-### Phase 6 — recherche de decks
+### Phase 3 — recherche de decks
 
 Logiciel implémenté. La politique est gelée. Les decks proviennent du catalogue
 Godot et sont validés par ses règles. Les candidats sont comparés sur des
@@ -186,12 +190,21 @@ plannings communs et les résultats mis en cache avec leur contexte.
 Le mode `--pilot` sert aux essais techniques et ne produit pas une validation
 officielle.
 
-### Phase 6B — spécialisation
+### Phase 4 — spécialisation
 
-Logiciel implémenté. Six rapports officiels cohérents et leur politique
-universelle constituent le registre des boss. Un run entraîne chaque dieu
-avec son deck final. Les validators contrôlent amélioration, matchups,
-conservation du niveau contre les bots et cohérence du registre.
+Un run entraîne chaque dieu avec un deck fixe. Le mode pilote utilise
+63 % de parties contre la politique universelle aux decks variés, 25 %
+contre les bots Godot et 12 % contre le champion du palier. Le champion
+initial est la politique universelle sur les decks finalistes.
+En miroir, une promotion exige un score de 53 % en confirmation et une
+borne bootstrap appariée au-dessus de 50 %. L'écart de score toléré contre
+l'universelle et les bots est de six points. Le run vise deux promotions
+et s'arrête au plus tard à 1 600 mises à jour.
+
+Pour la voie officielle, six rapports officiels cohérents et leur politique
+universelle constituent le registre des boss. Les validations contrôlent le
+gain contre l'universelle, chaque confrontation, la conservation du niveau
+contre les bots et la cohérence du registre.
 
 ### Export et intégration Godot
 
@@ -225,6 +238,11 @@ par dieu et carte et ablations appariées. Les associations de cartes doivent
 
 Les certifications synthétiques des fixtures vérifient les raccordements :
 elles ne constituent pas des modèles de boss à distribuer.
+
+Le test des scores du bot enseignant sur des parties complètes détecte des
+écarts entre Python et Godot dans les scénarios Nérava et Sylkha du socle
+actuel. Ces écarts existaient avant la réorganisation. Le test reste actif
+pour contrôler leur correction.
 
 Mesurer séparément préparation, environnement, optimisation, évaluation et
 entrées/sorties. Comparer avec échauffement, répétitions et budgets identiques.

@@ -12,8 +12,8 @@ import yaml
 from samstone_rl.fast_engine import StoneCatalog
 from samstone_rl.models.policy import policy_spec
 from samstone_rl.opponents.checkpoint import CheckpointOpponent
+from samstone_rl.training.foundation import PPOTrainer
 from samstone_rl.training.league import LeagueOpponent, SelfPlayLeague
-from samstone_rl.training.ppo_cleanrl import PPOTrainer
 from samstone_rl.training.validation import wilson_lower
 from samstone_rl.utils.certification import require_certified
 from samstone_rl.utils.checkpoints import load_checkpoint
@@ -35,6 +35,7 @@ class BossSpecialistTrainer(PPOTrainer):
         *,
         universal_checkpoint: str | Path | None = None,
         resume: str | Path | None = None,
+        output_root: str | Path | None = None,
     ) -> None:
         if god_id not in BOSS_GODS:
             raise ValueError(f"dieu inconnu: {god_id}")
@@ -53,7 +54,7 @@ class BossSpecialistTrainer(PPOTrainer):
         ]
         config_path = Path(config_path).resolve()
         raw_config = yaml.safe_load(config_path.read_text(encoding="utf-8"))
-        output_root = Path(raw_config["specialization"]["output_root"])
+        output_root = Path(output_root or self._output_root(raw_config["specialization"]))
         if not output_root.is_absolute():
             output_root = config_path.parent.parent / output_root
         output = output_root / god_id
@@ -61,9 +62,7 @@ class BossSpecialistTrainer(PPOTrainer):
         checkpoint = self._read_checkpoint(source)
         specialization = checkpoint.get("specialization", {})
         if universal_checkpoint is not None:
-            require_certified(checkpoint, "phase5", provenance())
-            if not checkpoint.get("phase5", {}).get("completed", False):
-                raise ValueError("la specialisation exige phase5_validated.pt")
+            self._check_universal(checkpoint)
             if file_checksum(source) != self.roster.policy_checksum:
                 raise ValueError("la politique universelle differe du registre")
         else:
@@ -127,6 +126,16 @@ class BossSpecialistTrainer(PPOTrainer):
     @staticmethod
     def _read_checkpoint(path: Path) -> dict[str, Any]:
         return load_checkpoint(path)
+
+    def _output_root(self, settings: dict) -> str:
+        return settings["output_root"]
+
+    def _check_universal(self, checkpoint: dict) -> None:
+        if self.roster.pilot:
+            raise ValueError("utiliser --pilot-ladder avec un registre pilote")
+        require_certified(checkpoint, "self_play", provenance())
+        if not checkpoint.get("self_play", {}).get("completed", False):
+            raise ValueError("la specialisation exige self_play_validated.pt")
 
     def _training_opponent(self) -> LeagueOpponent:
         return LeagueOpponent(self.league)
@@ -331,21 +340,33 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--config",
         type=Path,
-        default=Path(__file__).resolve().parents[3] / "configs" / "boss_specialization.yaml",
+        default=Path(__file__).resolve().parents[3] / "configs" / "specialisation_boss.yaml",
     )
     parser.add_argument(
-        "--roster", type=Path, default=Path("runs/boss_specialists/boss_roster.json")
+        "--roster", type=Path, default=Path("runs/04_specialisation_boss/officiel/boss_roster.json")
     )
+    parser.add_argument(
+        "--pilot-ladder", action="store_true", help="entrainer avec deux paliers pilotes"
+    )
+    parser.add_argument("--output-root", type=Path)
     source = parser.add_mutually_exclusive_group(required=True)
-    source.add_argument("--universal", type=Path, help="phase5_validated.pt")
+    source.add_argument("--universal", type=Path, help="self_play_validated.pt")
     source.add_argument("--resume", type=Path)
     args = parser.parse_args(argv)
-    trainer = BossSpecialistTrainer(
+    trainer_class = BossSpecialistTrainer
+    if args.pilot_ladder:
+        from .ladder import BossLadderTrainer
+
+        trainer_class = BossLadderTrainer
+    elif BossRoster.load(args.roster).pilot:
+        parser.error("un registre pilote exige --pilot-ladder")
+    trainer = trainer_class(
         args.config,
         args.god_id,
         args.roster,
         universal_checkpoint=args.universal,
         resume=args.resume,
+        output_root=args.output_root,
     )
     trainer.train()
     return 0

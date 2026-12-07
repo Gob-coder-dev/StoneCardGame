@@ -13,15 +13,15 @@ import torch
 
 from samstone_rl.batch_engine import BatchSamStoneEnv
 from samstone_rl.opponents.checkpoint import CheckpointOpponent
+from samstone_rl.training.foundation import PPOTrainer
 from samstone_rl.training.league import LeagueOpponent, SelfPlayLeague
-from samstone_rl.training.ppo_cleanrl import PPOTrainer
-from samstone_rl.training.ppo_self_play import PhaseFiveTrainer
+from samstone_rl.training.self_play import SelfPlayTrainer
 from samstone_rl.utils.checkpoints import atomic_text, load_checkpoint, state_checksum
 
 
 class BenchmarkTrainer(PPOTrainer):
-    _training_scenario_options = PhaseFiveTrainer._training_scenario_options
-    _evaluation_game_count = PhaseFiveTrainer._evaluation_game_count
+    _training_scenario_options = SelfPlayTrainer._training_scenario_options
+    _evaluation_game_count = SelfPlayTrainer._evaluation_game_count
 
     def _training_opponent(self):
         return LeagueOpponent(self.league)
@@ -64,14 +64,14 @@ def measure(config, checkpoint, source, mode, updates, warmup):
                 trainer.curriculum.load_state_dict(source["curriculum"])
                 trainer.league = SelfPlayLeague(
                     Path(temporary) / "league",
-                    trainer.config["phase5"]["training_weights"],
+                    trainer.config["self_play"]["training_weights"],
                     "cpu",
                     trainer.curriculum.stages,
                 )
-                for entry in source["phase5"]["champion_curriculum"]["champions"]:
+                for entry in source["self_play"]["champion_curriculum"]["champions"]:
                     category = (
                         "current"
-                        if entry == source["phase5"]["champion_curriculum"]["champions"][-1]
+                        if entry == source["self_play"]["champion_curriculum"]["champions"][-1]
                         else "historical"
                     )
                     trainer.league.register(
@@ -121,7 +121,7 @@ def measure(config, checkpoint, source, mode, updates, warmup):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--checkpoint", type=Path, required=True)
-    parser.add_argument("--config", type=Path, default=Path("configs/ppo_self_play_v2.yaml"))
+    parser.add_argument("--config", type=Path, default=Path("configs/self_play.yaml"))
     parser.add_argument("--updates", type=int, default=10)
     parser.add_argument("--warmup", type=int, default=2)
     parser.add_argument("--repeats", type=int, default=2)

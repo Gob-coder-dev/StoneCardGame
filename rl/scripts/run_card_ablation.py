@@ -30,7 +30,7 @@ def main() -> int:
         "checkpoint", type=Path, help="politique universelle ou boss valide a evaluer"
     )
     parser.add_argument(
-        "--roster", type=Path, default=Path("runs/boss_specialists/boss_roster.json")
+        "--roster", type=Path, default=Path("runs/04_specialisation_boss/officiel/boss_roster.json")
     )
     parser.add_argument(
         "--config",

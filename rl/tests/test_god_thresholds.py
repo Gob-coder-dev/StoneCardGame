@@ -1,4 +1,4 @@
-"""Veskar's phase-4 exception must not weaken the other gods or force promotion."""
+"""Veskar's foundation exception must not weaken the other gods or force promotion."""
 
 import json
 from pathlib import Path
@@ -8,7 +8,7 @@ import yaml
 
 from samstone_rl.training.curriculum import CurriculumManager
 from samstone_rl.training.god_thresholds import parse_god_thresholds
-from samstone_rl.training.validation import EvaluationSlice, PhaseFourGateReport
+from samstone_rl.training.validation import EvaluationSlice, FoundationGateReport
 
 THRESHOLDS = {"veskar": {"minimum_win_rate": 0.60, "maximum_loss_rate": 0.20}}
 
@@ -95,7 +95,7 @@ def gate(veskar=None, core=(85, 10, 5)):
 
 
 def report(slices):
-    return PhaseFourGateReport.build(
+    return FoundationGateReport.build(
         slices,
         ["hard"],
         ["veskar", "nerava"],
@@ -146,9 +146,7 @@ def test_invalid_god_criteria_are_rejected(value):
 
 def test_official_config_promotion_and_final_gate_agree():
     config = yaml.safe_load(
-        (Path(__file__).parents[1] / "configs/ppo_phase4_vectorized.yaml").read_text(
-            encoding="utf-8"
-        )
+        (Path(__file__).parents[1] / "configs/socle_universel.yaml").read_text(encoding="utf-8")
     )
     assert config["curriculum"]["god_thresholds"] == THRESHOLDS
     assert config["evaluation"]["final_gate"]["god_thresholds"] == THRESHOLDS
@@ -160,10 +158,10 @@ def test_official_config_promotion_and_final_gate_agree():
 def test_resume_preserves_learning_but_revalidates_changed_god_thresholds(tmp_path):
     import torch
 
-    from samstone_rl.training.ppo_cleanrl import PPOTrainer
+    from samstone_rl.training.foundation import PPOTrainer
     from samstone_rl.utils.checkpoints import load_checkpoint, state_checksum
 
-    source = Path(__file__).parents[1] / "configs/ppo_phase4_vectorized.yaml"
+    source = Path(__file__).parents[1] / "configs/socle_universel.yaml"
     config = yaml.safe_load(source.read_text(encoding="utf-8"))
     config["device"] = "cpu"
     config["output_dir"] = str(tmp_path / "run")
@@ -193,7 +191,7 @@ def test_resume_preserves_learning_but_revalidates_changed_god_thresholds(tmp_pa
         assert resumed.curriculum.stage_index == 7
         assert not resumed.curriculum.awaiting_final_validation
         assert not resumed.curriculum.bootstrap_evaluation_completed
-        assert not resumed.curriculum.phase_five_ready
+        assert not resumed.curriculum.self_play_ready
         assert resumed.curriculum.consecutive_promotion_successes == 0
         assert state_checksum(resumed.model.state_dict()) == state_checksum(payload["model"])
         assert len(resumed.optimizer.state) == len(payload["optimizer"]["state"]) > 0

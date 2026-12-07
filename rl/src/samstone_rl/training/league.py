@@ -103,7 +103,9 @@ class SelfPlayLeague:
         opponent, _name, _category = self.sample_with_metadata(rng)
         return opponent
 
-    def sample_with_metadata(self, rng: np.random.Generator) -> tuple[Opponent, str, str]:
+    def sample_with_metadata(
+        self, rng: np.random.Generator, *, only: str | None = None
+    ) -> tuple[Opponent, str, str]:
         pools: dict[str, list[LeagueEntry | None]] = {
             category: [entry for entry in self.entries if entry.category == category]
             for category in ("current", "recent", "historical", "best")
@@ -112,7 +114,7 @@ class SelfPlayLeague:
         available = [
             (name, members, float(self.weights.get(name, 0.0)))
             for name, members in pools.items()
-            if members and self.weights.get(name, 0.0) > 0.0
+            if members and self.weights.get(name, 0.0) > 0.0 and (only is None or name == only)
         ]
         if not available:
             raise RuntimeError("la ligue ne contient aucun adversaire echantillonnable")
@@ -268,16 +270,20 @@ class SelfPlayLeague:
 class LeagueOpponent:
     """Select once at reset, then delegate every move of the episode."""
 
-    def __init__(self, league: SelfPlayLeague) -> None:
+    def __init__(self, league: SelfPlayLeague, *, category: str | None = None) -> None:
         self.league = league
+        self.category = category
         self.selected: Opponent | None = None
         self.selected_name = ""
         self.selected_category = ""
 
     def begin_episode(self, rng: np.random.Generator) -> None:
-        self.selected, self.selected_name, self.selected_category = (
+        sample = (
             self.league.sample_with_metadata(rng)
+            if self.category is None
+            else self.league.sample_with_metadata(rng, only=self.category)
         )
+        self.selected, self.selected_name, self.selected_category = sample
         self.selected.begin_episode(rng)
 
     def choose(self, bridge, legal_actions, rng, player):

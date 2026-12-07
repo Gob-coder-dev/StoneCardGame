@@ -22,7 +22,7 @@ from samstone_rl.observability.training_report import (
     latest_status,
     load_json_lines,
 )
-from samstone_rl.training.ppo_cleanrl import PPOTrainer
+from samstone_rl.training.foundation import PPOTrainer
 
 
 def test_training_profiler_identifies_simulation_bottleneck(tmp_path):
@@ -267,7 +267,7 @@ def test_balance_report_lists_cards_never_selected_from_catalog(tmp_path):
 
 def test_ppo_metrics_are_aggregated_and_checkpoint_resume_is_versioned(tmp_path):
     source = yaml.safe_load(
-        (Path(__file__).resolve().parents[1] / "configs" / "ppo_phase4_tactical.yaml").read_text(
+        (Path(__file__).resolve().parents[1] / "configs" / "socle_tactique.yaml").read_text(
             encoding="utf-8"
         )
     )
@@ -338,7 +338,7 @@ def test_jsonl_loader_ignores_interrupted_last_line(tmp_path):
 
 def test_vectorized_ppo_keeps_batch_shape_and_vector_gae(tmp_path):
     source = yaml.safe_load(
-        (Path(__file__).resolve().parents[1] / "configs" / "ppo_phase4_tactical.yaml").read_text(
+        (Path(__file__).resolve().parents[1] / "configs" / "socle_tactique.yaml").read_text(
             encoding="utf-8"
         )
     )
@@ -378,7 +378,7 @@ def test_vectorized_ppo_keeps_batch_shape_and_vector_gae(tmp_path):
 
 def test_environment_width_can_change_when_loading_a_checkpoint(tmp_path):
     source = yaml.safe_load(
-        (Path(__file__).resolve().parents[1] / "configs" / "ppo_phase4_tactical.yaml").read_text(
+        (Path(__file__).resolve().parents[1] / "configs" / "socle_tactique.yaml").read_text(
             encoding="utf-8"
         )
     )
@@ -419,7 +419,7 @@ def test_environment_width_can_change_when_loading_a_checkpoint(tmp_path):
 
 def test_python_batch_backend_runs_a_complete_ppo_update(tmp_path):
     source = yaml.safe_load(
-        (Path(__file__).resolve().parents[1] / "configs" / "ppo_phase4_tactical.yaml").read_text(
+        (Path(__file__).resolve().parents[1] / "configs" / "socle_tactique.yaml").read_text(
             encoding="utf-8"
         )
     )

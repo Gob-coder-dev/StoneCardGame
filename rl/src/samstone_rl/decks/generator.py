@@ -72,8 +72,13 @@ class DeckGenerator:
         return max(budgets) / 4
 
     def match_budget(
-        self, god_id: str, template: Sequence[str], budget: float, *,
-        family_size: int | None = None, required_card: str | None = None,
+        self,
+        god_id: str,
+        template: Sequence[str],
+        budget: float,
+        *,
+        family_size: int | None = None,
+        required_card: str | None = None,
     ) -> tuple[str, ...]:
         """Fit the budget, optionally preserving one specific form from the template."""
         original = DeckCandidate.build(god_id, template, self.catalog)

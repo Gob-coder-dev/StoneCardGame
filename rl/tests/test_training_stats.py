@@ -3,7 +3,7 @@ import json
 from scripts.training_stats import collect_stats
 
 
-def test_stats_include_phase_five_mixed_matches_and_anchors(tmp_path):
+def test_stats_include_self_play_mixed_matches_and_anchors(tmp_path):
     events = [
         {"stream": "training", "step": 16, "metrics": {"episodes_completed": 2}},
         {
@@ -13,7 +13,7 @@ def test_stats_include_phase_five_mixed_matches_and_anchors(tmp_path):
                 "games": 8,
                 "by_god": {"veskar": {"games": 4}},
                 "anchors": {"precision_0": {"games": 2}},
-                "mixed_vs_phase4": {"games": 144, "by_god": {"veskar": {"games": 24}}},
+                "mixed_vs_foundation": {"games": 144, "by_god": {"veskar": {"games": 24}}},
             },
         },
     ]

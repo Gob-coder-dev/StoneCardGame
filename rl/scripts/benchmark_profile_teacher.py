@@ -10,13 +10,13 @@ from statistics import median
 
 import yaml
 
-from samstone_rl.training.ppo_cleanrl import PPOTrainer
+from samstone_rl.training.foundation import PPOTrainer
 from samstone_rl.utils.checkpoints import file_checksum
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--config", type=Path, default=Path("configs/ppo_phase4_vectorized.yaml"))
+    parser.add_argument("--config", type=Path, default=Path("configs/socle_universel.yaml"))
     parser.add_argument("--checkpoint", type=Path, required=True)
     parser.add_argument("--updates", type=int, default=3)
     parser.add_argument("--stage", type=int, default=6)

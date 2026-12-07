@@ -22,7 +22,8 @@ from samstone_rl.utils.provenance import game_rules_checksum
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--config", type=Path, default=Path("configs/ppo_phase4_vectorized.yaml"))
+    parser.add_argument("--config", type=Path, default=Path("configs/socle_universel.yaml"))
+    parser.add_argument("--device", choices=("cpu", "directml"))
     parser.add_argument("--skip-godot", action="store_true")
     parser.add_argument("--strict-lock", action="store_true")
     args = parser.parse_args()
@@ -35,7 +36,8 @@ def main() -> int:
     )
     if dependencies.returncode:
         errors.append(dependencies.stdout.strip() or dependencies.stderr.strip())
-    flavor = "directml" if config.get("device") == "directml" else "cpu"
+    requested_device = args.device or config.get("device", "cpu")
+    flavor = "directml" if requested_device == "directml" else "cpu"
     if args.strict_lock:
         lock = Path(__file__).resolve().parents[1] / f"requirements-{flavor}.lock"
         for raw in lock.read_text(encoding="utf-8").splitlines():
@@ -49,7 +51,7 @@ def main() -> int:
             except importlib.metadata.PackageNotFoundError:
                 errors.append(f"dependance absente: {requirement}")
     catalog = StoneCatalog()
-    device = resolve_torch_device(config.get("device"))
+    device = resolve_torch_device(requested_device)
     # A real gradient/update also catches unsupported accelerator kernels.
     parameter = torch.nn.Parameter(torch.tensor([1.0, 2.0], device=device))
     optimizer = (DirectMLAdam if device.type == "privateuseone" else torch.optim.Adam)([parameter])

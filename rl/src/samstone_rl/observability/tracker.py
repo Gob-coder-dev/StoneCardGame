@@ -17,6 +17,7 @@ import torch
 from torch.utils.tensorboard import SummaryWriter
 
 from samstone_rl.utils.checkpoints import atomic_text
+from samstone_rl.utils.run_layout import canonical_config
 
 
 def utc_now() -> str:
@@ -138,7 +139,9 @@ class RunTracker:
             raise ValueError("le dossier de run contient un autre run_type")
         changed = current.get("config_sha256") != incoming.get("config_sha256")
         if changed:
-            configs = [json_value(item.get("config", {})) for item in (current, incoming)]
+            configs = [
+                json_value(canonical_config(item.get("config", {}))) for item in (current, incoming)
+            ]
             for config in configs:
                 for path in mutable_config_paths:
                     node = config

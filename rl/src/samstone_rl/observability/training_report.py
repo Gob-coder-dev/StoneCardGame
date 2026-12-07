@@ -7,6 +7,8 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Any
 
+from samstone_rl.utils.run_layout import artifact_path
+
 from .tracker import flatten_metrics
 
 DEFAULT_CHARTS = (
@@ -110,9 +112,10 @@ def latest_status(run_directory: str | Path) -> dict[str, Any]:
         "streams": latest,
         "latest_alerts": list(alerts[-10:]),
     }
-    phase5 = run / "phase5_status.json"
-    if phase5.exists():
-        status["phase5"] = json.loads(phase5.read_text(encoding="utf-8"))
+    for role in ("foundation", "self_play", "specialization"):
+        path = artifact_path(run, f"{role}_status.json")
+        if path.is_file():
+            status[role] = json.loads(path.read_text(encoding="utf-8"))
     return status
 
 

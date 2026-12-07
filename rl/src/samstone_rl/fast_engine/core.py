@@ -413,9 +413,7 @@ class FastSimulator:
                 placements.clear()
                 stone.swarm[:] = [0] * 4
             return
-        donors = [
-            stone if index == member else state.board[index].stone for index in component
-        ]
+        donors = [stone if index == member else state.board[index].stone for index in component]
         if len(placements) == len(donors) and all(
             donor.instance_id in placements for donor in donors
         ):
@@ -587,7 +585,9 @@ class FastSimulator:
                 }
                 hits.append(hit)
                 tied = (
-                    distance == 1 and strength > 0 and strength == defense
+                    distance == 1
+                    and strength > 0
+                    and strength == defense
                     and self.catalog.has_effect(source.stone_id, "shield_theft")
                 )
                 if success or tied:

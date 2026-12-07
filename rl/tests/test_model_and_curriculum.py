@@ -13,9 +13,9 @@ from samstone_rl.training.curriculum import (
     CurriculumStage,
     stages_from_config,
 )
-from samstone_rl.training.ppo_cleanrl import PPOTrainer
-from samstone_rl.training.ppo_cleanrl import main as ppo_main
-from samstone_rl.training.validation import EvaluationSlice, PhaseFourGateReport
+from samstone_rl.training.foundation import PPOTrainer
+from samstone_rl.training.foundation import main as ppo_main
+from samstone_rl.training.validation import EvaluationSlice, FoundationGateReport
 from samstone_rl.utils.optim import DirectMLAdam
 
 
@@ -72,19 +72,19 @@ def test_directml_adam_matches_torch_adam_and_loads_its_state():
     assert torch.allclose(resumed, reference, atol=1e-7, rtol=1e-6)
 
 
-def test_curriculum_requires_final_stage_victory_before_phase_five():
+def test_curriculum_requires_final_stage_victory_before_self_play():
     curriculum = CurriculumManager(target_win_rate=0.95, confidence_floor=0.0)
     for expected_index in range(1, 5):
         assert curriculum.consider_promotion(95, 100)
         assert curriculum.stage_index == expected_index
-        assert not curriculum.phase_five_ready
+        assert not curriculum.self_play_ready
     assert curriculum.consider_promotion(95, 100)
     assert curriculum.awaiting_final_validation
-    assert not curriculum.phase_five_ready
+    assert not curriculum.self_play_ready
     assert not curriculum.consider_promotion(100, 100)
     assert not curriculum.accept_final_validation(False)
     assert curriculum.accept_final_validation(True)
-    assert curriculum.phase_five_ready
+    assert curriculum.self_play_ready
 
 
 def test_curriculum_replays_old_stages():
@@ -300,9 +300,9 @@ def test_final_gate_requires_every_stage_god_camp_and_first_player():
         for agent in (1, 2)
         for first in (1, 2)
     ]
-    report = PhaseFourGateReport.build(slices, stages, gods, minimum_games_per_slice=100)
+    report = FoundationGateReport.build(slices, stages, gods, minimum_games_per_slice=100)
     assert report.passed
-    incomplete = PhaseFourGateReport.build(slices[:-1], stages, gods, minimum_games_per_slice=100)
+    incomplete = FoundationGateReport.build(slices[:-1], stages, gods, minimum_games_per_slice=100)
     assert not incomplete.passed
     assert incomplete.missing_slices
 
@@ -314,7 +314,7 @@ def test_final_gate_can_enforce_loss_and_non_loss_criteria():
         for agent in (1, 2)
         for first in (1, 2)
     ]
-    report = PhaseFourGateReport.build(
+    report = FoundationGateReport.build(
         good,
         stages,
         gods,
@@ -332,7 +332,7 @@ def test_final_gate_can_enforce_loss_and_non_loss_criteria():
         for agent in (1, 2)
         for first in (1, 2)
     ]
-    assert not PhaseFourGateReport.build(
+    assert not FoundationGateReport.build(
         failing,
         stages,
         gods,

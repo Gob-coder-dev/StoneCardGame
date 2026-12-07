@@ -159,7 +159,7 @@ class CurriculumManager:
         return self.stages[self.stage_index]
 
     @property
-    def phase_five_ready(self) -> bool:
+    def self_play_ready(self) -> bool:
         return self.completed
 
     def training_stage(self, rng: np.random.Generator) -> CurriculumStage:

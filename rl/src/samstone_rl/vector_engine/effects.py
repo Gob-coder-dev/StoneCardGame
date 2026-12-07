@@ -102,12 +102,25 @@ class VectorEffectResolver:
         defenses: np.ndarray,
     ) -> None:
         self._apply_shield_theft(
-            states, source_indices, captures, ties,
-            legal, raw_after, source_shields, defenses,
+            states,
+            source_indices,
+            captures,
+            ties,
+            legal,
+            raw_after,
+            source_shields,
+            defenses,
         )
         self._recalculate_changed_swarm(
-            states, observers, board_stones, source_indices, captures, legal,
-            source_swarm_changed, raw_after, source_shields,
+            states,
+            observers,
+            board_stones,
+            source_indices,
+            captures,
+            legal,
+            source_swarm_changed,
+            raw_after,
+            source_shields,
         )
 
     def _apply_shield_theft(
@@ -158,7 +171,9 @@ class VectorEffectResolver:
                                 if tied:
                                     marker_total = (marker_total + 1) // 2
                                 for _ in range(marker_total):
-                                    destinations = shield_destinations(priorities, side, marker_counts)
+                                    destinations = shield_destinations(
+                                        priorities, side, marker_counts
+                                    )
                                     if not destinations:
                                         break
                                     destination = destinations[rng.randrange(len(destinations))]
@@ -181,7 +196,9 @@ class VectorEffectResolver:
         raw_after: np.ndarray,
         source_shields: np.ndarray,
     ) -> None:
-        board_swarm = (board_stones >= 0) & self.catalog.effect_flags[np.maximum(board_stones, 0), 2]
+        board_swarm = (board_stones >= 0) & self.catalog.effect_flags[
+            np.maximum(board_stones, 0), 2
+        ]
         captured_swarm = (captures & board_swarm[:, None, None, :]).any(axis=-1)
         changed = legal & (source_swarm_changed | captured_swarm.any(axis=-1))
         for batch, (state, player) in enumerate(zip(states, observers, strict=True)):
@@ -203,8 +220,13 @@ class VectorEffectResolver:
                     shields = self.catalog.defenses[source_index, origin, sample] - raw
                     # Allocation only needs the total occupied slots per face.
                     source = BattleStone(
-                        source_id, state.next_instance_id, raw.tolist(),
-                        [0] * 4, [0] * 4, shields.tolist(), [0] * 4,
+                        source_id,
+                        state.next_instance_id,
+                        raw.tolist(),
+                        [0] * 4,
+                        [0] * 4,
+                        shields.tolist(),
+                        [0] * 4,
                     )
                     preview.board[origin] = Cell(stone_id=source_id, stone=source, owner=player)
                     if joined:

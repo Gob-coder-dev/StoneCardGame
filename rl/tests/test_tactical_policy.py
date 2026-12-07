@@ -16,7 +16,7 @@ from samstone_rl.fast_engine import FastSimulator, StoneCatalog
 from samstone_rl.models import ActorCritic, TacticalActorCritic
 from samstone_rl.opponents import RandomOpponent
 from samstone_rl.tactics import TacticalActionEncoder
-from samstone_rl.training.ppo_cleanrl import PPOTrainer
+from samstone_rl.training.foundation import PPOTrainer
 
 DECK = [
     "devoracle_n3",
@@ -116,7 +116,7 @@ def test_batch_and_scalar_tactical_features_match():
 
 
 def test_tactical_trial_config_builds_isolated_trainer(tmp_path: Path):
-    config = Path(__file__).resolve().parents[1] / "configs" / "ppo_phase4_tactical.yaml"
+    config = Path(__file__).resolve().parents[1] / "configs" / "socle_tactique.yaml"
     trainer = PPOTrainer(config, output_override=tmp_path / "trial")
     try:
         assert isinstance(trainer.model, TacticalActorCritic)
@@ -128,9 +128,9 @@ def test_tactical_trial_config_builds_isolated_trainer(tmp_path: Path):
         trainer.tracker.close()
 
 
-def test_official_phase_four_config_keeps_basics_before_tactical_stages(tmp_path: Path):
-    config = Path(__file__).resolve().parents[1] / "configs" / "ppo_phase4_tactical.yaml"
-    trainer = PPOTrainer(config, output_override=tmp_path / "phase4")
+def test_official_foundation_config_keeps_basics_before_tactical_stages(tmp_path: Path):
+    config = Path(__file__).resolve().parents[1] / "configs" / "socle_tactique.yaml"
+    trainer = PPOTrainer(config, output_override=tmp_path / "foundation")
     try:
         assert isinstance(trainer.model, TacticalActorCritic)
         assert trainer.evaluation_backend == "godot"
@@ -152,7 +152,7 @@ def test_official_phase_four_config_keeps_basics_before_tactical_stages(tmp_path
 
 
 def test_bootstrap_evaluation_promotes_solved_stages_before_training(tmp_path: Path, monkeypatch):
-    source = Path(__file__).resolve().parents[1] / "configs" / "ppo_phase4_tactical.yaml"
+    source = Path(__file__).resolve().parents[1] / "configs" / "socle_tactique.yaml"
     config = yaml.safe_load(source.read_text(encoding="utf-8"))
     config["output_dir"] = str(tmp_path / "run")
     config["monitoring"]["tensorboard"] = False
@@ -207,7 +207,7 @@ def test_bootstrap_evaluation_promotes_solved_stages_before_training(tmp_path: P
 def test_directml_parallel_evaluation_cold_start(tmp_path: Path):
     """A fresh process must finish without a prior inference on its main thread."""
     pytest.importorskip("torch_directml")
-    source = Path(__file__).resolve().parents[1] / "configs" / "ppo_phase4_vectorized.yaml"
+    source = Path(__file__).resolve().parents[1] / "configs" / "socle_universel.yaml"
     config = yaml.safe_load(source.read_text(encoding="utf-8"))
     config["output_dir"] = str(tmp_path / "run")
     # Keep this regression independent of Godot and time-bound the native
@@ -221,7 +221,7 @@ def test_directml_parallel_evaluation_cold_start(tmp_path: Path):
     probe = """
 import sys
 import torch
-from samstone_rl.training.ppo_cleanrl import PPOTrainer
+from samstone_rl.training.foundation import PPOTrainer
 
 with PPOTrainer(sys.argv[1]) as trainer:
     trainer._evaluation_manifest()
@@ -246,7 +246,7 @@ with PPOTrainer(sys.argv[1]) as trainer:
 
 
 def test_adaptive_terrain_is_drawn_directly_without_rejected_resets(tmp_path: Path, monkeypatch):
-    config = Path(__file__).resolve().parents[1] / "configs" / "ppo_phase4_tactical.yaml"
+    config = Path(__file__).resolve().parents[1] / "configs" / "socle_tactique.yaml"
     trainer = PPOTrainer(config, output_override=tmp_path / "trial")
     attempts = [0]
     try:
@@ -267,7 +267,7 @@ def test_adaptive_terrain_is_drawn_directly_without_rejected_resets(tmp_path: Pa
 
 
 def test_tactical_trainer_completes_one_update_and_evaluation(tmp_path: Path):
-    source = Path(__file__).resolve().parents[1] / "configs" / "ppo_phase4_tactical.yaml"
+    source = Path(__file__).resolve().parents[1] / "configs" / "socle_tactique.yaml"
     config = yaml.safe_load(source.read_text(encoding="utf-8"))
     config["output_dir"] = str(tmp_path / "run")
     config["environment"]["evaluation_backend"] = "python"

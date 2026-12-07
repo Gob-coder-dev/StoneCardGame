@@ -13,7 +13,7 @@ from samstone_rl.evaluation import (
     grouped_summary,
     paired_delta,
 )
-from samstone_rl.evaluation.phase_six_gate import PhaseSixGate, write_gate_result
+from samstone_rl.evaluation.deck_search_gate import DeckSearchGate, write_gate_result
 from samstone_rl.training.deck_evolution import (
     DeckEvolution,
     EvolutionConfig,
@@ -144,7 +144,7 @@ def test_evolution_is_resumable_and_improves_toy_objective(tmp_path):
         DeckEvolution(catalog, AcceptAll(), evaluate, "policy", changed, state, 999).run("veskar")
 
 
-def test_phase_six_gate_is_strict_and_writes_atomic_artifact(tmp_path):
+def test_deck_search_gate_is_strict_and_writes_atomic_artifact(tmp_path):
     catalog = synthetic_catalog()
     candidate = catalog.candidate("veskar", [f"n{index:02d}_n3" for index in range(8)])
     evaluation = CandidateEvaluation(
@@ -154,7 +154,7 @@ def test_phase_six_gate_is_strict_and_writes_atomic_artifact(tmp_path):
         RankedCandidate(candidate, replace(evaluation, worst_matchup_win_rate=0.39)),
         RankedCandidate(candidate, evaluation),
     )
-    gate = PhaseSixGate(0.55, 0.40)
+    gate = DeckSearchGate(0.55, 0.40)
 
     payload = write_gate_result(
         tmp_path / "gate.json", "veskar", ranking, gate, "engine", "catalog", "policy"
@@ -164,7 +164,7 @@ def test_phase_six_gate_is_strict_and_writes_atomic_artifact(tmp_path):
     assert gate.passes(ranking[:1]) is False
     assert (tmp_path / "gate.json").is_file()
     assert not (tmp_path / "gate.json.tmp").exists()
-    assert PhaseSixGate(0.61, 0.40).passes(ranking) is False
+    assert DeckSearchGate(0.61, 0.40).passes(ranking) is False
     pilot = write_gate_result(
         tmp_path / "pilot.json",
         "veskar",

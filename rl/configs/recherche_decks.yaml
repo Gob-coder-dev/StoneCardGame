@@ -1,0 +1,60 @@
+seed: 314159
+device: cpu
+output_dir: runs/03_recherche_decks/officielle
+
+parallel:
+  workers: 4
+  batch_size: 64
+
+monitoring:
+  tensorboard: true
+
+telemetry:
+  # Tous les matchs gardent leur résumé; 10 % gardent leurs actions détaillées.
+  action_sample_rate: 0.10
+
+evolution:
+  population_size: 48
+  elites: 8
+  crossover_children: 24
+  strong_mutations: 8
+  random_immigrants: 8
+  tournament_size: 4
+  generations: 20
+  minimum_family_cards: 4
+  family_immigrants: [4, 5, 6, 7, 8]
+
+evaluation:
+  # 6 adversaires x 2 camps x 2 premiers joueurs.
+  short_games_per_side_order: 4   # 96 matchs par deck
+  medium_games_per_side_order: 20 # 480 matchs par deck
+  final_games_per_side_order: 100 # 2 400 matchs par deck
+  short_seed_base: 6100000000
+  medium_seed_base: 6200000000
+  final_seed_base: 6900000000
+  medium_finalists: 12
+  final_finalists: 3
+
+final_gate:
+  minimum_win_rate: 0.55
+  minimum_worst_matchup: 0.40
+
+opponents:
+  - id: mirror_veskar
+    god: veskar
+    deck: [croupier_manchot_n2, de_boiteux_n3, le_roi_des_oubliettes_n1, la_dame_aux_deux_visages_n2, la_machine_a_malchance_n2, le_dernier_pari_n1, roulette_vorace_n2, tricorne_errant_n3]
+  - id: mirror_nerava
+    god: nerava
+    deck: [avortons_des_caves_n4, ecorche_angle_n4, clochelet_malade_n4, la_cathedrale_malade_n1, le_dernier_souffle_n1, le_porte_cercueil_n2, sonneur_pestifere_n2, le_precheur_des_fievres_n2]
+  - id: mirror_kharun
+    god: kharun
+    deck: [avortons_des_caves_n4, colosse_rivete_n1, le_bastion_fendu_n2, le_gardien_des_decombres_n1, le_reliquaire_ambulant_n2, le_voyeur_n1, golem_de_faience_n3, heaume_errant_n4]
+  - id: mirror_ilyr
+    god: ilyr
+    deck: [bouche_arbalete_n4, devoreur_de_lanternes_n2, echassier_des_brumes_n1, dard_de_traverse_n3, le_guetteur_trifide_n2, fauche_fond_n4, ogre_a_deux_bouches_n3, perce_voute_n3]
+  - id: mirror_sylkha
+    god: sylkha
+    deck: [bourgeon_mordant_n3, fouisseur_aveugle_n3, fourmilion_des_nerfs_n3, le_sac_a_murmures_n4, le_tisseur_de_meutes_n1, la_mante_cathedrale_n1, la_nourrice_nouee_n2, le_cur_de_la_colonie_n1]
+  - id: mirror_enigma
+    god: enigma
+    deck: [collecteur_de_dents_n2, devoreur_de_lanternes_n3, la_machine_aux_mille_depouilles_n1, la_broyeuse_dempreintes_n2, le_roi_des_oubliettes_n1, le_demonteur_n2, porte_greffes_n3, recycleur_thoracique_n2]
