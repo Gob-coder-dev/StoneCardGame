@@ -17,8 +17,24 @@ from samstone_rl.models.policy import build_policy
 from samstone_rl.training.phase_five_arena import PhaseFiveArena, cpu_inference_threads
 from samstone_rl.training.phase_five_decks import DECK_POOLS, FAMILY_COUNTS, assign_match_decks
 from samstone_rl.training.phase_five_protocol import duel_cases
-from samstone_rl.training.ppo_self_play import PhaseFiveTrainer
+from samstone_rl.training.ppo_self_play import PhaseFiveTrainer, verify_phase_four
 from samstone_rl.utils.checkpoints import load_checkpoint, save_checkpoint
+
+
+def test_rule_transfer_preserves_catalog_and_policy_contract():
+    config = yaml.safe_load(
+        (Path(__file__).resolve().parents[1] / "configs/ppo_self_play_v2.yaml").read_text(
+            encoding="utf-8"
+        )
+    )
+    checkpoint = certified(dict(config=config, model=build_policy(config).state_dict()), "phase4")
+    changed = dict(checkpoint["provenance"], game_rules="new_rules", python_source="new_python")
+    with pytest.raises(ValueError, match="phase 4 incompatible"):
+        verify_phase_four(checkpoint, changed, True)
+    verify_phase_four(checkpoint, changed, False, transfer_rules=True)
+    for key in ("content", "feature_schema"):
+        with pytest.raises(ValueError, match="phase 4 incompatible"):
+            verify_phase_four(checkpoint, changed | {key: "changed"}, False, transfer_rules=True)
 
 
 def test_deck_schedule_balances_ratios_and_reuses_decks_on_both_roles():

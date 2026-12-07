@@ -14,22 +14,21 @@ func _test_weakening() -> void:
 	var ally: BattleMonsterModel = local.get_cell(1, 0)["monster"]
 	_check(neighbor.miasma_weakness == 1 and neighbor.attack("left") == 0, "l'aura du Miasme touche chaque face de la voisine")
 	_check(ally.miasma_weakness == 0, "le Miasme épargne les pierres du lanceur")
-	_check(local_result["effects"].size() == 1
-		and local_result["effects"][0].get("source_row", -1) == 1
-		and local_result["effects"][0].get("weakness_before", -1) == 0
-		and local_result["effects"][0].get("weakness_after", -1) == 1,
+	var pre_effects: Array = local_result["placement"]["pre_attack_effects"]
+	_check(pre_effects.size() == 1
+		and pre_effects[0].get("source_row", -1) == 1
+		and pre_effects[0].get("weakness_before", -1) == 0
+		and pre_effects[0].get("weakness_after", -1) == 1,
 		"le Miasme décrit sa source et les valeurs visuelles avant/après")
 
 	var equal_duel := _state_with_hands(["fx_weaken_attack1", "fx_plain"], [])
 	_force_instance(equal_duel, 1, 2, "fx_plain", GameState.PLAYER_AI)
 	var equal_result := CombatResolverModel.apply_move(equal_duel, 1, 1, "fx_weaken_attack1", GameState.PLAYER_HUMAN)
 	var equal_target: BattleMonsterModel = equal_duel.get_cell(1, 2)["monster"]
-	_check(equal_result["captures"].is_empty() and equal_duel.get_cell(1, 2)["owner"] == GameState.PLAYER_AI,
-		"Miasme ne transforme pas une égalité en capture pendant le coup qui l'active")
-	_check(equal_target.miasma_weakness == 1 and equal_target.defense("left") == 0,
-		"la voisine est affaiblie après avoir résisté à la tentative de capture")
-	var later_result := CombatResolverModel.apply_move(equal_duel, 0, 2, "fx_plain", GameState.PLAYER_HUMAN)
-	_check(later_result["captures"].size() == 1, "un coup ultérieur profite du Miasme déjà appliqué")
+	_check(equal_result["captures"].size() == 1 and equal_duel.get_cell(1, 2)["owner"] == GameState.PLAYER_HUMAN,
+		"le Miasme fait basculer une égalité en capture dès sa pose")
+	_check(equal_target.miasma_weakness == 0 and equal_target.defense("left") == 1,
+		"la voisine récupère sa force après avoir rejoint le camp du Miasme")
 
 	var winning_duel := _state_with_hands(["fx_weaken_attack2"], [])
 	_force_instance(winning_duel, 1, 2, "fx_plain", GameState.PLAYER_AI)
@@ -39,7 +38,7 @@ func _test_weakening() -> void:
 		and captured_neighbor.miasma_weakness == 0, "le Miasme épargne une voisine que le coup vient de capturer")
 
 	_test_miasma_aura()
-	await _test_failed_attack()
+	_test_axis_auras()
 
 
 ## Le Miasme est une aura : il touche aussi les cartes posées plus tard, se
@@ -98,54 +97,36 @@ func _test_miasma_aura() -> void:
 		"chez un adversaire du même dieu, le Miasme capturé agit pour son nouveau camp")
 
 
-func _test_failed_attack() -> void:
-	# fx_corrode (1 lame à droite) échoue contre la défense 1 de sa voisine de droite.
-	var timed := _state_with_hands(["fx_corrode", "fx_plain"], ["fx_plain"])
-	_force_instance(timed, 1, 2, "fx_plain", GameState.PLAYER_AI)
-	_force_instance(timed, 0, 1, "fx_plain", GameState.PLAYER_AI)
-	_force_instance(timed, 2, 2, "fx_plain", GameState.PLAYER_AI)
-	var timed_result := CombatResolverModel.apply_move(timed, 1, 1, "fx_corrode", GameState.PLAYER_HUMAN)
-	var victim: BattleMonsterModel = timed.get_cell(1, 2)["monster"]
-	var untouched_above: BattleMonsterModel = timed.get_cell(0, 1)["monster"]
-	var far_away: BattleMonsterModel = timed.get_cell(2, 2)["monster"]
-	_check(timed_result["captures"].is_empty() and victim.temporary_weakness == 2,
-		"la pierre qui résiste à l'attaque perd 2 de force")
-	_check(untouched_above.temporary_weakness == 0 and far_away.temporary_weakness == 0,
-		"une voisine non attaquée et une pierre éloignée ne sont pas affaiblies")
-	_check(timed_result["effects"].size() == 1
-		and timed_result["effects"][0].get("scope", "") == "failed_attack"
-		and timed_result["effects"][0].get("row", -1) == 1 and timed_result["effects"][0].get("col", -1) == 2
-		and timed_result["effects"][0].get("source_row", -1) == 1,
-		"l'échec corrosif décrit sa cible et sa source")
-	CombatResolverModel.apply_move(timed, 2, 0, "fx_plain", GameState.PLAYER_AI)
-	_check(victim.temporary_weakness == 2, "l'affaiblissement survit au tour adverse")
-	var attack_result := CombatResolverModel.apply_move(timed, 0, 2, "fx_plain", GameState.PLAYER_HUMAN)
-	_check(attack_result["captures"].size() == 1 and timed.get_cell(1, 2)["owner"] == GameState.PLAYER_HUMAN,
-		"le prochain coup du lanceur profite de l'affaiblissement")
-	_check(victim.temporary_weakness == 0, "l'affaiblissement expire après la résolution de ce coup")
-	var expiry_found := false
-	for event in attack_result["effects"]:
-		expiry_found = expiry_found or event.get("type", "") == CombatEvents.WEAKNESS_EXPIRED
-	_check(expiry_found, "l'expiration fournit un événement de réparation visuelle")
-
-	# En haut, 1 lame contre 1 : échec. À droite, 2 lames contre 1 : capture.
-	var mixed := _state_with_hands(["fx_corrode_mixed"], [])
-	_force_instance(mixed, 0, 1, "fx_plain", GameState.PLAYER_AI)
-	_force_instance(mixed, 1, 2, "fx_plain", GameState.PLAYER_AI)
-	var mixed_result := CombatResolverModel.apply_move(mixed, 1, 1, "fx_corrode_mixed", GameState.PLAYER_HUMAN)
-	_check(mixed_result["captures"].size() == 1
-		and mixed.get_cell(0, 1)["monster"].temporary_weakness == 2
-		and mixed.get_cell(1, 2)["monster"].temporary_weakness == 0,
-		"seule la pierre qui a résisté est affaiblie, pas celle qui vient d'être capturée")
-
-	var ranged := _state_with_hands(["fx_corrode_ranged"], [])
-	_force_instance(ranged, 1, 2, "fx_wall", GameState.PLAYER_AI)
-	CombatResolverModel.apply_move(ranged, 1, 0, "fx_corrode_ranged", GameState.PLAYER_HUMAN)
-	_check(ranged.get_cell(1, 2)["monster"].temporary_weakness == 2,
-		"une pierre lointaine qui résiste à une lame bleue est aussi affaiblie")
-
-	var no_target := _state_with_hands(["fx_corrode"], [])
-	_force_instance(no_target, 0, 0, "fx_plain", GameState.PLAYER_AI)
-	var quiet := CombatResolverModel.apply_move(no_target, 2, 2, "fx_corrode", GameState.PLAYER_HUMAN)
-	_check(quiet["effects"].is_empty() and no_target.get_cell(0, 0)["monster"].temporary_weakness == 0,
-		"sans attaque, l'échec corrosif ne se déclenche pas")
+func _test_axis_auras() -> void:
+	var state := _state_with_hands(["fx_miasma_row", "fx_miasma_column"], ["fx_ranged_target"])
+	state.human_god_id = "nerava"
+	state.ai_god_id = "kharun"
+	state.apply_blocked_cells([[1, 2]])
+	_force_instance(state, 1, 3, "fx_wall", GameState.PLAYER_AI)
+	_force_instance(state, 0, 3, "fx_plain", GameState.PLAYER_AI)
+	_force_instance(state, 0, 1, "fx_plain", GameState.PLAYER_AI)
+	_force_instance(state, 1, 0, "fx_plain", GameState.PLAYER_HUMAN)
+	var row := CombatResolverModel.apply_move(state, 1, 1, "fx_miasma_row", GameState.PLAYER_HUMAN)
+	var shared: BattleMonsterModel = state.get_cell(1, 3)["monster"]
+	_check(row["placement"]["pre_attack_effects"].size() == 1
+		and row["placement"]["pre_attack_effects"][0]["scope"] == "row" and shared.miasma_weakness == 1,
+		"le Miasme de rangée atteint un ennemi au-delà d'une case bloquée")
+	_check(state.get_cell(0, 1)["monster"].miasma_weakness == 0
+		and state.get_cell(1, 0)["monster"].miasma_weakness == 0,
+		"le Miasme de rangée épargne les alliés et les autres rangées")
+	CombatResolverModel.apply_move(state, 2, 3, "fx_miasma_column", GameState.PLAYER_HUMAN)
+	_check(shared.miasma_weakness == 2 and state.get_cell(0, 3)["monster"].miasma_weakness == 1,
+		"le Miasme de colonne atteint deux ennemis et se cumule avec celui de rangée")
+	var branch := state.clone()
+	var later := CombatResolverModel.apply_move(branch, 3, 3, "fx_ranged_target", GameState.PLAYER_AI)
+	_check(later["effects"].is_empty() and branch.get_cell(3, 3)["monster"].miasma_weakness == 0
+		and branch.get_cell(1, 3)["monster"].miasma_weakness == 2,
+		"une nouvelle cible sur l’axe reste indemne tandis que les cibles initiales gardent leur malus")
+	state.get_cell(1, 1)["owner"] = GameState.PLAYER_AI
+	WeaknessSystemModel.update_miasma(state, 1, 1)
+	_check(shared.miasma_weakness == 1, "la capture du Miasme de rangée retire seulement sa contribution")
+	state.get_cell(1, 3)["owner"] = GameState.PLAYER_HUMAN
+	WeaknessSystemModel.update_miasma(state, 1, 3)
+	state.get_cell(1, 3)["owner"] = GameState.PLAYER_AI
+	WeaknessSystemModel.update_miasma(state, 1, 3)
+	_check(shared.miasma_weakness == 0, "une vague ne se réactive pas quand une cible change à nouveau de camp")

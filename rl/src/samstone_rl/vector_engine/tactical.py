@@ -6,6 +6,7 @@ from time import perf_counter
 import numpy as np
 
 from samstone_rl.batch_engine.catalog import NumericStoneCatalog
+from samstone_rl.fast_engine.combat_effects import WEAKNESS_TARGETS
 from samstone_rl.fast_engine.core import FastSimulator, FastState
 
 from .catalog import PREVIEW_SAMPLES, VectorStoneCatalog
@@ -17,13 +18,18 @@ from .geometry import (
     ADJACENCY,
     BOARD_CELLS,
     MAX_DISTANCE,
-    NEIGHBORS,
     OPPOSITE_SIDES,
     ORIGIN_RAY_TARGETS,
     RAY_TARGETS,
     SIDES,
 )
 from .workspace import VectorWorkspace
+
+AURA_REACH = np.zeros((len(WEAKNESS_TARGETS) + 1, BOARD_CELLS, BOARD_CELLS), dtype=np.bool_)
+for _kind, _origins in enumerate(WEAKNESS_TARGETS, 1):
+    for _origin, _targets in enumerate(_origins):
+        AURA_REACH[_kind, _origin, list(_targets)] = True
+AURA_REACH.setflags(write=False)
 
 
 @dataclass(frozen=True, slots=True)
@@ -79,10 +85,7 @@ class VectorTacticalEvaluator:
             blocked,
             defenses,
             raw_attacks,
-            base_raw_attacks,
             shields,
-            temporary,
-            temporary_owners,
             board_stones,
             instance_ids,
             hands,
@@ -104,10 +107,7 @@ class VectorTacticalEvaluator:
                 blocked,
                 defenses,
                 raw_attacks,
-                base_raw_attacks,
                 shields,
-                temporary,
-                temporary_owners,
                 board_stones,
                 instance_ids,
                 stone_indices,
@@ -180,10 +180,7 @@ class VectorTacticalEvaluator:
             "blocked",
             "defenses",
             "raw_attacks",
-            "base_raw_attacks",
             "shields",
-            "temporary",
-            "temporary_owners",
             "board_stones",
             "instance_ids",
             "hands",
@@ -193,10 +190,7 @@ class VectorTacticalEvaluator:
             blocked,
             defenses,
             raw_attacks,
-            base_raw_attacks,
             shields,
-            temporary,
-            temporary_owners,
             board_stones,
             instance_ids,
             hands,
@@ -206,10 +200,7 @@ class VectorTacticalEvaluator:
             blocked,
             defenses,
             raw_attacks,
-            base_raw_attacks,
             shields,
-            temporary,
-            temporary_owners,
         ):
             array.fill(0)
         board_stones.fill(-1)
@@ -232,13 +223,8 @@ class VectorTacticalEvaluator:
                 raw_attacks[batch_index, cell_index] = [
                     stone.normal(side) + stone.long[side] for side in range(SIDES)
                 ]
-                base_raw_attacks[batch_index, cell_index] = [
-                    stone.base[side] + stone.random_blades[side] + stone.long[side]
-                    for side in range(SIDES)
-                ]
                 shields[batch_index, cell_index] = stone.shields
-                temporary[batch_index, cell_index] = stone.temporary_weakness
-                temporary_owners[batch_index, cell_index] = stone.temporary_weakness_owner
+
                 board_stones[batch_index, cell_index] = self.catalog.numeric.index(stone.stone_id)
                 instance_ids[batch_index, cell_index] = stone.instance_id
         return (
@@ -246,10 +232,7 @@ class VectorTacticalEvaluator:
             blocked,
             defenses,
             raw_attacks,
-            base_raw_attacks,
             shields,
-            temporary,
-            temporary_owners,
             board_stones,
             instance_ids,
             hands,
@@ -264,10 +247,7 @@ class VectorTacticalEvaluator:
         blocked: np.ndarray,
         defenses: np.ndarray,
         raw_attacks: np.ndarray,
-        base_raw_attacks: np.ndarray,
         shields: np.ndarray,
-        temporary: np.ndarray,
-        temporary_owners: np.ndarray,
         board_stones: np.ndarray,
         instance_ids: np.ndarray,
         stone_indices: np.ndarray,
@@ -294,22 +274,40 @@ class VectorTacticalEvaluator:
                 source_defense,
             )
         captures = self.workspace.view("captures", batch)
-        failures = self.workspace.view("failures", batch)
+        pillage = self.catalog.effect_flags[safe_indices, 3] & vector_mask
+        ties = self.workspace.view("pillage_ties", batch)
+        source_affinity = self.catalog.affinity_indices[safe_indices]
+        player_gods = np.asarray(
+            [
+                self.catalog.numeric.god_index(s.gods[p])
+                for s, p in zip(states, observers, strict=True)
+            ],
+            dtype=np.int8,
+        )
+        source_aura = np.where(
+            (source_affinity == 0) | (source_affinity == player_gods[:, None]),
+            self.catalog.numeric.weakness_kinds[safe_indices],
+            0,
+        )
         self._candidate_captures(
             owners,
             blocked,
             defenses,
+            shields,
+            source_aura,
             np.asarray(observers, dtype=np.int8),
             source_attack,
             source_ranged,
             vector_mask,
             captures,
-            failures,
+            pillage,
+            ties,
         )
         if not self.vector_effects:
             vector_mask &= ~self._complex_effect_actions(
                 states, observers, owners, board_stones, safe_indices, captures
             )
+            vector_mask &= ~ties.any(axis=(2, 3))
         capture_counts = captures.sum(axis=-1, dtype=np.int16)
 
         owners_after = self.workspace.view("owners_after", batch)
@@ -329,36 +327,15 @@ class VectorTacticalEvaluator:
         source_shields = source_defense - source_attack
         if self.vector_effects:
             self.effects.apply_post_move_effects(
-                states,
-                observers,
-                board_stones,
-                base_raw_attacks,
-                instance_ids,
-                safe_indices,
-                captures,
-                vector_mask,
-                source_swarm_changed,
-                owners_after,
-                raw_after,
-                shields,
-                source_shields,
+                states, observers, board_stones, safe_indices, captures, ties, vector_mask,
+                source_swarm_changed, raw_after, source_shields, defenses,
             )
-
-        temp_after = self.workspace.view("temp_after", batch)
-        temp_after[:] = temporary[:, None, None, :]
-        temp_owner_after = np.broadcast_to(temporary_owners[:, None, None, :], owners_after.shape)
-        temp_after[temp_owner_after == player_values[..., None]] = 0
-        source_effects = self.catalog.effect_flags[safe_indices]
-        weakens_on_failure = source_effects[..., 1][..., None, None]
-        temp_after += (failures & weakens_on_failure).astype(np.int8) * 2
-        temp_after[rows, actions, samples, ACTION_CELLS[None, :, None]] = 0
 
         stone_after = self.workspace.view("stone_after", batch)
         stone_after[:] = board_stones[:, None, None, :]
         stone_after[rows, actions, samples, ACTION_CELLS[None, :, None]] = safe_indices[..., None]
         valid_cards = stone_after >= 0
         safe_cards = np.maximum(stone_after, 0)
-        has_miasma = valid_cards & self.catalog.effect_flags[safe_cards, 0]
         affinities = self.catalog.affinity_indices[safe_cards]
         god_indices = np.asarray(
             [
@@ -372,22 +349,37 @@ class VectorTacticalEvaluator:
             dtype=np.int8,
         )
         owner_gods = god_indices[np.arange(batch)[:, None, None, None], owners_after]
-        active_miasma = has_miasma & ((affinities == 0) | (affinities == owner_gods))
+        active_aura = np.where(
+            valid_cards & ((affinities == 0) | (affinities == owner_gods)),
+            self.catalog.numeric.weakness_kinds[safe_cards],
+            0,
+        )
         miasma = self.workspace.view("miasma", batch)
         miasma.fill(0)
-        for target in range(BOARD_CELLS):
-            neighbors = NEIGHBORS[target]
-            neighbor_active = active_miasma[..., neighbors]
-            neighbor_owners = owners_after[..., neighbors]
-            miasma[..., target] = np.sum(
-                neighbor_active & (neighbor_owners != owners_after[..., target, None]),
-                axis=-1,
-                dtype=np.int8,
-            )
-        miasma[~valid_cards] = 0
+        if active_aura.any():
+            axial = (active_aura > 1).any()
+            if axial:
+                # Existing waves reach only their recorded targets and lose
+                # all targets when their source is captured.
+                wave_targets = np.asarray([
+                    [cell.stone.miasma_targets if cell.stone else 0 for cell in state.board]
+                    for state in states
+                ], dtype=np.int32)
+                keep_wave = owners_after == owners[:, None, None, :]
+                new_source = ACTION_CELLS[None, :, None, None] == np.arange(BOARD_CELLS)
+            for target in range(BOARD_CELLS):
+                covers_target = AURA_REACH[active_aura, np.arange(BOARD_CELLS), target]
+                if axial:
+                    marked = ((wave_targets >> target) & 1).astype(bool)[:, None, None, :]
+                    new_target = (owners[:, target] != 0)[:, None, None, None]
+                    covers_target &= (active_aura == 1) | (marked & keep_wave) | (new_source & new_target)
+                miasma[..., target] = np.sum(
+                    covers_target & (owners_after != owners_after[..., target, None]),
+                    axis=-1,
+                    dtype=np.int8,
+                )
         defense_after = self.workspace.view("defense_after", batch)
-        np.subtract(raw_after, temp_after[..., None], out=defense_after)
-        np.subtract(defense_after, miasma[..., None], out=defense_after)
+        np.subtract(raw_after, miasma[..., None], out=defense_after)
         np.maximum(defense_after, 0, out=defense_after)
         np.add(defense_after, shields[:, None, None, :, :], out=defense_after)
         defense_after[rows, actions, samples, ACTION_CELLS[None, :, None], :] += source_shields
@@ -463,15 +455,18 @@ class VectorTacticalEvaluator:
         owners: np.ndarray,
         blocked: np.ndarray,
         defenses: np.ndarray,
+        shields: np.ndarray,
+        source_aura: np.ndarray,
         players: np.ndarray,
         source_attack: np.ndarray,
         source_ranged: np.ndarray,
         legal: np.ndarray,
         result: np.ndarray,
-        failures: np.ndarray,
+        pillage: np.ndarray,
+        ties: np.ndarray,
     ) -> None:
         result.fill(False)
-        failures.fill(False)
+        ties.fill(False)
         same = np.all(source_attack == source_attack[:, :, :1], axis=(2, 3)) & np.all(
             source_ranged == source_ranged[:, :, :1], axis=(2, 3)
         )
@@ -482,6 +477,10 @@ class VectorTacticalEvaluator:
             return
         attacks = source_attack[rows, actions, samples]
         ranges = source_ranged[rows, actions, samples]
+        kinds = source_aura[rows, actions]
+        can_pillage = pillage[rows, actions]
+        has_pillage = bool(can_pillage.any())
+        has_aura = bool(kinds.any())
         for side in range(SIDES):
             normal, ranged = attacks[:, side], ranges[:, side]
             active = normal > 0
@@ -494,15 +493,20 @@ class VectorTacticalEvaluator:
                 active &= ~blocked[rows, targets]
                 target_owners = owners[rows, targets]
                 enemy = (target_owners != 0) & (target_owners != players[rows])
-                defense = defenses[rows, targets, int(OPPOSITE_SIDES[side])]
+                opposite = int(OPPOSITE_SIDES[side])
+                defense = defenses[rows, targets, opposite]
+                if has_aura:
+                    reduction = AURA_REACH[kinds, ACTION_CELLS[actions], targets]
+                    defense = np.maximum(defense - reduction, shields[rows, targets, opposite])
                 strength = normal if distance == 0 else ranged
                 success = active & enemy & (strength > defense)
-                failed = active & enemy & ~success
                 result[rows, actions, samples, targets] |= success
-                failures[rows, actions, samples, targets] |= failed
+                if distance == 0 and has_pillage:
+                    ties[rows, actions, samples, targets] |= active & enemy & can_pillage & (strength == defense)
                 active &= ~(enemy & (~success | (ranged <= 0)))
-        for values in (result, failures):
-            values[:, :, 1:] = np.where(same[..., None, None], values[:, :, :1], values[:, :, 1:])
+        result[:, :, 1:] = np.where(same[..., None, None], result[:, :, :1], result[:, :, 1:])
+        if has_pillage:
+            ties[:, :, 1:] = np.where(same[..., None, None], ties[:, :, :1], ties[:, :, 1:])
 
     def _reply_threats(
         self,

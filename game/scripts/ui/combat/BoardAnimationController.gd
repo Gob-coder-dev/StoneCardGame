@@ -10,10 +10,13 @@ const SwarmReveal := preload("res://scripts/ui/combat/SwarmAnimation.gd")
 const Timeline := preload("res://scripts/ui/combat/CombatTimeline.gd")
 const Geometry := preload("res://scripts/ui/combat/BoardEffectGeometry.gd")
 const Batch := preload("res://scripts/ui/combat/AnimationBatch.gd")
+const Symbols := preload("res://scripts/ui/MonsterSymbols.gd")
+const NO_ORIGIN := Vector2i(-1, -1)
 var _geometry: Geometry
 var _board: BoardView
 var _batch: Batch
 var _active_step: CombatPresentation
+var _pending_wave_origin := NO_ORIGIN
 var _tweens: Array[Tween] = []
 ## Garde-fou interne : il n'apparaît pas dans get_children(), donc
 ## _cancel_animations() ne le supprime pas avec les animations.
@@ -41,14 +44,19 @@ func present(step: CombatPresentation) -> void:
 	match step.kind:
 		CombatPresentation.Kind.PLACEMENT:
 			animate_placement(step.row, step.col)
+			_pending_wave_origin = Vector2i(step.row, step.col)
 		CombatPresentation.Kind.PREPARATION:
 			animate_preparation(step.row, step.col, step.events, duration)
 		CombatPresentation.Kind.SWARM:
 			animate_swarm(step.events, duration)
 		CombatPresentation.Kind.ATTACK:
+			_pending_wave_origin = NO_ORIGIN
 			animate_attacks(step.row, step.col, step.events, step.player, duration)
 		CombatPresentation.Kind.EFFECTS:
-			animate_effects(step.events, duration)
+			var origin := Vector2i(step.row, step.col)
+			var wave_origin := origin if origin == _pending_wave_origin else NO_ORIGIN
+			_pending_wave_origin = NO_ORIGIN
+			animate_effects(step.events, duration, wave_origin)
 	current_batch.seal()
 	if not current_batch.completed:
 		await current_batch.finished
@@ -151,7 +159,7 @@ func _on_attack_hit(row: int, col: int, success: bool, monster_owner: int) -> vo
 		Audio.play_sfx(AudioCatalog.SFX_ATTACK_MISS)
 
 
-func animate_effects(events: Array, duration: float = 0.0) -> void:
+func animate_effects(events: Array, duration: float = 0.0, origin := NO_ORIGIN) -> void:
 	var weakening_events: Array = []
 	var repair_events: Array = []
 	for event in events:
@@ -179,8 +187,7 @@ func animate_effects(events: Array, duration: float = 0.0) -> void:
 			continue
 		push_warning("Événement visuel inconnu : " + event_type)
 	if not weakening_events.is_empty():
-		Audio.play_sfx(AudioCatalog.SFX_WEAKNESS)
-		_animate_weakening(weakening_events, duration)
+		_animate_weakening(weakening_events, duration, origin)
 	if not repair_events.is_empty():
 		var weakened_now := {}
 		for event in weakening_events:
@@ -194,16 +201,23 @@ func animate_effects(events: Array, duration: float = 0.0) -> void:
 			_animate_weakness_repair(visible_repairs, duration)
 
 
-## Une traînée par source : l'aura du Miasme peut partir de plusieurs monstres
-## dans le même coup. Une cible touchée deux fois n'a qu'un seul aperçu, du
-## premier « avant » au dernier « après », pour éviter deux animations rivales.
-func _animate_weakening(events: Array, duration: float) -> void:
+## Seul le Miasme axial du monstre posé lance une vague. Les sources déjà en
+## jeu gardent leur projectile, y compris si plusieurs auras touchent la carte.
+func _animate_weakening(events: Array, duration: float, origin: Vector2i) -> void:
+	var projectile := false
 	for group in _geometry.weakness_groups(events):
 		var animation := WeaknessReveal.new()
 		animation.name = "WeaknessReveal"
 		add_child(animation)
 		_track(animation)
-		animation.play_weakening(group["source"], group["targets"], maxf(0.1, duration))
+		if group["origin"] == origin and Symbols.AXIAL_MIASMA.has(group["scope"]):
+			animation.play_wave(group["source"], group["targets"], _geometry.axis_slots(origin, group["scope"]))
+			Audio.play_sfx(AudioCatalog.SFX_WEAKNESS_WAVE)
+		else:
+			animation.play_weakening(group["source"], group["targets"], maxf(0.1, duration))
+			projectile = true
+	if projectile:
+		Audio.play_sfx(AudioCatalog.SFX_WEAKNESS)
 
 
 func _animate_weakness_repair(events: Array, duration: float) -> void:

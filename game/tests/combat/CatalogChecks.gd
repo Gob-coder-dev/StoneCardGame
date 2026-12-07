@@ -110,12 +110,12 @@ func _test_catalog_and_decks() -> void:
 	_check(MonsterLoader.is_monster_available_to_god("de_boiteux_n1", "veskar"), "Dé boiteux est disponible pour Véskar")
 	_check(not MonsterLoader.is_monster_available_to_god("de_boiteux_n1", "kharun"), "Dé boiteux est exclusif à Fortune")
 	_check(MonsterLoader.is_monster_available_to_god("le_nud_hurlant_n2", "kharun"), "une carte neutre reste disponible")
-	_check(is_equal_approx(MonsterLoader.monster_cost("de_boiteux_n1"), 3.0), "les lames aléatoires coûtent 0,5 et leur pouvoir coûte 1")
-	_check(is_equal_approx(MonsterLoader.monster_cost("chevalier_sans_visage_n1"), 4.0), "les boucliers coûtent 0,5 et leur pouvoir coûte 1")
-	_check(is_equal_approx(MonsterLoader.monster_cost("echassier_des_brumes_n1"), 5.5), "les lames longues coûtent 1,25 et leur pouvoir coûte 1")
-	_check(is_equal_approx(MonsterLoader.monster_cost("sou_ricanant_n1"), 1.0)
-		and is_equal_approx(MonsterLoader.monster_cost("jumeau_de_cuivre_n1"), 3.0),
-		"les cartes pile ou face reçoivent une réduction fixe de 1")
+	_check(is_equal_approx(MonsterLoader.monster_cost("de_boiteux_n1"), 3.5), "les lames aléatoires coûtent 0,75 et leur pouvoir coûte 1")
+	_check(is_equal_approx(MonsterLoader.monster_cost("chevalier_sans_visage_n1"), 3.5), "les boucliers de Kharun coûtent 0,75 chacun")
+	_check(is_equal_approx(MonsterLoader.monster_cost("echassier_des_brumes_n1"), 5.0), "les lames longues coûtent 1 et leur pouvoir coûte 1")
+	_check(is_equal_approx(MonsterLoader.monster_cost("sou_ricanant_n1"), 3.0)
+		and is_equal_approx(MonsterLoader.monster_cost("jumeau_de_cuivre_n1"), 5.0),
+		"les cartes pile ou face paient uniquement leurs symboles")
 	var decline_effects: Array = MonsterLoader.get_monster("le_porte_cercueil_n2").get("effects", [])
 	_check(decline_effects == [Effects.WEAKEN_ADJACENT] and is_equal_approx(MonsterLoader.monster_cost("le_porte_cercueil_n2"), 10.0),
 		"le Porte-cercueil paie un point fixe pour le Miasme")
@@ -128,19 +128,28 @@ func _test_catalog_and_decks() -> void:
 		decline_cards_are_exclusive = decline_cards_are_exclusive and count == 1
 	_check(decline_cards_are_exclusive, "chaque carte Déclin possède exactement un pouvoir")
 	var catalog_respects_slots := true
+	var even_shields := true
 	for definition in MonsterLoader.get_all_monsters():
 		var preview := BattleMonsterModel.new()
 		preview.configure(str(definition.get("id", "")), definition)
+		even_shields = even_shields and _sum(preview.shields) % 2 == 0
 		for side in BattleMonsterModel.SIDES:
 			catalog_respects_slots = catalog_respects_slots and preview.marker_count(side) <= 4
 	_check(catalog_respects_slots, "tout le catalogue respecte quatre symboles communs par face")
+	_check(even_shields, "les cartes à boucliers respectent les coûts en demi-points")
 	_check(MonsterLoader.get_all_monsters().size() == 275 and MonsterLoader.get_lineages_for_god("veskar").size() == 36,
 		"le catalogue contient 275 formes et chaque dieu voit 24 neutres et ses 12 lignées")
 	_check(MonsterLoader.get_monster("le_voyeur_n1")["name"] == "Le Voyeur"
 		and MonsterLoader.get_monster("devoracle_n1")["random_blades"] == 4
 		and MonsterLoader.get_monster("devoracle_n2")["random_blades"] == 6
-		and MonsterLoader.monster_cost("devoracle_n1") == 3.0 and MonsterLoader.monster_cost("eclat_cuirasse_n2") == 5.0,
+		and MonsterLoader.monster_cost("devoracle_n1") == 4.0 and MonsterLoader.monster_cost("eclat_cuirasse_n2") == 4.5,
 		"les modifications de l'utilisateur sont intégrées avec les coûts calculés")
+	var shield_card := MonsterLoader.get_monster("osselet_blinde_n1")
+	_check(MonsterLoader.monster_cost("osselet_blinde_n1") == 3.5,
+		"les boucliers de Kharun sont facturés à l'unité")
+	shield_card["god_id"] = "neutral"
+	_check(MonsterCostRules.cost(shield_card) == 4.5,
+		"le supplément des boucliers reste lié à la famille de la carte")
 	var veskar_deck := ["de_boiteux_n1", "jumeau_de_cuivre_n1", "valet_a_lenvers_n1", "ogre_a_deux_bouches_n1", "le_nud_hurlant_n2", "croupier_manchot_n1", "griffe_a_jetons_n2", "devoracle_n2"]
 	_check(DeckRules.is_deck_valid(veskar_deck, "veskar"), "un deck dieu + neutres est valide")
 	_check(not DeckRules.is_deck_valid(veskar_deck, "kharun"), "le même deck est refusé par un autre dieu")

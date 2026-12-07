@@ -48,7 +48,7 @@ class DirectStateEncoder:
             result[cursor + 2] = float(stone.temporary_weakness_owner == observer)
             result[cursor + 3] = float(stone.temporary_weakness_owner == opponent)
             stone_index = self.catalog.index(stone.stone_id)
-            result[cursor + 4 : cursor + 8] = self.catalog.effect_flags[stone_index]
+            result[cursor + 4 : cursor + 8] = self.catalog.effect_features[stone_index]
             affinity = int(self.catalog.affinity_indices[stone_index])
             result[cursor + 8 + affinity] = 1.0
             result[cursor + 15] = float(stone.coin_flipped)

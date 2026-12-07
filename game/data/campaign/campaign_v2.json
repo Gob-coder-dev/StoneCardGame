@@ -4330,14 +4330,14 @@
         "opponent_deck_policy": "fixed",
         "fixed_god_id": "veskar",
         "fixed_deck": [
-          "ecorche_angle_n3",
+          "ecorche_angle_n2",
           "jumeau_de_cuivre_n2",
           "la_banque_vivante_n1",
           "le_porte_visages_n1",
           "la_machine_a_malchance_n1",
           "devoreur_de_lanternes_n3",
           "roulette_vorace_n3",
-          "avortons_des_caves_n4"
+          "avortons_des_caves_n3"
         ],
         "generator_god_id": "",
         "generator_min_god_cards": 0,

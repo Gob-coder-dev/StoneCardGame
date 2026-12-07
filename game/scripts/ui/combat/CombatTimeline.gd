@@ -24,7 +24,7 @@ static func attack_duration(attacks: Array) -> float:
 
 const PREPARATION := 1.1
 const PILLAGE := 1.7
-## Miasme et Échec corrosif partagent la même traînée de poison.
+## Projectile du Miasme local ou d'une aura déjà en place.
 const WEAKEN := 1.15
 const WEAKNESS_REPAIR := 0.48
 const SWARM := 0.90

@@ -15,6 +15,8 @@ const GAP: float = 16.0
 const SwarmLinks := preload("res://scripts/ui/combat/SwarmLinkLayer.gd")
 const AnimationController := preload("res://scripts/ui/combat/BoardAnimationController.gd")
 const BlockedOverlay := preload("res://scripts/ui/BlockedCellOverlay.gd")
+const Symbols := preload("res://scripts/ui/MonsterSymbols.gd")
+const NO_CELL := Vector2i(-1, -1)
 var animations: Control
 var _board_size: int = GameState.DEFAULT_BOARD_SIZE
 
@@ -25,11 +27,15 @@ var _built: bool = false
 ## Portée d'une case pour une carte glissée, en écarts entre deux cases.
 ## Au-delà de la moitié de la diagonale (0,71), tout le plateau est couvert.
 const DROP_RADIUS: float = 0.75
-var _drop_target := Vector2i(-1, -1)
+var _drop_target := NO_CELL
 var _drop_style: StyleBoxFlat = null
 var _drop_previous_style: StyleBox = null
 var _cell_styles: Dictionary = {}
 var _focus_style := UITheme.focus_ring(10)
+var _miasma_axis := ""
+var _preview_accepts: Callable
+var _hover_cell := NO_CELL
+var _focus_cell := NO_CELL
 ## Camp affiché en bleu sur cet appareil. La campagne garde PLAYER_HUMAN ; le
 ## client PVP reçoit PLAYER_TWO pour retrouver ses propres cases en bleu.
 var local_owner: int = GameState.PLAYER_HUMAN
@@ -47,6 +53,10 @@ func configure_board_size(value: int) -> void:
 
 func board_size() -> int:
 	return _board_size
+
+
+static func axis_cell(origin: Vector2i, axis: String, offset: int) -> Vector2i:
+	return Vector2i(origin.x, offset) if axis == "row" else Vector2i(offset, origin.y)
 
 
 func is_built() -> bool:
@@ -89,6 +99,7 @@ func build() -> void:
 	animations.name = "Animations"
 	add_child(animations)
 	animations.setup(self)
+	animations.draw.connect(_draw_miasma_preview)
 	update_geometry()
 
 
@@ -114,6 +125,7 @@ func update_geometry() -> void:
 				card.size = slot.size
 	if _swarm_link_layer != null:
 		_swarm_link_layer.size = size
+	animations.queue_redraw()
 	queue_redraw()
 
 
@@ -126,7 +138,44 @@ func _make_slot(row: int, col: int) -> Panel:
 	slot.draw.connect(_draw_slot_focus.bind(slot))
 	slot.focus_entered.connect(slot.queue_redraw)
 	slot.focus_exited.connect(slot.queue_redraw)
+	var cell := Vector2i(row, col)
+	slot.mouse_entered.connect(_set_preview_pointer.bind(cell, true))
+	slot.mouse_exited.connect(_set_preview_pointer.bind(NO_CELL, true))
+	slot.focus_entered.connect(_set_preview_pointer.bind(cell, false))
+	slot.focus_exited.connect(_set_preview_pointer.bind(NO_CELL, false))
 	return slot
+
+
+func set_miasma_preview(axis: String, accepts := Callable()) -> void:
+	_miasma_axis = axis
+	_preview_accepts = accepts
+	if animations != null:
+		animations.queue_redraw()
+
+
+func _set_preview_pointer(cell: Vector2i, mouse: bool) -> void:
+	if mouse:
+		_hover_cell = cell
+	else:
+		_focus_cell = cell
+	if not _miasma_axis.is_empty():
+		animations.queue_redraw()
+
+
+func _draw_miasma_preview() -> void:
+	if _miasma_axis.is_empty():
+		return
+	var origin := _drop_target
+	if origin == NO_CELL and _preview_accepts.is_valid():
+		origin = _hover_cell if _hover_cell != NO_CELL else _focus_cell
+		if origin != NO_CELL and not _preview_accepts.call(origin.x, origin.y):
+			return
+	if origin == NO_CELL:
+		return
+	for offset in range(_board_size):
+		var cell := axis_cell(origin, _miasma_axis, offset)
+		var rect := slot_at(cell.x, cell.y).get_rect().grow(-4.0)
+		animations.draw_rect(rect, Color(Symbols.MIASMA, 0.62), false, 2.0, true)
 
 
 func _draw_slot_focus(slot: Panel) -> void:
@@ -148,7 +197,7 @@ func _on_slot_input(event: InputEvent, row: int, col: int) -> void:
 
 
 ## Synchronise l'affichage avec l'état logique.
-func refresh(state: GameState) -> void:
+func refresh(state: GameState, defer_weakness := false) -> void:
 	if not _built:
 		return
 	if state.board_size != _board_size:
@@ -177,8 +226,11 @@ func refresh(state: GameState) -> void:
 			if _cards[idx] == null:
 				_cards[idx] = _spawn_card(slot, cell["monster_id"], cell["owner"], cell.get("monster"))
 			else:
+				var monster = cell.get("monster")
+				if defer_weakness:
+					_cards[idx].hold_previous_weakness(monster)
 				_cards[idx].set_combat_owner(cell["owner"])
-				_cards[idx].set_battle_monster(cell.get("monster"))
+				_cards[idx].set_battle_monster(monster)
 			slot.accessibility_description = "Occupée par %s" % _cards[idx].accessibility_name
 
 
@@ -291,11 +343,13 @@ func nearest_cell(canvas_point: Vector2, accepts: Callable) -> Vector2i:
 
 ## Éclaire la case où la carte serait posée ; (-1, -1) retire l'éclairage.
 func set_drop_target(cell: Vector2i) -> void:
-	if _drop_target != Vector2i(-1, -1):
+	if _drop_target != NO_CELL:
 		var previous: Panel = _slots[_index(_drop_target.x, _drop_target.y)]
 		previous.add_theme_stylebox_override("panel", _drop_previous_style)
 	_drop_target = cell
-	if cell == Vector2i(-1, -1):
+	if not _miasma_axis.is_empty():
+		animations.queue_redraw()
+	if cell == NO_CELL:
 		return
 	var slot: Panel = _slots[_index(cell.x, cell.y)]
 	_drop_previous_style = slot.get_theme_stylebox("panel")

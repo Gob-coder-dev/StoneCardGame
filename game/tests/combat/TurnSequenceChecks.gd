@@ -98,11 +98,11 @@ func _test_attack_turn_sequence() -> void:
 	manager.human_play(1, 1, "fx_weaken_attack1")
 	await manager.attacks_started
 	var target: BattleMonsterModel = manager.get_state().get_cell(1, 2)["monster"]
-	_check(target.miasma_weakness == 0 and not manager.human_play(0, 0, "fx_plain"),
-		"les attaques se jouent avant le Miasme et interdisent un second coup")
+	_check(target.miasma_weakness == 1 and not manager.human_play(0, 0, "fx_plain"),
+		"le Miasme affaiblit la cible avant l'attaque et interdit un second coup")
 	await manager.turn_started
-	_check(target.miasma_weakness == 1 and manager.get_state().get_cell(1, 2)["owner"] == GameState.PLAYER_AI,
-		"le Miasme est appliqué après l'impact raté puis le tour avance")
+	_check(target.miasma_weakness == 0 and manager.get_state().get_cell(1, 2)["owner"] == GameState.PLAYER_HUMAN,
+		"la capture retire l'affaiblissement puis le tour avance")
 	manager.queue_free()
 	await get_tree().process_frame
 

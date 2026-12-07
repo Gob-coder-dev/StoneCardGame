@@ -8,6 +8,7 @@ const PlacementEffects := preload("res://scripts/engine/effects/PlacementEffectR
 const Attack := preload("res://scripts/engine/combat/AttackResolver.gd")
 const PostAttackEffects := preload("res://scripts/engine/effects/PostAttackEffectResolver.gd")
 const Swarm := preload("res://scripts/engine/effects/SwarmSystem.gd")
+const Weakness := preload("res://scripts/engine/effects/WeaknessSystem.gd")
 
 static func apply_move(state: GameState, row: int, col: int, monster_id: String, player: int) -> Dictionary:
 	var placed := place_monster(state, row, col, monster_id, player)
@@ -32,6 +33,7 @@ static func place_monster(state: GameState, row: int, col: int, monster_id: Stri
 	state.board[index]["monster"] = battle_monster
 	state.empty_playable_cells -= 1
 	state.hand_of(player).erase(monster_id)
+	var pre_attack_effects := Weakness.update_miasma(state, row, col, true)
 	Swarm.recalculate(state)
 	var swarm_events := Swarm.transitions(
 		swarm_before, Swarm.snapshot(state), row, col)
@@ -42,6 +44,7 @@ static func place_monster(state: GameState, row: int, col: int, monster_id: Stri
 		"monster_id": monster_id,
 		"owner": player,
 		"placement_effects": placement_effects,
+		"pre_attack_effects": pre_attack_effects,
 		"swarm_events": swarm_events
 	}
 
@@ -55,8 +58,10 @@ static func finish_move(state: GameState, row: int, col: int, player: int, attac
 		attack_plan = Attack.resolve(state, row, col, player, source)
 	var captures: Array = attack_plan["captures"]
 	for capture in captures:
-		state.get_cell(capture["row"], capture["col"])["owner"] = player
-	var effects := PostAttackEffects.resolve(state, source, row, col, player, attack_plan)
+		var captured := state.get_cell(capture["row"], capture["col"])
+		captured["owner"] = player
+		Board.monster_at(captured).miasma_targets = 0
+	var effects := PostAttackEffects.resolve(state, source, row, col, attack_plan)
 	Swarm.recalculate(state)
 	return {"success": true, "captures": captures, "attacks": attack_plan["attacks"],
 		"effects": effects, "swarm_events": Swarm.transitions(swarm_before, Swarm.snapshot(state), row, col)}

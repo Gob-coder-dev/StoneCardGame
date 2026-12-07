@@ -11,10 +11,10 @@ func _test_shields() -> void:
 	var wall: BattleMonsterModel = state.get_cell(1, 1)["monster"]
 	_check(wall.attack("top") == 1, "un bouclier n'augmente pas l'attaque")
 	_check(wall.defense("top") == 2, "un bouclier ajoute un point de défense")
-	var rikishi := BattleMonsterModel.new()
-	rikishi.configure("osselet_blinde_n3", MonsterLoader.get_monster("osselet_blinde_n3"))
-	_check(rikishi.marker_count("bottom") == 4 and rikishi.attack("bottom") == 2 and rikishi.defense("bottom") == 4,
-		"Rikishi partage ses quatre emplacements du bas entre deux lames et deux boucliers")
+	var osselet := BattleMonsterModel.new()
+	osselet.configure("osselet_blinde_n4", MonsterLoader.get_monster("osselet_blinde_n4"))
+	_check(osselet.marker_count("bottom") == 4 and osselet.attack("bottom") == 2 and osselet.defense("bottom") == 4,
+		"L’Osselet blindé N4 partage sa face basse entre deux lames et deux boucliers")
 	var duel := _state_with_hands(["fx_attack2"], [])
 	_force_instance(duel, 1, 1, "fx_wall", GameState.PLAYER_AI)
 	var result := CombatResolverModel.apply_move(duel, 1, 0, "fx_attack2", GameState.PLAYER_HUMAN)
@@ -22,14 +22,13 @@ func _test_shields() -> void:
 
 
 func _test_long_range() -> void:
-	var useful_catalog := true
-	for monster_id in ["echassier_des_brumes_n1", "echassier_des_brumes_n3", "lil_empale_n2"]:
-		var definition := MonsterLoader.get_monster(monster_id)
-		var strongest_long_face := 0
-		for value in definition.get("long_blades", {}).values():
-			strongest_long_face = maxi(strongest_long_face, int(value))
-		useful_catalog = useful_catalog and strongest_long_face >= 2
-	_check(useful_catalog, "chaque carte Horizon possède au moins une face avec plusieurs lames longues")
+	var early := MonsterLoader.get_monster("longuepine_n1")
+	var advanced := MonsterLoader.get_monster("echassier_des_brumes_n3")
+	var veteran := MonsterLoader.get_monster("longuepine_n4")
+	_check(early["long_blades"]["right"] == 1 and early["blades"]["right"] == 0
+		and advanced["long_blades"]["right"] == 4
+		and veteran["long_blades"]["right"] == 4 and veteran["long_blades"]["left"] == 2,
+		"Horizon progresse de la portée de base au tir fort et aux angles multiples")
 	var pass_state := _state_with_hands(["fx_ranged"], [])
 	var preview: BattleMonsterModel = BattleMonsterModel.new()
 	preview.configure("fx_ranged", MonsterLoader.get_monster("fx_ranged"))

@@ -1,0 +1,17 @@
+[
+  {
+    "gods": ["sylkha", ""],
+    "initial": [[1, 0, "nud_vivant_n3", 1], [1, 2, "avortons_des_caves_n3", 2]],
+    "moves": [
+      [1, 1, "tisse_griffe_n3", {
+        "events": ["swarm_change"],
+        "swarm_at_attack": {"right": 2},
+        "keep_swarm_faces": true,
+        "hits": [[1, 2, 4, 3, true]],
+        "owners": [[1, 2, 1]]
+      }]
+    ],
+    "focus": 1.0,
+    "zoom": 0.96
+  }
+]

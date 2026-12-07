@@ -4,7 +4,7 @@ extends RefCounted
 
 const Serializer := preload("res://scripts/ai/neural/StateSerializer.gd")
 const SIDES := ["top", "bottom", "left", "right"]
-const EFFECTS := ["weaken_adjacent", "weaken_on_failed_attack", "swarm", "shield_theft"]
+const Effects := preload("res://scripts/domain/MonsterEffects.gd")
 const GODS := ["veskar", "nerava", "kharun", "ilyr", "sylkha", "enigma"]
 const AFFINITIES := ["neutral", "veskar", "nerava", "kharun", "ilyr", "sylkha", "enigma"]
 
@@ -32,7 +32,7 @@ static func encode(state: GameState, observer: int) -> PackedFloat32Array:
 			float(monster["temporary_weakness"]) / 4.0,
 			float(int(monster["temporary_weakness_owner"]) == observer),
 			float(int(monster["temporary_weakness_owner"]) == opponent)])
-		_append_matches(result, EFFECTS, monster["effects"])
+		_append_effects(result, monster["effects"], int(monster["power_tier"]))
 		_append_matches(result, AFFINITIES, [monster["affinity"]])
 		result.append(float(monster["coin_flipped"]))
 	for slot in range(8):
@@ -74,7 +74,7 @@ static func _card(card: Dictionary) -> Array[float]:
 	for key in ["blades", "long_blades", "shields"]:
 		_append_sides(result, card[key])
 	result.append(minf(float(card["random_blades"]) / 8.0, 1.0))
-	_append_matches(result, EFFECTS, card["effects"])
+	_append_effects(result, card["effects"], int(card["power_tier"]))
 	_append_matches(result, AFFINITIES, [card["affinity"]])
 	_append_matches(result, ["", "horizontal", "vertical"], [card["coin_flip"]])
 	return result
@@ -88,3 +88,14 @@ static func _append_sides(result: Array[float], values: Dictionary) -> void:
 static func _append_matches(result: Array[float], expected: Array, actual: Array) -> void:
 	for value in expected:
 		result.append(float(value in actual))
+
+
+## Conserve la largeur des tenseurs ; le signe distingue les deux axes.
+static func _append_effects(result: Array[float], effects: Array, power_tier: int) -> void:
+	result.append_array([
+		float(Effects.WEAKEN_ADJACENT in effects),
+		float(Effects.WEAKEN_ROW in effects) - float(Effects.WEAKEN_COLUMN in effects),
+		# 1 désigne l'Essaim de base et 2 l'Essaim à placement prioritaire.
+		(2.0 if Effects.swarm_prioritizes_attack(power_tier) else 1.0) if Effects.SWARM in effects else 0.0,
+		float(Effects.SHIELD_THEFT in effects),
+	])

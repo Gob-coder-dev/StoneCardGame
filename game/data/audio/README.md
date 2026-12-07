@@ -63,7 +63,7 @@ réel. Les `.gitkeep` inutiles ont également été retirés.
 | --- | --- |
 | `res://data/audio/sfx/economy/purchase.wav` | **Validation d'un achat.** Tous les boutons qui confirment une dépense : offre de boutique, déblocage de dieu, achat de Rituel. |
 
-### `sfx/combat/` — 10 fichiers
+### `sfx/combat/` — 11 fichiers
 
 | Fichier | Déclencheur |
 | --- | --- |
@@ -72,7 +72,8 @@ réel. Les `.gitkeep` inutiles ont également été retirés.
 | `res://data/audio/sfx/combat/attack.wav` | **Départ d'une attaque.** Quand une carte attaque, avant la résolution des captures. |
 | `res://data/audio/sfx/combat/attack_miss.wav` | **Attaque bloquée.** Attaque qui ne capture pas : mur, défense égale ou supérieure à l'attaque. |
 | `res://data/audio/sfx/combat/captured.wav` | **Carte capturée.** Chaque carte qui change de camp, quel que soit le camp qui capture. |
-| `res://data/audio/sfx/combat/weakness.wav` | **Activation du pouvoir des Flétris.** Miasme appliqué à une voisine ou Échec corrosif appliqué après une attaque résistée. |
+| `res://data/audio/sfx/combat/weakness.wav` | **Boule de poison.** Miasme local ou carte adverse qui entre dans une aura déjà active. |
+| `res://data/audio/sfx/combat/weakness_wave.wav` | **Déferlante de Miasme.** Pose d’une carte de Nérava qui affaiblit au moins un ennemi sur sa rangée ou sa colonne. |
 | `res://data/audio/sfx/combat/repair.wav` | **Fin d'affaiblissement.** Quand une carte n'est plus affaiblie par un Flétri : expiration du Miasme ou de l'Échec corrosif. |
 | `res://data/audio/sfx/combat/random_blade.wav` | **Pouvoir des lames aléatoires.** Révélation et placement des lames roses tirées au sort par un Aléator. |
 | `res://data/audio/sfx/combat/swarm.wav` | **Activation des lianes d'Essaim.** Formation ou évolution du réseau de lianes entre les cartes Essaim alliées. |

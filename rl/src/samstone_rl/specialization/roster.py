@@ -121,9 +121,17 @@ def build_boss_roster(
             raise ValueError(f"rapport phase 6 non officiel ou refuse: {god_id}")
         if payload.get("policy_checksum") != policy_checksum:
             raise ValueError(f"politique differente dans le rapport {god_id}")
-        finalists = payload.get("finalists", [])
+        thresholds = payload.get("thresholds", {})
+        minimum_win_rate = thresholds.get("minimum_win_rate", 0.55)
+        minimum_matchup = thresholds.get("minimum_worst_matchup", 0.40)
+        finalists = [
+            item
+            for item in payload.get("finalists", [])
+            if item["win_rate"] >= minimum_win_rate
+            and item["worst_matchup_win_rate"] >= minimum_matchup
+        ]
         if not finalists:
-            raise ValueError(f"aucun deck finaliste pour {god_id}")
+            raise ValueError(f"aucun deck finaliste admissible pour {god_id}")
         selected = max(
             finalists,
             key=lambda item: (

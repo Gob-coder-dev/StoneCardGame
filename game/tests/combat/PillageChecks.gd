@@ -3,7 +3,9 @@ extends "res://tests/support/CombatTestSuite.gd"
 func run() -> void:
 	await _test_theft()
 	_test_single_capture_avoids_attacking_face()
+	_test_priority_uses_fallback_faces()
 	_test_full_other_faces()
+	_test_ties_stack()
 
 func _test_theft() -> void:
 	var state := _state_with_hands(["fx_thief"], [])
@@ -65,3 +67,37 @@ func _test_full_other_faces() -> void:
 	var thief: BattleMonsterModel = state.get_cell(1, 1)["monster"]
 	_check(result["captures"].size() == 1 and _sum(thief.shields) == 0 and result["effects"].is_empty(),
 		"si les trois autres faces sont pleines, le pillage ne place aucun bouclier")
+
+
+func _test_priority_uses_fallback_faces() -> void:
+	var state := _state_with_hands(["fx_thief"], [])
+	# Une victoire à 3 contre 2 vole deux symboles, de quoi tester la bascule
+	# après saturation de la face libre. Le bord reste disponible pour le repli.
+	_force_instance(state, 1, 1, "fx_wall", GameState.PLAYER_AI)
+	_force_instance(state, 0, 2, "fx_strong_wall", GameState.PLAYER_HUMAN)
+	var result := CombatResolverModel.apply_move(state, 0, 1, "fx_thief", GameState.PLAYER_HUMAN)
+	_check(result["effects"][0]["placements"] == ["left", "right"],
+		"le Pillage remplit d'abord le flanc libre, puis le flanc occupé")
+	var closed := _state_with_hands(["fx_thief"], [])
+	closed.apply_blocked_cells([[0, 0]])
+	_force_instance(closed, 1, 1, "fx_wall", GameState.PLAYER_AI)
+	_force_instance(closed, 0, 2, "fx_strong_wall", GameState.PLAYER_HUMAN)
+	result = CombatResolverModel.apply_move(closed, 0, 1, "fx_thief", GameState.PLAYER_HUMAN)
+	var placements: Array = result["effects"][0]["placements"]
+	_check(placements.size() == 2 and placements[0] == "right" and placements[1] in ["top", "left"],
+		"le Pillage utilise le bord ou la case bloquée quand le flanc occupé est plein")
+
+
+func _test_ties_stack() -> void:
+	_register("fx_thief_ties", 3, 0, 4, 1, {"effects": [MonsterEffects.SHIELD_THEFT]})
+	var state := _state_with_hands(["fx_thief_ties"], [])
+	_force_instance(state, 0, 1, "fx_thief", GameState.PLAYER_AI)
+	_force_instance(state, 1, 0, "fx_strong_wall", GameState.PLAYER_AI)
+	var result := CombatResolverModel.apply_move(state, 1, 1, "fx_thief_ties", GameState.PLAYER_HUMAN)
+	var thief: BattleMonsterModel = state.get_cell(1, 1)["monster"]
+	var event: Dictionary = result["effects"][0]
+	_check(result["captures"].is_empty() and _sum(thief.shields) == 4 and event["amount"] == 4,
+		"les égalités à trois et quatre rapportent deux boucliers chacune et se cumulent")
+	_check(state.get_cell(0, 1)["owner"] == GameState.PLAYER_AI
+		and state.get_cell(1, 0)["monster"].attack("right") == 4,
+		"les cibles à égalité gardent leur camp et leurs symboles")

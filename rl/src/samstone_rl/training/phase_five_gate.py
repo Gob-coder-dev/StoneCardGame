@@ -7,6 +7,30 @@ from samstone_rl.training.phase_five_protocol import (
 )
 
 
+def focus_judgement(summary, reference, god, minimum_gain):
+    candidate = summary["by_god"][god]
+    original = reference["by_god"][god]
+    gain = candidate["score"] - original["score"]
+    return dict(
+        god=god,
+        gain=gain,
+        candidate=candidate,
+        reference=original,
+        passed=gain >= minimum_gain - 1e-12 and summary["score"] >= 0.48,
+    )
+
+
+def judge_duels(trainer, champion, cases, summary, seed, label):
+    settings = trainer.config["phase5"]
+    judgement = promotion_judgement(summary, settings["promotion"], seed)
+    if (focus := settings.get("focus_god")) is not None:
+        reference = trainer.arena.champion_reference(cases, champion, label)
+        judgement["focus"] = focus_judgement(summary, reference, focus, 0.02)
+        judgement["passed"] = judgement["focus"]["passed"]
+        return judgement, reference
+    return judgement, None
+
+
 def evaluate_candidate(trainer, pending: dict) -> dict:
     """All rounds reuse exact frozen weights; ledgers make interruptions resumable."""
     arena, settings = trainer.arena, trainer.config["phase5"]
@@ -25,7 +49,9 @@ def evaluate_candidate(trainer, pending: dict) -> dict:
             seed,
             f"confirmation_{round_index + 1}",
         )
-        judgement = promotion_judgement(summary, settings["promotion"], seed)
+        judgement, _ = judge_duels(
+            trainer, champion, cases, summary, seed, f"focus_confirmation_{round_index + 1}"
+        )
         rounds.append(judgement)
         if not judgement["passed"]:
             return dict(
@@ -65,8 +91,11 @@ def evaluate_candidate(trainer, pending: dict) -> dict:
             seed,
             "final_holdout",
         )
-        holdout = promotion_judgement(summary, settings["promotion"], seed)
-        baseline = arena.champion_reference(cases, champion, "final_champion_self_reference")
+        holdout, baseline = judge_duels(
+            trainer, champion, cases, summary, seed, "final_champion_self_reference"
+        )
+        if baseline is None:
+            baseline = arena.champion_reference(cases, champion, "final_champion_self_reference")
         holdout["god_regression"] = regression_judgement(
             summary, baseline, float(settings["promotion"]["maximum_god_regression"])
         )

@@ -5,9 +5,11 @@ const SIDES = MonsterSide.ALL
 const Board := preload("res://scripts/engine/combat/CombatBoard.gd")
 const DIRECTIONS = MonsterSide.GRID
 const OPPOSITE = MonsterSide.OPPOSITE
+const Effects := preload("res://scripts/domain/MonsterEffects.gd")
 
 static func resolve(state: GameState, row: int, col: int, player: int, source: BattleMonsterModel) -> Dictionary:
 	var captures: Array = []
+	var pillage_ties: Array = []
 	var attacks: Array = []
 	for direction in SIDES:
 		var normal_count := source.normal_blades(direction)
@@ -44,6 +46,12 @@ static func resolve(state: GameState, row: int, col: int, player: int, source: B
 			})
 			if success:
 				captures.append(_capture_result(target_row, target_col, direction, distance, target, defense_side))
+			elif (distance == 1 and strength > 0 and strength == defense
+					and MonsterLoader.has_effect(source.monster_id, Effects.SHIELD_THEFT)):
+				var tied := _capture_result(target_row, target_col, direction, distance, target, defense_side)
+				tied["stolen_markers"] = tied["stolen_markers"].slice(0, ceili(defense / 2.0))
+				tied["stolen_strength"] = tied["stolen_markers"].size()
+				pillage_ties.append(tied)
 			if not success or long_count == 0:
 				endpoint["type"] = "enemy"
 				break
@@ -55,7 +63,7 @@ static func resolve(state: GameState, row: int, col: int, player: int, source: B
 				"normal_count": normal_count if adjacent_enemy else 0,
 				"long_count": long_count, "hits": hits, "endpoint": endpoint
 			})
-	return {"captures": captures, "attacks": attacks}
+	return {"captures": captures, "attacks": attacks, "pillage_ties": pillage_ties}
 
 
 static func _capture_result(row: int, col: int, direction: String, distance: int, target: BattleMonsterModel, defense_side: String) -> Dictionary:

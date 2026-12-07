@@ -604,7 +604,7 @@ class PPOTrainer(PhaseFourAutomationMixin, RolloutMixin, EvaluationMixin, Checkp
                     if initial
                     else int(self.rng.integers(1, 2**31 - 1))
                 )
-                scenario_index = self.curriculum.sample_scenario_index(self.scenarios, self.rng)
+                scenario_index = self._sample_training_scenario()
                 god = str(self.scenarios[scenario_index]["god"])
                 target_terrain = self.curriculum.sample_blocked_count(self.rng)
                 if sampled_gods is not None:
@@ -644,7 +644,7 @@ class PPOTrainer(PhaseFourAutomationMixin, RolloutMixin, EvaluationMixin, Checkp
                 if initial
                 else int(self.rng.integers(1, 2**31 - 1))
             )
-            scenario_index = self.curriculum.sample_scenario_index(self.scenarios, self.rng)
+            scenario_index = self._sample_training_scenario()
             god = str(self.scenarios[scenario_index]["god"])
             target_terrain = self.curriculum.sample_blocked_count(self.rng)
             if sampled_gods is not None:
@@ -962,6 +962,9 @@ class PPOTrainer(PhaseFourAutomationMixin, RolloutMixin, EvaluationMixin, Checkp
             raise ValueError("le curriculum ne peut demander que 0, 1 ou 2 cases bloquees")
         cells = sorted(int(value) for value in self.rng.choice(16, size=count, replace=False))
         return [[cell // 4, cell % 4] for cell in cells]
+
+    def _sample_training_scenario(self) -> int:
+        return self.curriculum.sample_scenario_index(self.scenarios, self.rng)
 
     def _training_scenario_options(
         self, scenario_index: int, agent_player: int, blocked: list[list[int]] | None = None

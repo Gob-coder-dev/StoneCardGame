@@ -31,12 +31,8 @@ func _register_test_monsters() -> void:
 	_register("fx_weaken_local", 0, 0, 0, 0, {"effects": [MonsterEffects.WEAKEN_ADJACENT]})
 	_register("fx_weaken_attack1", 0, 0, 0, 1, {"effects": [MonsterEffects.WEAKEN_ADJACENT]})
 	_register("fx_weaken_attack2", 0, 0, 0, 2, {"effects": [MonsterEffects.WEAKEN_ADJACENT]})
-	# Échec corrosif : 1 lame à droite, qui échoue contre une défense de 1.
-	_register("fx_corrode", 0, 0, 0, 1, {"effects": [MonsterEffects.WEAKEN_ON_FAILED_ATTACK]})
-	# Attaque en haut (1 lame) et à droite (2 lames) : une réussite et un échec possibles.
-	_register("fx_corrode_mixed", 1, 0, 0, 2, {"effects": [MonsterEffects.WEAKEN_ON_FAILED_ATTACK]})
-	_register("fx_corrode_ranged", 0, 0, 0, 0, {"effects": [MonsterEffects.WEAKEN_ON_FAILED_ATTACK],
-		"long_blades": {"top": 0, "bottom": 0, "left": 0, "right": 1}})
+	_register("fx_miasma_row", 0, 0, 0, 0, {"god_id": "nerava", "effects": [MonsterEffects.WEAKEN_ROW]})
+	_register("fx_miasma_column", 0, 0, 0, 0, {"god_id": "nerava", "effects": [MonsterEffects.WEAKEN_COLUMN]})
 	_register("fx_swarm_a", 1, 1, 1, 1, {"effects": [MonsterEffects.SWARM]})
 	_register("fx_swarm_b", 1, 1, 1, 1, {"effects": [MonsterEffects.SWARM]})
 	_register("fx_swarm_c", 1, 1, 1, 1, {"effects": [MonsterEffects.SWARM]})

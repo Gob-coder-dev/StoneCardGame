@@ -53,7 +53,7 @@ func _test_swarm_view_animation() -> void:
 	first = view.get_node("cell_1_0").get_child(0)
 	# Groupe de trois : chaque carte portait le plafond de 4 lames avant la rupture.
 	_check(animation._links_before.size() == 2 and animation._links_after.is_empty()
-		and _sum(first.displayed_monster().swarm_blades) == 4,
+		and _sum(first.displayed_monster().swarm_blades) == 3,
 		"la rupture conserve brièvement l'ancien réseau et ses lames visibles")
 	await get_tree().create_timer(0.20).timeout
 	var retracted := true

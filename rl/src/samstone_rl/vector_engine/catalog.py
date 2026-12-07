@@ -5,6 +5,8 @@ from dataclasses import dataclass
 import numpy as np
 
 from samstone_rl.batch_engine.catalog import NumericStoneCatalog
+from samstone_rl.fast_engine.catalog import power_tier
+from samstone_rl.fast_engine.combat_effects import swarm_prioritizes_attack
 from samstone_rl.fast_engine.core import BattleStone
 from samstone_rl.fast_engine.preview import PreviewRandom, preview_seed
 
@@ -26,6 +28,7 @@ class VectorStoneCatalog:
     simple_source: np.ndarray
     effect_flags: np.ndarray
     affinity_indices: np.ndarray
+    advanced_swarm: np.ndarray
 
     @classmethod
     def from_numeric(cls, numeric: NumericStoneCatalog) -> VectorStoneCatalog:
@@ -36,8 +39,10 @@ class VectorStoneCatalog:
         defenses = np.zeros(shape, dtype=np.int8)
         stochastic = np.zeros(count, dtype=np.bool_)
         simple_source = np.ones(count, dtype=np.bool_)
+        advanced_swarm = np.empty(count, dtype=np.bool_)
         for stone_index, stone_id in enumerate(numeric.stone_ids):
             definition = numeric.source.definition(stone_id)
+            advanced_swarm[stone_index] = swarm_prioritizes_attack(power_tier(definition))
             stochastic[stone_index] = bool(
                 definition.get("random_blades", 0) or definition.get("coin_flip", "")
             )
@@ -51,7 +56,14 @@ class VectorStoneCatalog:
                         attacks[stone_index, cell, sample, side] = stone.attack(side)
                         ranged[stone_index, cell, sample, side] = stone.ranged_attack(side)
                         defenses[stone_index, cell, sample, side] = stone.defense(side)
-        for table in (attacks, ranged, defenses, stochastic, simple_source):
+        for table in (
+            attacks,
+            ranged,
+            defenses,
+            stochastic,
+            simple_source,
+            advanced_swarm,
+        ):
             table.setflags(write=False)
         return cls(
             numeric,
@@ -62,6 +74,7 @@ class VectorStoneCatalog:
             simple_source,
             numeric.effect_flags,
             numeric.affinity_indices,
+            advanced_swarm,
         )
 
 

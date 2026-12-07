@@ -9,7 +9,7 @@ import numpy as np
 class ObservationEncoder:
     SCHEMA_VERSION = 1
     SIDES = ("top", "bottom", "left", "right")
-    EFFECTS = ("weaken_adjacent", "weaken_on_failed_attack", "swarm", "shield_theft")
+    EFFECTS = ("weaken_adjacent", "weaken_row", "swarm", "shield_theft")
     GODS = ("veskar", "nerava", "kharun", "ilyr", "sylkha", "enigma")
     AFFINITIES = ("neutral",) + GODS
     COIN_AXES = ("", "horizontal", "vertical")
@@ -82,7 +82,7 @@ class ObservationEncoder:
         weakness_owner = int(stone.get("temporary_weakness_owner", 0))
         values.extend([float(weakness_owner == observer), float(weakness_owner == opponent)])
         effects = stone.get("effects", [])
-        values.extend(float(effect in effects) for effect in self.EFFECTS)
+        values.extend(self.encode_effects(effects, int(stone.get("power_tier", 1))))
         values.extend(float(stone.get("affinity") == affinity) for affinity in self.AFFINITIES)
         values.append(float(bool(stone.get("coin_flipped", False))))
         return values
@@ -94,9 +94,19 @@ class ObservationEncoder:
             values.extend(float(card.get(key, {}).get(side, 0)) / 4.0 for side in self.SIDES)
         values.append(min(float(card.get("random_blades", 0)) / 8.0, 1.0))
         effects = card.get("effects", [])
-        values.extend(float(effect in effects) for effect in self.EFFECTS)
+        values.extend(self.encode_effects(effects, int(card.get("power_tier", 1))))
         values.extend(float(card.get("affinity") == affinity) for affinity in self.AFFINITIES)
         values.extend(float(card.get("coin_flip", "") == axis) for axis in self.COIN_AXES)
+        return values
+
+    @classmethod
+    def encode_effects(cls, effects, tier: int) -> list[float]:
+        values = [float(effect in effects) for effect in cls.EFFECTS]
+        # Preserve tensor dimensions while distinguishing row and column.
+        values[1] -= float("weaken_column" in effects)
+        # The value 2 identifies priority placement for an advanced Swarm card.
+        if tier >= 3:
+            values[2] *= 2
         return values
 
     def _global(

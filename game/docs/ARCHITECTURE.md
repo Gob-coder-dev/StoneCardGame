@@ -225,7 +225,7 @@ Les déclencheurs détaillés, les fichiers et les règles d'extension sont dans
 | `PlayerSaveStorage` | `write`, `read` | Écriture sûre du profil sur le disque |
 | `BattleContext` | `enter_campaign_node`, `select_opponent`, `begin_mode`, `prepare_result`, `persist_result` | Rencontre, loadouts temporaires de campagne, nœud actif, premier joueur et résultat |
 | `MonsterCostRules` | `cost` | Règle du coût d'une carte |
-| `MonsterEffects` | — | Identifiants et valeurs des pouvoirs (corrosion, renfort et plafond d'Essaim) |
+| `MonsterEffects` | — | Identifiants des pouvoirs et règle de contribution de l'Essaim |
 | `MonsterEvolutionRules` | `max_level`, `preview_level`, `is_valid_level` | Limites par rareté et saturation des seuls aperçus |
 | `DeckRules` | `try_add`, `try_remove`, `try_replace` | Composition du deck et nombre d'emplacements par dieu (`DECKS_PER_GOD`) |
 | `UIFormat` | `cost` | Affichage des nombres dans l'interface |
@@ -392,16 +392,17 @@ CombatResolver.resolve_attacks()
 CombatResolver.finish_move()
   ├─ application des captures du plan
   ├─ PostAttackEffectResolver.resolve(plan d'attaque)
-  │    ├─ WeaknessSystem.update_miasma()         aura continue, recalculée à chaque coup
+  │    ├─ WeaknessSystem.update_miasma()         Miasme adjacent et cibles des vagues
   │    ├─ ShieldTheftSystem.resolve()             autres faces que celle qui a capturé
-  │    ├─ WeaknessSystem.expire_for_player()
-  │    └─ WeaknessSystem.apply_failed_attack()    monstres qui ont résisté à l'attaque
   └─ SwarmSystem.recalculate() + transitions()
 ```
 
 `CombatResolver.apply_move()` enchaîne ces opérations immédiatement pour les IA.
-`PostAttackEffectResolver` reçoit le plan complet : le Pillage lit ses captures,
-l'Échec corrosif ses attaques ratées. Chaque transfert de Pillage indique ses
+`PostAttackEffectResolver` reçoit les captures et les égalités au contact
+pour le Pillage. Les égalités rapportent la moitié des symboles actifs,
+arrondie au supérieur. Il recalcule
+les Miasmes après le changement de camp. Le Miasme couvre les voisines,
+la rangée ou la colonne selon la carte. Chaque transfert de Pillage indique ses
 faces possibles (`candidate_sides`), que `PillageAnimation` fait clignoter.
 `RulesEngine` fournit score, fin de partie et liste des coups disponibles.
 `CombatBoard` est l'accès partagé aux instances des cases : une case occupée
@@ -413,6 +414,10 @@ ne fournit que `monster_affinity(id)` ; cette activation ne s'applique pas aux
 symboles physiques (boucliers et lames longues).
 `BattleMonster.markers_for_side()` décrit les symboles ; le moteur connaît leur type
 et leur indice stable, tandis que l'interface calcule leurs positions.
+Chaque membre d'un Essaim connecté apporte une lame à chacun, lui compris.
+Les cartes de palier 3 ou 4 privilégient les faces vers un ennemi, puis les
+cases libres. L'Essaim mémorise les faces attribuées par chaque donneur et
+retire ses lames quand il quitte le groupe.
 L'ordre des types est `BattleMonster.MARKER_KINDS` et la capacité d'une face
 `MAX_MARKERS_PER_SIDE`. La vue passe par `markers_for_side()` et `marker_offset()`
 sans recopier cet ordre ; `MonsterSide.coin_faces()` donne les faces d'un pile ou face.
@@ -831,8 +836,10 @@ pas leurs pouvoirs de pose, à part le pile ou face.
 
 Un nouveau système continu peut suivre `SwarmSystem`, avec un instantané et une
 transition avant/après. `CombatResolver` garde uniquement l'ordre général des phases.
-Le Miasme est le second système continu : `WeaknessSystem.update_miasma()` recalcule
-après les captures de chaque coup le malus `BattleMonster.miasma_weakness` et émet un
+Le Miasme adjacent est continu. Une vague de rangée ou de colonne mémorise
+uniquement les cibles adverses présentes à la pose, puis perd les cibles
+devenues alliées. Une capture de la source termine sa vague.
+`WeaknessSystem.update_miasma()` actualise `BattleMonster.miasma_weakness` et émet un
 `WEAKEN` par monstre plus affaibli ou un `WEAKNESS_EXPIRED` par monstre soulagé.
 `BoardEffectGeometry` fusionne les malus par cible et prépare les groupes par
 source ; `BoardAnimationController` lance leurs traînées. Les deux systèmes

@@ -48,6 +48,7 @@ static func _definition(monster_id: String) -> Dictionary:
 		"monster_id": monster_id,
 		"affinity": MonsterLoader.monster_affinity(monster_id),
 		"level": int(definition.get("level", 1)),
+		"power_tier": MonsterLoader.monster_power_tier(monster_id),
 		"blades": definition.get("blades", {}).duplicate(),
 		"long_blades": definition.get("long_blades", {}).duplicate(),
 		"shields": definition.get("shields", {}).duplicate(),

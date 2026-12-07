@@ -60,8 +60,17 @@ func weakness_groups(events: Array) -> Array:
 			continue
 		var targets := weakness_targets(group)
 		if not targets.is_empty():
-			result.append({"source": source, "targets": targets})
+			result.append({"source": source, "targets": targets,
+				"origin": Vector2i(row, col), "scope": str(first.get("scope", ""))})
 	return result
+
+
+func axis_slots(origin: Vector2i, axis: String) -> Array[Rect2]:
+	var slots: Array[Rect2] = []
+	for offset in range(_board.board_size()):
+		var cell := BoardView.axis_cell(origin, axis, offset)
+		slots.append(_board.slot_at(cell.x, cell.y).get_rect())
+	return slots
 
 
 func weakness_targets(events: Array) -> Array:
@@ -121,7 +130,7 @@ func _add_swarm_link_position(positions: Dictionary, instance_id: int,
 		"square": minf(card.size.x, card.size.y)
 	}
 
-## Symboles volés par un Pillage, placés sur les cartes vaincues. Les indices
+## Symboles absorbés par un Pillage sur la face adverse. Les indices
 ## du moteur décrivent la face avant le coup : ils sont lus sur la carte telle
 ## qu'elle est affichée, pas sur son état final.
 func pillage_transfers(event: Dictionary) -> Array:

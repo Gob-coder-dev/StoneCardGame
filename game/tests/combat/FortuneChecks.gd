@@ -22,6 +22,15 @@ func _test_random_blades() -> void:
 	for side in BattleMonsterModel.SIDES:
 		under_cap = under_cap and first_monster.marker_count(side) <= 4
 	_check(under_cap, "le hasard respecte quatre symboles maximum par face")
+	var coherent_catalog := true
+	for definition in MonsterLoader.get_all_monsters():
+		var count := int(definition.get("random_blades", 0))
+		if count == 0:
+			continue
+		coherent_catalog = coherent_catalog and count % 2 == 0 and count + _sum(definition["blades"]) <= 16
+		for fixed in definition["blades"].values():
+			coherent_catalog = coherent_catalog and int(fixed) <= 3
+	_check(coherent_catalog, "le catalogue Fortune admet toutes ses roses paires et au plus trois blanches par face")
 
 
 func _test_coin_flip() -> void:
@@ -34,7 +43,7 @@ func _test_coin_flip() -> void:
 		var monster: BattleMonsterModel = state.get_cell(1, 1)["monster"]
 		if monster.coin_flipped:
 			saw_heads = true
-			_check(monster.base_blades["left"] == 0 and monster.base_blades["right"] == 3, "pile ou face échange les faces prévues")
+			_check(monster.base_blades["left"] == 1 and monster.base_blades["right"] == 2, "pile ou face échange les faces prévues")
 		else:
 			saw_tails = true
 		if saw_heads and saw_tails:

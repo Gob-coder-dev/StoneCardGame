@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
+from functools import cache
 
 import numpy as np
 
@@ -27,16 +28,64 @@ class DeckGenerator:
                 return candidate
         return self._cheap_candidate(god_id, rng)
 
+    def maximum_budget(self, god_id: str, family_size: int) -> float:
+        maxima = {
+            affinity: sorted(
+                (
+                    max(card.cost for card in lineage)
+                    for lineage in self.catalog.by_lineage.values()
+                    if lineage[0].affinity == affinity
+                ),
+                reverse=True,
+            )
+            for affinity in (god_id, "neutral")
+        }
+        neutral_size = self.catalog.deck_size - family_size
+        return min(
+            self.catalog.deck_budget,
+            sum(maxima[god_id][:family_size]) + sum(maxima["neutral"][:neutral_size]),
+        )
+
+    @cache
+    def viable_budget(self, god_id: str, family_size: int, minimum_decks: int) -> float:
+        """Find the highest exact budget with enough distinct legal compositions."""
+        neutral_size = self.catalog.deck_size - family_size
+        limit = round(self.catalog.deck_budget * 4)
+        choices = {(0, 0, 0): 1}
+        for lineage in self.catalog.compatible_lineages(god_id):
+            for (family, neutral, cost), count in list(choices.items()):
+                for card in self.catalog.variants_for(lineage, god_id):
+                    key = (
+                        family + (card.affinity == god_id),
+                        neutral + (card.affinity == "neutral"),
+                        cost + round(card.cost * 4),
+                    )
+                    if key[0] <= family_size and key[1] <= neutral_size and key[2] <= limit:
+                        choices[key] = min(minimum_decks, choices.get(key, 0) + count)
+        budgets = [
+            cost
+            for (family, neutral, cost), count in choices.items()
+            if (family, neutral) == (family_size, neutral_size) and count >= minimum_decks
+        ]
+        if not budgets:
+            raise ValueError(f"{god_id}: pas assez de decks au ratio {family_size}/8")
+        return max(budgets) / 4
+
     def match_budget(
-        self, god_id: str, template: Sequence[str], budget: float, *, family_size: int | None = None
+        self, god_id: str, template: Sequence[str], budget: float, *,
+        family_size: int | None = None, required_card: str | None = None,
     ) -> tuple[str, ...]:
-        """Reach an exact budget, minimizing lineage swaps and then level changes."""
-        original = self.catalog.candidate(god_id, template)
+        """Fit the budget, optionally preserving one specific form from the template."""
+        original = DeckCandidate.build(god_id, template, self.catalog)
+        self.catalog.require_valid(original, check_budget=False)
         quarters = round(budget * 4)
         if quarters != budget * 4 or not 0 < budget <= self.catalog.deck_budget:
             raise ValueError("budget cible invalide")
         cards = [self.catalog.variants[stone_id] for stone_id in template]
         by_lineage = {card.lineage_id: card for card in cards}
+        if required_card is not None and required_card not in original.stone_ids:
+            raise ValueError("la forme imposee doit appartenir au deck modele")
+        mandatory = self.catalog.variants.get(required_card)
         if family_size is None:
             family_size = sum(card.affinity == god_id for card in cards)
         if not 0 <= family_size <= len(cards):
@@ -45,8 +94,13 @@ class DeckGenerator:
         table = {(0, 0, 0): (0, 0, ())}
         for lineage in self.catalog.compatible_lineages(god_id):
             prior = by_lineage.get(lineage)
-            for (family, neutral, cost), (swaps, moves, ids) in list(table.items()):
-                for variant in self.catalog.variants_for(lineage, god_id):
+            entries = list(table.items())
+            variants = self.catalog.variants_for(lineage, god_id)
+            if mandatory is not None and lineage == mandatory.lineage_id:
+                variants = (mandatory,)
+                table = {}
+            for (family, neutral, cost), (swaps, moves, ids) in entries:
+                for variant in variants:
                     key = (
                         family + (variant.affinity == god_id),
                         neutral + (variant.affinity == "neutral"),

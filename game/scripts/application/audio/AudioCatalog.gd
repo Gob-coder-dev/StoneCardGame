@@ -21,6 +21,7 @@ const SFX_ATTACK := "attack"
 const SFX_ATTACK_MISS := "attack_miss"
 const SFX_CAPTURED := "captured"
 const SFX_WEAKNESS := "weakness"
+const SFX_WEAKNESS_WAVE := "weakness_wave"
 const SFX_REPAIR := "repair"
 const SFX_RANDOM_BLADE := "random_blade"
 const SFX_SWARM := "swarm"
@@ -59,6 +60,7 @@ const SFX_PATHS := {
 	SFX_ATTACK_MISS: "res://data/audio/sfx/combat/attack_miss.wav",
 	SFX_CAPTURED: "res://data/audio/sfx/combat/captured.wav",
 	SFX_WEAKNESS: "res://data/audio/sfx/combat/weakness.wav",
+	SFX_WEAKNESS_WAVE: "res://data/audio/sfx/combat/weakness_wave.wav",
 	SFX_REPAIR: "res://data/audio/sfx/combat/repair.wav",
 	SFX_RANDOM_BLADE: "res://data/audio/sfx/combat/random_blade.wav",
 	SFX_SWARM: "res://data/audio/sfx/combat/swarm.wav",

@@ -7,5 +7,14 @@
     ],
     "focus": 1.5,
     "zoom": 0.8
+  },
+  {
+    "gods": ["enigma","kharun"],
+    "initial": [[1,1,"osselet_blinde_n4",2]],
+    "moves": [
+      [2,1,"le_collecteur_zero_n1",{"hits":[[1,1,4,4,false]],"events":["shield_theft"],"shields":[[2,1,2]],"owners":[[1,1,2]]}]
+    ],
+    "focus": 1.5,
+    "zoom": 0.8
   }
 ]

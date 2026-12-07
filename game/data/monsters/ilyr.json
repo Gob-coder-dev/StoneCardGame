@@ -19,11 +19,11 @@
                                             "blades":  {
                                                            "top":  0,
                                                            "bottom":  0,
-                                                           "left":  0,
+                                                           "left":  1,
                                                            "right":  0
                                                        },
                                             "long_blades":  {
-                                                                "right":  2
+                                                                "right":  1
                                                             }
                                         },
                                         {
@@ -31,11 +31,11 @@
                                             "blades":  {
                                                            "top":  0,
                                                            "bottom":  1,
-                                                           "left":  0,
+                                                           "left":  1,
                                                            "right":  0
                                                        },
                                             "long_blades":  {
-                                                                "right":  3
+                                                                "right":  2
                                                             },
                                             "asset":  "res://assets/cards/h/h01_n2.png"
                                         },
@@ -45,10 +45,10 @@
                                                            "top":  0,
                                                            "bottom":  2,
                                                            "left":  1,
-                                                           "right":  0
+                                                           "right":  1
                                                        },
                                             "long_blades":  {
-                                                                "right":  4
+                                                                "right":  3
                                                             },
                                             "asset":  "res://assets/cards/h/h01_n3.png"
                                         },
@@ -56,11 +56,12 @@
                                             "id":  "longuepine_n4",
                                             "blades":  {
                                                            "top":  1,
-                                                           "bottom":  3,
-                                                           "left":  2,
+                                                           "bottom":  2,
+                                                           "left":  1,
                                                            "right":  0
                                                        },
                                             "long_blades":  {
+                                                                "left":  2,
                                                                 "right":  4
                                                             },
                                             "asset":  "res://assets/cards/h/h01_n4.png"
@@ -84,37 +85,37 @@
                                             "id":  "pique_en_haut_n1",
                                             "blades":  {
                                                            "top":  0,
-                                                           "bottom":  0,
+                                                           "bottom":  1,
                                                            "left":  0,
                                                            "right":  0
                                                        },
                                             "long_blades":  {
-                                                                "top":  2
+                                                                "top":  1
                                                             }
                                         },
                                         {
                                             "id":  "pique_en_haut_n2",
                                             "blades":  {
                                                            "top":  0,
-                                                           "bottom":  0,
+                                                           "bottom":  1,
                                                            "left":  1,
                                                            "right":  0
                                                        },
                                             "long_blades":  {
-                                                                "top":  3
+                                                                "top":  2
                                                             },
                                             "asset":  "res://assets/cards/h/h02_n2.png"
                                         },
                                         {
                                             "id":  "pique_en_haut_n3",
                                             "blades":  {
-                                                           "top":  0,
+                                                           "top":  1,
                                                            "bottom":  1,
                                                            "left":  2,
                                                            "right":  0
                                                        },
                                             "long_blades":  {
-                                                                "top":  4
+                                                                "top":  3
                                                             },
                                             "asset":  "res://assets/cards/h/h02_n3.png"
                                         },
@@ -122,12 +123,13 @@
                                             "id":  "pique_en_haut_n4",
                                             "blades":  {
                                                            "top":  0,
-                                                           "bottom":  2,
-                                                           "left":  3,
-                                                           "right":  1
+                                                           "bottom":  3,
+                                                           "left":  1,
+                                                           "right":  0
                                                        },
                                             "long_blades":  {
-                                                                "top":  4
+                                                                "top":  4,
+                                                                "right":  2
                                                             },
                                             "asset":  "res://assets/cards/h/h02_n4.png"
                                         }
@@ -149,38 +151,38 @@
                                         {
                                             "id":  "fauche_fond_n1",
                                             "blades":  {
-                                                           "top":  0,
+                                                           "top":  1,
+                                                           "bottom":  0,
+                                                           "left":  1,
+                                                           "right":  0
+                                                       },
+                                            "long_blades":  {
+                                                                "bottom":  1
+                                                            }
+                                        },
+                                        {
+                                            "id":  "fauche_fond_n2",
+                                            "blades":  {
+                                                           "top":  2,
                                                            "bottom":  0,
                                                            "left":  1,
                                                            "right":  0
                                                        },
                                             "long_blades":  {
                                                                 "bottom":  2
-                                                            }
-                                        },
-                                        {
-                                            "id":  "fauche_fond_n2",
-                                            "blades":  {
-                                                           "top":  1,
-                                                           "bottom":  0,
-                                                           "left":  1,
-                                                           "right":  0
-                                                       },
-                                            "long_blades":  {
-                                                                "bottom":  3
                                                             },
                                             "asset":  "res://assets/cards/h/h03_n2.png"
                                         },
                                         {
                                             "id":  "fauche_fond_n3",
                                             "blades":  {
-                                                           "top":  1,
+                                                           "top":  2,
                                                            "bottom":  0,
                                                            "left":  2,
                                                            "right":  0
                                                        },
                                             "long_blades":  {
-                                                                "bottom":  4
+                                                                "bottom":  3
                                                             },
                                             "asset":  "res://assets/cards/h/h03_n3.png"
                                         },
@@ -189,11 +191,12 @@
                                             "blades":  {
                                                            "top":  2,
                                                            "bottom":  0,
-                                                           "left":  3,
+                                                           "left":  1,
                                                            "right":  1
                                                        },
                                             "long_blades":  {
-                                                                "bottom":  4
+                                                                "bottom":  4,
+                                                                "left":  2
                                                             },
                                             "asset":  "res://assets/cards/h/h03_n4.png"
                                         }
@@ -215,25 +218,25 @@
                                         {
                                             "id":  "bouche_arbalete_n1",
                                             "blades":  {
-                                                           "top":  0,
-                                                           "bottom":  1,
-                                                           "left":  0,
-                                                           "right":  0
-                                                       },
-                                            "long_blades":  {
-                                                                "left":  2
-                                                            }
-                                        },
-                                        {
-                                            "id":  "bouche_arbalete_n2",
-                                            "blades":  {
                                                            "top":  1,
                                                            "bottom":  1,
                                                            "left":  0,
                                                            "right":  0
                                                        },
                                             "long_blades":  {
-                                                                "left":  3
+                                                                "left":  1
+                                                            }
+                                        },
+                                        {
+                                            "id":  "bouche_arbalete_n2",
+                                            "blades":  {
+                                                           "top":  1,
+                                                           "bottom":  2,
+                                                           "left":  0,
+                                                           "right":  0
+                                                       },
+                                            "long_blades":  {
+                                                                "left":  2
                                                             },
                                             "asset":  "res://assets/cards/h/h04_n2.png"
                                         },
@@ -246,20 +249,22 @@
                                                            "right":  0
                                                        },
                                             "long_blades":  {
-                                                                "left":  4
+                                                                "left":  3,
+                                                                "right":  1
                                                             },
                                             "asset":  "res://assets/cards/h/h04_n3.png"
                                         },
                                         {
                                             "id":  "bouche_arbalete_n4",
                                             "blades":  {
-                                                           "top":  3,
-                                                           "bottom":  2,
+                                                           "top":  2,
+                                                           "bottom":  1,
                                                            "left":  0,
                                                            "right":  1
                                                        },
                                             "long_blades":  {
-                                                                "left":  4
+                                                                "left":  3,
+                                                                "right":  3
                                                             },
                                             "asset":  "res://assets/cards/h/h04_n4.png"
                                         }
@@ -306,13 +311,13 @@
                                         {
                                             "id":  "echassier_des_brumes_n3",
                                             "blades":  {
-                                                           "top":  1,
+                                                           "top":  2,
                                                            "bottom":  3,
                                                            "left":  2,
-                                                           "right":  1
+                                                           "right":  0
                                                        },
                                             "long_blades":  {
-                                                                "right":  3
+                                                                "right":  4
                                                             },
                                             "asset":  "res://assets/cards/h/h05_n3.png"
                                         }
@@ -336,11 +341,11 @@
                                             "blades":  {
                                                            "top":  0,
                                                            "bottom":  0,
-                                                           "left":  0,
+                                                           "left":  1,
                                                            "right":  0
                                                        },
                                             "long_blades":  {
-                                                                "left":  2,
+                                                                "left":  1,
                                                                 "right":  1
                                                             }
                                         },
@@ -353,8 +358,8 @@
                                                            "right":  0
                                                        },
                                             "long_blades":  {
-                                                                "left":  3,
-                                                                "right":  2
+                                                                "left":  2,
+                                                                "right":  3
                                                             },
                                             "asset":  "res://assets/cards/h/h06_n2.png"
                                         },
@@ -367,8 +372,8 @@
                                                            "right":  0
                                                        },
                                             "long_blades":  {
-                                                                "left":  4,
-                                                                "right":  3
+                                                                "left":  3,
+                                                                "right":  4
                                                             },
                                             "asset":  "res://assets/cards/h/h06_n3.png"
                                         }
@@ -403,7 +408,7 @@
                                             "id":  "perce_voute_n2",
                                             "blades":  {
                                                            "top":  0,
-                                                           "bottom":  2,
+                                                           "bottom":  1,
                                                            "left":  1,
                                                            "right":  1
                                                        },
@@ -416,12 +421,13 @@
                                             "id":  "perce_voute_n3",
                                             "blades":  {
                                                            "top":  0,
-                                                           "bottom":  3,
-                                                           "left":  2,
-                                                           "right":  1
+                                                           "bottom":  2,
+                                                           "left":  0,
+                                                           "right":  2
                                                        },
                                             "long_blades":  {
-                                                                "top":  4
+                                                                "top":  4,
+                                                                "right":  2
                                                             },
                                             "asset":  "res://assets/cards/h/h07_n3.png"
                                         }
@@ -468,13 +474,13 @@
                                         {
                                             "id":  "dard_de_traverse_n3",
                                             "blades":  {
-                                                           "top":  3,
+                                                           "top":  2,
                                                            "bottom":  2,
-                                                           "left":  1,
+                                                           "left":  0,
                                                            "right":  2
                                                        },
                                             "long_blades":  {
-                                                                "left":  3
+                                                                "left":  4
                                                             },
                                             "asset":  "res://assets/cards/h/h08_n3.png"
                                         }
@@ -497,7 +503,7 @@
                                             "id":  "lil_empale_n1",
                                             "blades":  {
                                                            "top":  0,
-                                                           "bottom":  0,
+                                                           "bottom":  1,
                                                            "left":  0,
                                                            "right":  0
                                                        },
@@ -511,7 +517,7 @@
                                             "blades":  {
                                                            "top":  0,
                                                            "bottom":  1,
-                                                           "left":  1,
+                                                           "left":  2,
                                                            "right":  0
                                                        },
                                             "long_blades":  {
@@ -546,7 +552,7 @@
                                             "long_blades":  {
                                                                 "top":  2,
                                                                 "left":  1,
-                                                                "right":  1
+                                                                "right":  2
                                                             }
                                         },
                                         {
@@ -560,7 +566,7 @@
                                             "long_blades":  {
                                                                 "top":  3,
                                                                 "left":  2,
-                                                                "right":  2
+                                                                "right":  3
                                                             },
                                             "asset":  "res://assets/cards/h/h10_n2.png"
                                         }
@@ -584,7 +590,7 @@
                                             "blades":  {
                                                            "top":  0,
                                                            "bottom":  0,
-                                                           "left":  0,
+                                                           "left":  1,
                                                            "right":  2
                                                        },
                                             "long_blades":  {

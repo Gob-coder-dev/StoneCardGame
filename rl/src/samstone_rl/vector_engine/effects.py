@@ -2,8 +2,15 @@ from __future__ import annotations
 
 import numpy as np
 
-from samstone_rl.fast_engine.core import BattleStone, FastState, _stable_seed
+from samstone_rl.fast_engine.combat_effects import (
+    SWARM_ROTATIONS,
+    advanced_swarm_orders,
+    shield_destinations,
+    shield_face_priorities,
+)
+from samstone_rl.fast_engine.core import BattleStone, FastSimulator, FastState, _stable_seed
 from samstone_rl.fast_engine.preview import PreviewRandom, preview_seed
+from samstone_rl.fast_engine.state import MAX_MARKERS, Cell
 
 from .catalog import PREVIEW_SAMPLES, VectorStoneCatalog
 from .geometry import (
@@ -16,10 +23,11 @@ from .geometry import (
 
 
 class VectorEffectResolver:
-    """Exact no-clone handling of Swarm and Shield Theft previews."""
+    """Resolve the effects that can change the dense combat preview."""
 
     def __init__(self, catalog: VectorStoneCatalog) -> None:
         self.catalog = catalog
+        self._swarm_simulator = FastSimulator(catalog.numeric.source)
 
     def add_source_swarm(
         self,
@@ -60,6 +68,8 @@ class VectorEffectResolver:
                 component_instances = instance_ids[batch].copy()
                 component_instances[origin] = source_instance
                 stone_index = int(source_indices[batch, action])
+                stones = board_stones[batch].copy()
+                stones[origin] = stone_index
                 sample_count = PREVIEW_SAMPLES if self.catalog.stochastic[stone_index] else 1
                 for sample in range(sample_count):
                     self._apply_member_bonus(
@@ -68,6 +78,9 @@ class VectorEffectResolver:
                         component,
                         origin,
                         component_instances,
+                        stones,
+                        state,
+                        hypothetical_owners,
                     )
                 if sample_count == 1:
                     source_attack[batch, action, 1:] = source_attack[batch, action, 0]
@@ -79,52 +92,41 @@ class VectorEffectResolver:
         states: list[FastState],
         observers: list[int],
         board_stones: np.ndarray,
-        base_raw_attacks: np.ndarray,
-        instance_ids: np.ndarray,
         source_indices: np.ndarray,
         captures: np.ndarray,
+        ties: np.ndarray,
         legal: np.ndarray,
         source_swarm_changed: np.ndarray,
-        owners_after: np.ndarray,
         raw_after: np.ndarray,
-        board_shields: np.ndarray,
         source_shields: np.ndarray,
+        defenses: np.ndarray,
     ) -> None:
-        """Apply post-capture Pillage and recompute changed Swarm components."""
         self._apply_shield_theft(
-            states, board_stones, source_indices, captures, legal, raw_after, source_shields
+            states, source_indices, captures, ties,
+            legal, raw_after, source_shields, defenses,
         )
         self._recalculate_changed_swarm(
-            states,
-            observers,
-            board_stones,
-            base_raw_attacks,
-            instance_ids,
-            source_indices,
-            captures,
-            legal,
-            source_swarm_changed,
-            owners_after,
-            raw_after,
-            board_shields,
-            source_shields,
+            states, observers, board_stones, source_indices, captures, legal,
+            source_swarm_changed, raw_after, source_shields,
         )
 
     def _apply_shield_theft(
         self,
         states: list[FastState],
-        board_stones: np.ndarray,
         source_indices: np.ndarray,
         captures: np.ndarray,
+        ties: np.ndarray,
         legal: np.ndarray,
         raw_after: np.ndarray,
         source_shields: np.ndarray,
+        defenses: np.ndarray,
     ) -> None:
         pillage = self.catalog.effect_flags[source_indices, 3]
-        candidates = legal & pillage & captures.any(axis=(2, 3))
+        candidates = legal & pillage & (captures.any(axis=(2, 3)) | ties.any(axis=(2, 3)))
         for batch, state in enumerate(states):
             for action in np.flatnonzero(candidates[batch]):
                 origin = int(ACTION_CELLS[action])
+                priorities = shield_face_priorities(state, origin)
                 stone_index = int(source_indices[batch, action])
                 stone_id = self.catalog.numeric.stone_ids[stone_index]
                 definition = self.catalog.numeric.source.definition(stone_id)
@@ -136,30 +138,32 @@ class VectorEffectResolver:
                         np.int8
                     )
                     rng = self._placement_rng(stone_id, definition, origin, sample)
-                    for side in range(SIDES):
-                        for target in ORIGIN_RAY_TARGETS[origin, side]:
-                            if target < 0:
-                                break
-                            target = int(target)
-                            if not captures[batch, action, sample, target]:
-                                continue
-                            cell = state.board[target]
-                            if cell.stone is None or board_stones[batch, target] < 0:
-                                continue
-                            marker_total = len(
-                                cell.stone.defending_marker_indices(int(OPPOSITE_SIDES[side]))
-                            )
-                            for _ in range(marker_total):
-                                destinations = [
-                                    destination
-                                    for destination in range(SIDES)
-                                    if destination != side and marker_counts[destination] < 4
-                                ]
-                                if not destinations:
+                    miasma = "weaken_adjacent" in definition.get("effects", ()) and str(
+                        definition["affinity"]
+                    ) in ("neutral", state.gods[state.current_player])
+                    for hits, tied in ((captures, False), (ties, True)):
+                        for side, ray in enumerate(ORIGIN_RAY_TARGETS[origin]):
+                            for distance, target in enumerate(ray):
+                                if target < 0:
+                                    break
+                                if not hits[batch, action, sample, target]:
                                     continue
-                                destination = destinations[rng.randrange(len(destinations))]
-                                shields[destination] += 1
-                                marker_counts[destination] += 1
+                                cell = state.board[int(target)]
+                                defense_side = int(OPPOSITE_SIDES[side])
+                                marker_total = int(defenses[batch, target, defense_side])
+                                if distance == 0:
+                                    marker_total = max(
+                                        marker_total - int(miasma), cell.stone.shields[defense_side]
+                                    )
+                                if tied:
+                                    marker_total = (marker_total + 1) // 2
+                                for _ in range(marker_total):
+                                    destinations = shield_destinations(priorities, side, marker_counts)
+                                    if not destinations:
+                                        break
+                                    destination = destinations[rng.randrange(len(destinations))]
+                                    shields[destination] += 1
+                                    marker_counts[destination] += 1
                     resolved.append(shields)
                 for sample in range(PREVIEW_SAMPLES):
                     chosen = resolved[sample if sample < sample_count else 0]
@@ -170,78 +174,53 @@ class VectorEffectResolver:
         states: list[FastState],
         observers: list[int],
         board_stones: np.ndarray,
-        base_raw_attacks: np.ndarray,
-        instance_ids: np.ndarray,
         source_indices: np.ndarray,
         captures: np.ndarray,
         legal: np.ndarray,
         source_swarm_changed: np.ndarray,
-        owners_after: np.ndarray,
         raw_after: np.ndarray,
-        board_shields: np.ndarray,
         source_shields: np.ndarray,
     ) -> None:
-        valid_board = board_stones >= 0
-        board_swarm = valid_board & self.catalog.effect_flags[np.maximum(board_stones, 0), 2]
-        captured_swarm = (captures & board_swarm[:, None, None, :]).any(axis=(2, 3))
-        changed = legal & (source_swarm_changed | captured_swarm)
+        board_swarm = (board_stones >= 0) & self.catalog.effect_flags[np.maximum(board_stones, 0), 2]
+        captured_swarm = (captures & board_swarm[:, None, None, :]).any(axis=-1)
+        changed = legal & (source_swarm_changed | captured_swarm.any(axis=-1))
         for batch, (state, player) in enumerate(zip(states, observers, strict=True)):
-            god_indices = np.asarray(
-                [
-                    0,
-                    self.catalog.numeric.god_index(state.gods[1]),
-                    self.catalog.numeric.god_index(state.gods[2]),
-                ],
-                dtype=np.int8,
-            )
+            swarm_cells = np.flatnonzero(board_swarm[batch])
             for action in np.flatnonzero(changed[batch]):
                 origin = int(ACTION_CELLS[action])
                 source_index = int(source_indices[batch, action])
+                source_id = self.catalog.numeric.stone_ids[source_index]
                 sample_count = PREVIEW_SAMPLES if self.catalog.stochastic[source_index] else 1
                 for sample in range(sample_count):
-                    stones = board_stones[batch].copy()
-                    stones[origin] = source_index
-                    instances = instance_ids[batch].copy()
-                    instances[origin] = int(state.next_instance_id)
-                    owners = owners_after[batch, action, sample]
-                    valid = stones >= 0
-                    safe = np.maximum(stones, 0)
-                    swarm = valid & self.catalog.effect_flags[safe, 2]
-                    affinities = self.catalog.affinity_indices[safe]
-                    owner_gods = god_indices[owners]
-                    active = swarm & ((affinities == 0) | (affinities == owner_gods))
-
-                    # Reset every Swarm card to its non-aura attack before
-                    # rebuilding connected components, exactly like Godot.
-                    for cell in np.flatnonzero(swarm):
-                        if cell == origin:
-                            raw_after[batch, action, sample, cell] = self.catalog.attacks[
-                                source_index, origin, sample
-                            ]
-                        else:
-                            raw_after[batch, action, sample, cell] = base_raw_attacks[batch, cell]
-                    visited: set[int] = set()
-                    for start in np.flatnonzero(active):
-                        start = int(start)
-                        if start in visited:
-                            continue
-                        component = self._component(active, owners, start, int(owners[start]))
-                        visited.update(component)
-                        if len(component) <= 1:
-                            continue
-                        for member in component:
-                            member_shields = (
-                                source_shields[batch, action, sample]
-                                if member == origin
-                                else board_shields[batch, member]
-                            )
-                            self._apply_member_bonus(
-                                raw_after[batch, action, sample, member],
-                                raw_after[batch, action, sample, member] + member_shields,
-                                component,
-                                member,
-                                instances,
-                            )
+                    joined = source_swarm_changed[batch, action]
+                    captured = captured_swarm[batch, action, sample]
+                    if not (joined or captured):
+                        continue
+                    preview = FastState(
+                        state.catalog, board=[cell.clone() for cell in state.board], gods=state.gods
+                    )
+                    raw = self.catalog.attacks[source_index, origin, sample]
+                    shields = self.catalog.defenses[source_index, origin, sample] - raw
+                    # Allocation only needs the total occupied slots per face.
+                    source = BattleStone(
+                        source_id, state.next_instance_id, raw.tolist(),
+                        [0] * 4, [0] * 4, shields.tolist(), [0] * 4,
+                    )
+                    preview.board[origin] = Cell(stone_id=source_id, stone=source, owner=player)
+                    if joined:
+                        self._swarm_simulator._recalculate_swarm(preview)
+                    if captured:
+                        source.shields[:] = source_shields[batch, action, sample].tolist()
+                        for target in np.flatnonzero(captures[batch, action, sample]):
+                            preview.board[target].owner = player
+                        self._swarm_simulator._recalculate_swarm(preview)
+                    after = raw_after[batch, action, sample]
+                    after[origin] = raw + source.swarm
+                    for index in swarm_cells:
+                        before = state.board[index].stone
+                        resolved = preview.board[index].stone
+                        if before.swarm != resolved.swarm:
+                            after[index] += np.asarray(resolved.swarm, dtype=np.int8) - before.swarm
                 if sample_count == 1:
                     raw_after[batch, action, 1:] = raw_after[batch, action, 0]
 
@@ -291,33 +270,30 @@ class VectorEffectResolver:
         )
         return swarm & ((affinities == 0) | (affinities == god_indices[owners]))
 
-    @staticmethod
     def _apply_member_bonus(
+        self,
         attacks: np.ndarray,
         defenses: np.ndarray,
         component: list[int],
         member: int,
         instance_ids: np.ndarray,
+        stones: np.ndarray,
+        state: FastState,
+        owners: np.ndarray,
     ) -> None:
-        bonus = min(4, (len(component) - 1) * 2)
-        contributed = 0
         member_instance = int(instance_ids[member])
+        orders = SWARM_ROTATIONS
+        if self.catalog.advanced_swarm[stones[member]]:
+            orders = advanced_swarm_orders(state, member, int(owners[member]), owners=owners)
         for other in component:
-            if other == member or contributed >= bonus:
-                continue
             other_instance = int(instance_ids[other])
             first, second = sorted((member_instance, other_instance))
             start = _stable_seed(first, second, member_instance) % SIDES
-            for blade in range(2):
-                if contributed >= bonus:
+            for side in orders[start]:
+                if defenses[side] < MAX_MARKERS:
+                    attacks[side] += 1
+                    defenses[side] += 1
                     break
-                for offset in range(SIDES):
-                    side = int((start + blade + offset) % SIDES)
-                    if defenses[side] < 4:
-                        attacks[side] += 1
-                        defenses[side] += 1
-                        contributed += 1
-                        break
 
     @staticmethod
     def _ordered_neighbors(origin: int) -> list[int]:

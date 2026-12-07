@@ -9,6 +9,7 @@ const WEAKNESS := preload("res://scripts/engine/effects/WeaknessSystem.gd")
 
 var _board: BoardView
 var _hits: Array = []
+var _attacking_swarm: Dictionary = {}
 var _events: Array = []
 var _card_art: Array[Texture2D] = []
 
@@ -86,6 +87,7 @@ func _play_move(state: GameState, move: Array, poster: String, lead_in: float) -
 			return false
 	await get_tree().create_timer(lead_in).timeout
 	_hits.clear()
+	_attacking_swarm.clear()
 	_events.clear()
 	if not _turns.play(state.current_player, cell.x, cell.y, move[2]):
 		return false
@@ -96,6 +98,15 @@ func _play_move(state: GameState, move: Array, poster: String, lead_in: float) -
 	if expected.has("hits") and not _matches_hits(expected["hits"]):
 		print("Impacts obtenus ", _hits)
 		return false
+	for side in expected.get("swarm_at_attack", {}):
+		if _attacking_swarm.get(side, 0) != int(expected["swarm_at_attack"][side]):
+			print("Essaim à l’attaque ", _attacking_swarm)
+			return false
+	if expected.get("keep_swarm_faces", false):
+		var source := BoardModel.monster_at(state.get_cell(cell.x, cell.y))
+		if source.swarm_blades != _attacking_swarm:
+			print("Essaim après l’attaque ", source.swarm_blades)
+			return false
 	for event in expected.get("events", []):
 		if not _events.has(event):
 			print("Effets obtenus ", _events)
@@ -145,10 +156,12 @@ func _build_board(board_size: int, focus: float, zoom: float) -> void:
 
 func _on_placed(_row: int, _col: int, _monster_id: String, _owner: int) -> void:
 	_board.set_drop_target(Vector2i(-1, -1))
-	_board.refresh(_turns.get_state())
+	_board.refresh(_turns.get_state(), true)
 
 
-func _on_attacks(_row: int, _col: int, attacks: Array, _owner: int) -> void:
+func _on_attacks(row: int, col: int, attacks: Array, _owner: int) -> void:
+	var source := BoardModel.monster_at(_turns.get_state().get_cell(row, col))
+	_attacking_swarm = source.swarm_blades.duplicate()
 	for attack in attacks:
 		for hit in attack["hits"]:
 			_hits.append([hit["row"], hit["col"], hit["attack"], hit["defense"], hit["success"]])

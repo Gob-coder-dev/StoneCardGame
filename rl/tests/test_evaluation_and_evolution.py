@@ -1,3 +1,5 @@
+from dataclasses import replace
+
 import pytest
 from test_decks import synthetic_catalog
 
@@ -148,7 +150,10 @@ def test_phase_six_gate_is_strict_and_writes_atomic_artifact(tmp_path):
     evaluation = CandidateEvaluation(
         candidate.deck_hash, 2400, 1440, 0, 960, 0.60, 0.58, 0.45, 0.1, 0.55
     )
-    ranking = (RankedCandidate(candidate, evaluation),)
+    ranking = (
+        RankedCandidate(candidate, replace(evaluation, worst_matchup_win_rate=0.39)),
+        RankedCandidate(candidate, evaluation),
+    )
     gate = PhaseSixGate(0.55, 0.40)
 
     payload = write_gate_result(
@@ -156,6 +161,7 @@ def test_phase_six_gate_is_strict_and_writes_atomic_artifact(tmp_path):
     )
 
     assert payload["passed"] is True
+    assert gate.passes(ranking[:1]) is False
     assert (tmp_path / "gate.json").is_file()
     assert not (tmp_path / "gate.json.tmp").exists()
     assert PhaseSixGate(0.61, 0.40).passes(ranking) is False

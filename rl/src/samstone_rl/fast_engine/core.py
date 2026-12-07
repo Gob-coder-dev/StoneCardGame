@@ -5,7 +5,17 @@ import random
 from typing import Any
 
 from .anticipation import ReplyThreatProfile
-from .catalog import StoneCatalog
+from .catalog import StoneCatalog, power_tier
+from .combat_effects import (
+    SWARM_ROTATIONS,
+    WEAKNESS_SCOPES,
+    WEAKNESS_TARGETS,
+    advanced_swarm_orders,
+    shield_destinations,
+    shield_face_priorities,
+    swarm_prioritizes_attack,
+    weakness_kind,
+)
 from .geometry import BOARD_SIZE, DELTAS, OPPOSITE, RAYS, SIDE_INDEX, SIDES
 from .preview import PreviewRandom
 from .preview import preview_seed as seed_for_preview
@@ -214,24 +224,29 @@ class FastSimulator:
         cell.stone_id, cell.stone, cell.owner, cell.placed_by = stone_id, stone, player, player
         state.empty_playable_cells -= 1
         state.hands[player].remove(stone_id)
+        pre_attack_effects = self._update_miasma(state, row, col, skip_new_monster=True)
         self._recalculate_swarm(state)
         attack_plan = self._resolve_attacks(state, row, col, player, stone)
         captures = attack_plan["captures"]
         for capture in captures:
-            state.board[_index(capture["row"], capture["col"])].owner = player
-        effects = self._post_attack_effects(state, stone, row, col, player, attack_plan)
+            captured = state.board[_index(capture["row"], capture["col"])]
+            captured.owner = player
+            captured.stone.miasma_targets = 0
+        effects = self._post_attack_effects(state, stone, row, col, attack_plan)
         self._recalculate_swarm(state)
         return {
             "captures": captures,
             "attacks": attack_plan["attacks"],
             "effects": effects,
             "placement_effects": placement_effects,
+            "pre_attack_effects": pre_attack_effects,
             "placement": {
                 "row": row,
                 "col": col,
                 "stone_id": stone_id,
                 "owner": player,
                 "placement_effects": placement_effects,
+                "pre_attack_effects": pre_attack_effects,
             },
         }
 
@@ -356,46 +371,86 @@ class FastSimulator:
         if self.catalog.affinity(stone_id) not in ("neutral", state.gods[player]):
             return float(self._count_captures(state, row, col, player, source))
         source_index = _index(row, col)
-        members = {source_index}
         active = {
             index
             for index, cell in enumerate(state.board)
             if cell.owner == player and self._active_power(state, cell, "swarm")
         }
-        pending = [source_index]
-        while pending:
-            current = pending.pop()
-            current_row, current_col = divmod(current, BOARD_SIZE)
-            for neighbor in _adjacent_indices(current_row, current_col):
-                if neighbor in active and neighbor not in members:
-                    members.add(neighbor)
-                    pending.append(neighbor)
-        bonus = min(4, (len(members) - 1) * 2)
-        contributed = 0
-        for other_index in sorted(members):
-            if other_index == source_index or contributed >= bonus:
-                continue
-            other = state.board[other_index].stone
-            assert other is not None
-            first, second = sorted((source.instance_id, other.instance_id))
-            start_side = _stable_seed(first, second, source.instance_id) % 4
-            for blade in range(2):
-                if contributed >= bonus:
-                    break
-                for offset in range(4):
-                    side = (start_side + blade + offset) % 4
-                    if source.free_slots(side) > 0:
-                        source.swarm[side] += 1
-                        contributed += 1
-                        break
+        active.add(source_index)
+        members = self._swarm_component(active, source_index)
+        # The full resolver starts from the lowest index in the component.
+        if min(members) != source_index:
+            members = self._swarm_component(set(members), min(members))
+        self._apply_swarm_bonus(state, source, source_index, members, player)
         return float(self._count_captures(state, row, col, player, source))
 
     @staticmethod
+    def _swarm_component(active: set[int], start: int) -> list[int]:
+        members: list[int] = []
+        pending = [start]
+        visited = {start}
+        while pending:
+            current = pending.pop()
+            members.append(current)
+            current_row, current_col = divmod(current, BOARD_SIZE)
+            for neighbor in _adjacent_indices(current_row, current_col):
+                if neighbor in active and neighbor not in visited:
+                    visited.add(neighbor)
+                    pending.append(neighbor)
+        return members
+
+    @staticmethod
+    def _apply_swarm_bonus(
+        state: FastState,
+        stone: BattleStone,
+        member: int,
+        component: list[int],
+        owner: int,
+    ) -> None:
+        placements = stone.swarm_placements
+        if len(component) < 2:
+            if placements:
+                placements.clear()
+                stone.swarm[:] = [0] * 4
+            return
+        donors = [
+            stone if index == member else state.board[index].stone for index in component
+        ]
+        if len(placements) == len(donors) and all(
+            donor.instance_id in placements for donor in donors
+        ):
+            return
+        active = {donor.instance_id for donor in donors}
+        for donor_id in placements.keys() - active:
+            for side in placements.pop(donor_id):
+                stone.swarm[side] -= 1
+        orders = SWARM_ROTATIONS
+        if swarm_prioritizes_attack(power_tier(state.catalog.definition(stone.stone_id))):
+            orders = advanced_swarm_orders(state, member, owner)
+        for donor in donors:
+            placed = placements.setdefault(donor.instance_id, [])
+            if placed:
+                continue
+            first, second = sorted((stone.instance_id, donor.instance_id))
+            start_side = _stable_seed(first, second, stone.instance_id) % 4
+            for side in orders[start_side]:
+                if stone.free_slots(side) > 0:
+                    stone.swarm[side] += 1
+                    placed.append(side)
+                    break
+
     def _count_captures(
-        state: FastState, row: int, col: int, player: int, source: BattleStone
+        self, state: FastState, row: int, col: int, player: int, source: BattleStone
     ) -> int:
         """Allocation-free capture count used only by the profile evaluator."""
         captures = 0
+        aura_kind = 0
+        if source.stone_id and state.catalog.affinity(source.stone_id) in (
+            "neutral",
+            state.gods[player],
+        ):
+            aura_kind = weakness_kind(state.catalog.definition(source.stone_id).get("effects", ()))
+        affected = WEAKNESS_TARGETS[aura_kind - 1][_index(row, col)] if aura_kind else ()
         for side, (dr, dc) in enumerate(DELTAS):
             long_count = source.long[side]
             if source.normal(side) + long_count == 0:
@@ -412,7 +467,11 @@ class FastSimulator:
                 if cell.owner in (PLAYER_NONE, player) or cell.stone is None:
                     continue
                 strength = adjacent_strength if distance == 1 else ranged_strength
-                success = strength > cell.stone.defense(OPPOSITE[side])
+                defense_side = OPPOSITE[side]
+                defense = cell.stone.defense(defense_side)
+                if _index(target_row, target_col) in affected:
+                    defense = max(defense - 1, cell.stone.shields[defense_side])
+                success = strength > defense
                 captures += int(success)
                 if not success or long_count == 0:
                     break
@@ -482,6 +541,7 @@ class FastSimulator:
     ) -> dict[str, Any]:
         captures: list[dict[str, Any]] = []
         attacks: list[dict[str, Any]] = []
+        pillage_ties: list[dict[str, Any]] = []
         for side, (dr, dc) in enumerate(DELTAS):
             normal_count, long_count = source.normal(side), source.long[side]
             if normal_count + long_count == 0:
@@ -526,17 +586,23 @@ class FastSimulator:
                     "success": success,
                 }
                 hits.append(hit)
-                if success:
-                    captures.append(
+                tied = (
+                    distance == 1 and strength > 0 and strength == defense
+                    and self.catalog.has_effect(source.stone_id, "shield_theft")
+                )
+                if success or tied:
+                    markers = target.defending_marker_indices(defense_side)
+                    if tied:
+                        markers = markers[: (defense + 1) // 2]
+                    (pillage_ties if tied else captures).append(
                         {
                             "row": target_row,
                             "col": target_col,
                             "direction": SIDES[side],
                             "distance": distance,
                             "defense_side": SIDES[defense_side],
-                            "stolen_strength": target.attack(defense_side)
-                            + target.shields[defense_side],
-                            "stolen_markers": target.defending_marker_indices(defense_side),
+                            "stolen_strength": len(markers),
+                            "stolen_markers": markers,
                         }
                     )
                 if not success or long_count == 0:
@@ -553,7 +619,7 @@ class FastSimulator:
                         "endpoint": endpoint,
                     }
                 )
-        return {"captures": captures, "attacks": attacks}
+        return {"captures": captures, "attacks": attacks, "pillage_ties": pillage_ties}
 
     def _placement_effects(
         self, state: FastState, stone: BattleStone, definition: dict[str, Any]
@@ -578,46 +644,60 @@ class FastSimulator:
         return events
 
     def _post_attack_effects(
-        self,
-        state: FastState,
-        source: BattleStone,
-        row: int,
-        col: int,
-        player: int,
-        attack_plan: dict[str, Any],
+        self, state: FastState, source: BattleStone, row: int, col: int, attack_plan: dict
     ) -> list[dict[str, Any]]:
         events = self._update_miasma(state, row, col)
         if self.catalog.has_effect(source.stone_id, "shield_theft"):
-            events.extend(self._shield_theft(state, source, row, col, attack_plan["captures"]))
-        events.extend(self._expire_weakness(state, player))
-        if self.catalog.has_effect(source.stone_id, "weaken_on_failed_attack"):
-            events.extend(
-                self._failed_attack_weakness(state, row, col, player, attack_plan["attacks"])
-            )
+            origins = attack_plan["captures"] + attack_plan["pillage_ties"]
+            events.extend(self._shield_theft(state, source, row, col, origins))
         return events
 
     def _update_miasma(
-        self, state: FastState, source_row: int, source_col: int
+        self, state: FastState, source_row: int, source_col: int, *, skip_new_monster: bool = False
     ) -> list[dict[str, Any]]:
-        active = [self._active_power(state, cell, "weaken_adjacent") for cell in state.board]
-        if not any(active) and not any(
-            cell.stone and cell.stone.miasma_weakness for cell in state.board
-        ):
-            return []
+        source_index = _index(source_row, source_col)
+        strength = [0] * len(state.board)
+        origins = [-1] * len(state.board)
+        kinds = [0] * len(state.board)
+        for index, cell in enumerate(state.board):
+            if (
+                cell.stone is None
+                or cell.owner == PLAYER_NONE
+                or self.catalog.affinity(cell.stone_id) not in ("neutral", state.gods[cell.owner])
+            ):
+                continue
+            kind = weakness_kind(self.catalog.definition(cell.stone_id).get("effects", ()))
+            if not kind:
+                continue
+            kinds[index] = kind
+            new_wave = kind > 1 and skip_new_monster and index == source_index
+            for target in WEAKNESS_TARGETS[kind - 1][index]:
+                owner = state.board[target].owner
+                if owner in (PLAYER_NONE, cell.owner):
+                    if kind > 1:
+                        cell.stone.miasma_targets &= ~(1 << target)
+                    continue
+                if new_wave:
+                    cell.stone.miasma_targets |= 1 << target
+                if kind > 1 and not cell.stone.miasma_targets & (1 << target):
+                    continue
+                strength[target] += 1
+                if origins[target] < 0 or index == source_index:
+                    origins[target] = index
+
         events: list[dict[str, Any]] = []
         for index, cell in enumerate(state.board):
-            if cell.stone is None:
+            if cell.stone is None or (skip_new_monster and index == source_index):
                 continue
-            row, col = divmod(index, BOARD_SIZE)
-            aura = 0
-            for neighbor in _adjacent_indices(row, col):
-                if active[neighbor] and state.board[neighbor].owner != cell.owner:
-                    aura += 1
-            before = cell.stone.weakness
+            aura = strength[index]
             if aura == cell.stone.miasma_weakness:
                 continue
+            before = cell.stone.weakness
             increased = aura > cell.stone.miasma_weakness
             cell.stone.miasma_weakness = aura
+            row, col = divmod(index, BOARD_SIZE)
+            origin = origins[index]
+            origin_row, origin_col = divmod(origin, BOARD_SIZE) if increased else (-1, -1)
             events.append(
                 {
                     "type": "weaken" if increased else "weakness_expired",
@@ -626,63 +706,9 @@ class FastSimulator:
                     "amount": abs(cell.stone.weakness - before),
                     "weakness_before": before,
                     "weakness_after": cell.stone.weakness,
-                    "source_row": source_row if increased else -1,
-                    "source_col": source_col if increased else -1,
-                    "scope": "adjacent",
-                }
-            )
-        return events
-
-    def _failed_attack_weakness(
-        self, state: FastState, row: int, col: int, player: int, attacks: list[dict[str, Any]]
-    ) -> list[dict[str, Any]]:
-        events: list[dict[str, Any]] = []
-        for attack in attacks:
-            for hit in attack["hits"]:
-                if hit["success"]:
-                    continue
-                cell = state.board[_index(hit["row"], hit["col"])]
-                if cell.stone is None or cell.owner in (PLAYER_NONE, player):
-                    continue
-                before = cell.stone.weakness
-                cell.stone.temporary_weakness += 2
-                cell.stone.temporary_weakness_owner = player
-                events.append(
-                    {
-                        "type": "temporary_weaken",
-                        "row": hit["row"],
-                        "col": hit["col"],
-                        "amount": cell.stone.weakness - before,
-                        "weakness_before": before,
-                        "weakness_after": cell.stone.weakness,
-                        "source_row": row,
-                        "source_col": col,
-                        "scope": "failed_attack",
-                    }
-                )
-        return events
-
-    @staticmethod
-    def _expire_weakness(state: FastState, player: int) -> list[dict[str, Any]]:
-        events: list[dict[str, Any]] = []
-        for index, cell in enumerate(state.board):
-            if cell.stone is None or cell.stone.temporary_weakness_owner != player:
-                continue
-            before = cell.stone.weakness
-            cell.stone.temporary_weakness = 0
-            cell.stone.temporary_weakness_owner = PLAYER_NONE
-            row, col = divmod(index, BOARD_SIZE)
-            events.append(
-                {
-                    "type": "weakness_expired",
-                    "row": row,
-                    "col": col,
-                    "amount": before - cell.stone.weakness,
-                    "weakness_before": before,
-                    "weakness_after": cell.stone.weakness,
-                    "source_row": -1,
-                    "source_col": -1,
-                    "scope": "",
+                    "source_row": origin_row,
+                    "source_col": origin_col,
+                    "scope": WEAKNESS_SCOPES[kinds[origin] - 1] if increased else "adjacent",
                 }
             )
         return events
@@ -693,28 +719,29 @@ class FastSimulator:
         source: BattleStone,
         row: int,
         col: int,
-        captures: list[dict[str, Any]],
+        origins: list[dict[str, Any]],
     ) -> list[dict[str, Any]]:
         before = _side_dict(source.shields)
         placements: list[str] = []
         transfers: list[dict[str, Any]] = []
-        for capture in captures:
-            attacking = SIDE_INDEX[capture["direction"]]
-            for marker_index in capture["stolen_markers"]:
-                candidates = [
-                    side for side in range(4) if side != attacking and source.free_slots(side) > 0
-                ]
+        priorities = shield_face_priorities(state, _index(row, col))
+        marker_counts = [source.marker_count(side) for side in range(4)]
+        for origin in origins:
+            attacking = SIDE_INDEX[origin["direction"]]
+            for marker_index in origin["stolen_markers"]:
+                candidates = shield_destinations(priorities, attacking, marker_counts)
                 if not candidates:
                     continue
                 destination = candidates[state.draw_index(len(candidates))]
                 source.shields[destination] += 1
+                marker_counts[destination] += 1
                 placements.append(SIDES[destination])
                 transfers.append(
                     {
-                        "row": capture["row"],
-                        "col": capture["col"],
-                        "direction": capture["direction"],
-                        "defense_side": capture["defense_side"],
+                        "row": origin["row"],
+                        "col": origin["col"],
+                        "direction": origin["direction"],
+                        "defense_side": origin["defense_side"],
                         "marker_index": marker_index,
                         "candidate_sides": [SIDES[item] for item in candidates],
                         "destination_side": SIDES[destination],
@@ -730,60 +757,31 @@ class FastSimulator:
                 "amount": len(transfers),
                 "placements": placements,
                 "shields_before": before,
-                "origins": captures,
+                "origins": origins,
                 "transfers": transfers,
             }
         ]
 
     def _recalculate_swarm(self, state: FastState) -> None:
-        members: set[int] = set()
+        members: dict[int, set[int]] = {PLAYER_HUMAN: set(), PLAYER_AI: set()}
         for index, cell in enumerate(state.board):
             if cell.stone is None or not self.catalog.has_effect(cell.stone.stone_id, "swarm"):
                 continue
-            cell.stone.swarm[:] = [0] * 4
             if self._active_power(state, cell, "swarm"):
-                members.add(index)
-        visited: set[int] = set()
-        for start in sorted(members):
-            if start in visited:
-                continue
-            owner = state.board[start].owner
-            component: list[int] = []
-            pending = [start]
-            visited.add(start)
-            while pending:
-                current = pending.pop()
-                component.append(current)
-                row, col = divmod(current, BOARD_SIZE)
-                for neighbor in _adjacent_indices(row, col):
-                    if (
-                        neighbor not in visited
-                        and neighbor in members
-                        and state.board[neighbor].owner == owner
-                    ):
-                        visited.add(neighbor)
-                        pending.append(neighbor)
-            bonus = min(4, (len(component) - 1) * 2)
-            for member_index in component:
-                stone = state.board[member_index].stone
-                assert stone is not None
-                contributed = 0
-                for other_index in component:
-                    if other_index == member_index or contributed >= bonus:
-                        continue
-                    other = state.board[other_index].stone
-                    assert other is not None
-                    first, second = sorted((stone.instance_id, other.instance_id))
-                    start_side = _stable_seed(first, second, stone.instance_id) % 4
-                    for blade in range(2):
-                        if contributed >= bonus:
-                            break
-                        for offset in range(4):
-                            side = (start_side + blade + offset) % 4
-                            if stone.free_slots(side) > 0:
-                                stone.swarm[side] += 1
-                                contributed += 1
-                                break
+                members[cell.owner].add(index)
+            elif cell.stone.swarm_placements:
+                cell.stone.swarm_placements.clear()
+                cell.stone.swarm[:] = [0] * 4
+        for remaining in members.values():
+            while remaining:
+                component = self._swarm_component(remaining, min(remaining))
+                remaining.difference_update(component)
+                for member in component:
+                    stone = state.board[member].stone
+                    assert stone is not None
+                    self._apply_swarm_bonus(
+                        state, stone, member, component, state.board[member].owner
+                    )
 
     def _active_power(self, state: FastState, cell: Cell, effect: str) -> bool:
         if cell.owner == PLAYER_NONE or cell.stone is None:
@@ -799,6 +797,7 @@ class FastSimulator:
             "stone_id": stone_id,
             "affinity": definition["affinity"],
             "level": int(definition.get("level", 1)),
+            "power_tier": power_tier(definition),
             "blades": dict(definition.get("blades", {})),
             "long_blades": dict(definition.get("long_blades", {})),
             "shields": dict(definition.get("shields", {})),

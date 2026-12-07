@@ -9,24 +9,22 @@ const Effects := preload("res://scripts/domain/MonsterEffects.gd")
 ## reçoivent des lames d'aura. Un monstre Essaim capturé par un autre dieu
 ## perd donc son aura. Sans monstre Essaim, il n'y a rien à recalculer.
 static func recalculate(state: GameState) -> void:
-	var members := _reset_and_active_members(state)
+	var members := _active_members(state)
 	for component in _connected_components(state, members):
 		_apply_component_bonus(state, component)
 
 
-## Retire les anciennes auras de tous les monstres Essaim et renvoie uniquement
-## celles dont le pouvoir est actif dans leur camp actuel.
-static func _reset_and_active_members(state: GameState) -> Dictionary:
+static func _active_members(state: GameState) -> Dictionary:
 	var members := {}
 	for index in range(state.board.size()):
 		var cell: Dictionary = state.board[index]
 		var monster := Board.monster_at(cell)
 		if monster == null or not MonsterLoader.has_effect(monster.monster_id, Effects.SWARM):
 			continue
-		for side in SIDES:
-			monster.swarm_blades[side] = 0
 		if Board.has_active_power(state, cell, Effects.SWARM):
 			members[index] = true
+		else:
+			_clear_bonus(monster)
 	return members
 
 
@@ -56,34 +54,75 @@ static func _connected_components(state: GameState, members: Dictionary) -> Arra
 
 
 static func _apply_component_bonus(state: GameState, component: Array) -> void:
-	var bonus_count := mini(Effects.SWARM_CAP,
-		(component.size() - 1) * Effects.BLADES_PER_ALLY)
+	if component.size() < 2:
+		_clear_bonus(Board.monster_at(state.board[component[0]]))
+		return
+	var contributions := {}
+	for index in component:
+		var donor := Board.monster_at(state.board[index])
+		contributions[donor.instance_id] = true
 	for member_index in component:
 		var member := Board.monster_at(state.board[member_index])
-		var contributor := 0
-		for other_index in component:
-			if other_index == member_index or contributor >= bonus_count:
-				continue
-			var other := Board.monster_at(state.board[other_index])
-			var pair_key := "%d:%d" % [mini(member.instance_id, other.instance_id),
-				maxi(member.instance_id, other.instance_id)]
+		var placements := member.swarm_placements
+		# Une pose ou une capture voisine peut changer les priorités sans
+		# changer les apports du groupe. Seules les nouvelles lames les lisent.
+		var membership_changed := placements.size() != contributions.size()
+		for donor_id in placements.keys():
+			if not contributions.has(donor_id):
+				for side in placements[donor_id]:
+					member.swarm_blades[side] -= 1
+				placements.erase(donor_id)
+				membership_changed = true
+		if not membership_changed:
+			continue
+		var priorities := {}
+		if Effects.swarm_prioritizes_attack(MonsterLoader.monster_power_tier(member.monster_id)):
+			priorities = _face_priorities(state, member_index)
+		for donor_id in contributions:
+			var placed: Array = placements.get(donor_id, [])
+			placements[donor_id] = placed
+			var pair_key := "%d:%d" % [mini(member.instance_id, donor_id), maxi(member.instance_id, donor_id)]
 			var start := absi(hash(pair_key + ":" + str(member.instance_id))) % SIDES.size()
-			contributor = _add_ally_blades(member, start, contributor, bonus_count)
+			if placed.is_empty():
+				_add_ally_blade(member, start, priorities, placed)
 
 
-static func _add_ally_blades(member: BattleMonsterModel, start: int, contributor: int,
-		bonus_count: int) -> int:
-	# Chaque lame d'un même allié part de la face suivante : l'aura se répartit.
-	for blade in range(Effects.BLADES_PER_ALLY):
-		if contributor >= bonus_count:
+static func _clear_bonus(member: BattleMonster) -> void:
+	if not member.swarm_placements.is_empty():
+		member.swarm_placements.clear()
+		member.swarm_blades = _empty_side_map()
+
+
+static func _face_priorities(state: GameState, index: int) -> Dictionary:
+	var row := floori(float(index) / state.board_size)
+	var col := index % state.board_size
+	var owner: int = state.board[index]["owner"]
+	var priorities := {}
+	for neighbor in state.adjacent_positions(row, col):
+		var cell := state.get_cell(neighbor["row"], neighbor["col"])
+		if cell["cell_type"] != GameState.CELL_BLOCKED and cell["owner"] != owner:
+			priorities[neighbor["direction"]] = 1 if cell["owner"] == GameState.PLAYER_NONE else 0
+	return priorities
+
+
+static func _add_ally_blade(member: BattleMonsterModel, start: int,
+		priorities: Dictionary, placed: Array) -> void:
+	# À priorité égale, conserver l'ordre cyclique propre à la contribution.
+	var best_side := ""
+	var best_priority := 3
+	for offset in range(SIDES.size()):
+		var side := SIDES[(start + offset) % SIDES.size()]
+		if member.free_marker_slots(side) == 0:
+			continue
+		var priority: int = priorities.get(side, 2)
+		if priority < best_priority:
+			best_side = side
+			best_priority = priority
+		if priorities.is_empty() or best_priority == 0:
 			break
-		for offset in range(SIDES.size()):
-			var side := SIDES[(start + blade + offset) % SIDES.size()]
-			if member.free_marker_slots(side) > 0:
-				member.swarm_blades[side] = int(member.swarm_blades[side]) + 1
-				contributor += 1
-				break
-	return contributor
+	if not best_side.is_empty():
+		member.swarm_blades[best_side] += Effects.SWARM_BLADES_PER_MEMBER
+		placed.append(best_side)
 
 
 ## Capture les seules données nécessaires à la présentation de l'Essaim.
@@ -144,9 +183,7 @@ static func links(state: GameState) -> Array:
 	return result
 
 
-## Décrit uniquement le réseau touché. Ajouter un quatrième monstre à un
-## groupe plafonné anime encore sa nouvelle liaison, sans faire pulser les
-## éventuels groupes Essaim indépendants du plateau.
+## Décrit uniquement le réseau touché, même si les faces sont pleines.
 
 
 static func transitions(before: Dictionary, after: Dictionary,

@@ -32,7 +32,7 @@ func _test_catalogue() -> void:
 		and MonsterLoader.preview_variant("le_collecteur_zero_n1", 4) == "le_collecteur_zero_n1",
 		"l'aperçu niveau quatre conserve les rares, épiques et légendaires à leur vrai maximum")
 	_check(MonsterLoader.monster_cost("avortons_des_caves_n1") == 4.0 and MonsterLoader.monster_cost("avortons_des_caves_n4") == 16.0
-		and MonsterLoader.monster_cost("devoracle_n1") == 3.0 and MonsterLoader.monster_cost("echassier_des_brumes_n1") == 5.5,
+		and MonsterLoader.monster_cost("devoracle_n1") == 4.0 and MonsterLoader.monster_cost("echassier_des_brumes_n1") == 5.0,
 		"chaque coût provient des symboles et d'un point fixe pour un pouvoir")
 	var copy := MonsterLoader.get_monster("avortons_des_caves_n4")
 	copy["blades"]["top"] = 0

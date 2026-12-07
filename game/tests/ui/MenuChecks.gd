@@ -386,19 +386,26 @@ func _test_rules_legends() -> void:
 			var badge: Control = panel.get_child(0).get_child(0)
 			kinds[badge.kind] = true
 			var clip: String = "horizon" if badge.kind == "long" else str(badge.kind)
-			var clip_exists := ResourceLoader.exists("res://assets/rules_demos/%s.ogv" % clip)
-			all_clips = all_clips and rules.page.has_node(NodePath(clip)) and clip_exists
+			var slot := rules.page.get_node_or_null(NodePath(clip)) as TextureRect
+			all_clips = (all_clips and slot != null and slot.texture != null
+				and ResourceLoader.exists("res://assets/rules_demos/%s.ogv" % clip, "VideoStream"))
 		texts.append(_rules_text(rules.page))
 	var all_documented := true
+	var correct_swarm_tiers := true
 	for monster in MonsterLoader.get_all_monsters():
 		for badge in Symbols.badges_for(monster):
 			all_documented = all_documented and kinds.has(badge["kind"])
-	_check(all_documented and kinds.size() == 9, "les règles montrent et expliquent tous les pictogrammes utilisés sur les cartes")
-	_check(all_clips, "chaque pouvoir possède son clip dans les règles")
+			if str(badge["kind"]).begins_with("swarm"):
+				var advanced := CardPowerTierRules.effective_tier(monster) >= 3
+				correct_swarm_tiers = correct_swarm_tiers and (badge["kind"] == "swarm_advanced") == advanced
+	_check(all_documented and kinds.size() == 11, "les règles montrent et expliquent tous les pictogrammes utilisés sur les cartes")
+	_check(correct_swarm_tiers, "les deux badges Essaim suivent le palier effectif de chaque carte")
+	_check(all_clips, "chaque pouvoir possède sa propre vidéo et son aperçu dans les règles")
 	var all_text := "\n".join(texts)
-	_check(not all_text.contains("{") and all_text.contains("coûte %s point" % UIFormat.cost(MonsterCostRules.LONG_BLADE_COST))
-		and all_text.contains("jusqu’à +%d" % MonsterEffects.SWARM_CAP),
-		"les règles affichent les valeurs lues dans le code")
+	_check(not all_text.contains("{")
+		and all_text.contains("Chaque membre apporte %d lame" % MonsterEffects.SWARM_BLADES_PER_MEMBER)
+		and all_text.contains("cartes de palier 3 ou 4"),
+		"les règles affichent la contribution et la priorité de l’Essaim")
 	rules.tabs.get_child(3).pressed.emit()
 	var decks := _rules_text(rules.page)
 	var rarities: HBoxContainer = rules.page.find_child("RarityExamples", true, false)
@@ -762,8 +769,8 @@ func _test_cost_format() -> void:
 		"les coûts s'affichent avec la virgule française, sans décimale inutile")
 	_check(UIFormat.cost(1.25) == "1,25" and UIFormat.cost(3.75) == "3,75"
 		and UIFormat.cost(8.25) == "8,25", "les quarts de point ne sont jamais arrondis à un dixième")
-	_check(UIFormat.cost(MonsterLoader.monster_cost("veilleur_bifurque_n1")) == "4,75"
-		and UIFormat.cost(MonsterLoader.monster_cost("echassier_des_brumes_n3")) == "11,75",
+	_check(UIFormat.cost(MonsterLoader.monster_cost("veilleur_bifurque_n1")) == "4"
+		and UIFormat.cost(MonsterLoader.monster_cost("echassier_des_brumes_n3")) == "12",
 		"les coûts des cartes Horizon affichent exactement le coût du catalogue")
 
 

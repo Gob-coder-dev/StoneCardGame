@@ -28,6 +28,8 @@ class BattleStone:
     temporary_weakness: int = 0
     temporary_weakness_owner: int = 0
     coin_flipped: bool = False
+    swarm_placements: dict[int, list[int]] = field(default_factory=dict)
+    miasma_targets: int = 0
 
     @classmethod
     def from_definition(
@@ -56,6 +58,8 @@ class BattleStone:
             self.temporary_weakness,
             self.temporary_weakness_owner,
             self.coin_flipped,
+            {donor: sides.copy() for donor, sides in self.swarm_placements.items()},
+            self.miasma_targets,
         )
 
     def normal(self, side: int) -> int:

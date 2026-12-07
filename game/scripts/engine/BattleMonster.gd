@@ -18,9 +18,12 @@ var random_blades: Dictionary = {}
 var long_blades: Dictionary = {}
 var shields: Dictionary = {}
 var swarm_blades: Dictionary = {}
-## Malus continu du Miasme : nombre de monstres Miasme adverses actifs voisins,
-## recalculé après chaque coup par WeaknessSystem.update_miasma().
+## Faces déjà attribuées, par identifiant de l'instance qui donne les lames.
+var swarm_placements: Dictionary = {}
+## Malus des auras adjacentes et des vagues déjà reçues.
 var miasma_weakness: int = 0
+## Cases adverses touchées à la pose par cette source axiale.
+var miasma_targets: int = 0
 var temporary_weakness: int = 0
 var temporary_weakness_owner: int = 0
 var coin_flipped: bool = false
@@ -34,6 +37,8 @@ func configure(id: String, definition: Dictionary, uid: int = 0) -> void:
 	shields = _side_map(definition.get("shields", {}))
 	random_blades = _side_map({})
 	swarm_blades = _side_map({})
+	swarm_placements.clear()
+	miasma_targets = 0
 
 
 ## Les cartes de faces ne contiennent que des nombres : une copie simple suffit.
@@ -46,7 +51,9 @@ func clone():
 	result.long_blades = long_blades.duplicate()
 	result.shields = shields.duplicate()
 	result.swarm_blades = swarm_blades.duplicate()
+	result.swarm_placements = swarm_placements.duplicate(true)
 	result.miasma_weakness = miasma_weakness
+	result.miasma_targets = miasma_targets
 	result.temporary_weakness = temporary_weakness
 	result.temporary_weakness_owner = temporary_weakness_owner
 	result.coin_flipped = coin_flipped

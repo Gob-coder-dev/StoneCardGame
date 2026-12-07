@@ -90,7 +90,7 @@
                                                            "left":  0,
                                                            "right":  2
                                                        },
-                                            "random_blades":  3,
+                                            "random_blades":  4,
                                             "asset":  "res://assets/cards/f/f02_n2.png"
                                         },
                                         {
@@ -101,7 +101,7 @@
                                                            "left":  0,
                                                            "right":  3
                                                        },
-                                            "random_blades":  5,
+                                            "random_blades":  6,
                                             "asset":  "res://assets/cards/f/f02_n3.png"
                                         },
                                         {
@@ -110,9 +110,9 @@
                                                            "top":  0,
                                                            "bottom":  0,
                                                            "left":  0,
-                                                           "right":  4
+                                                           "right":  3
                                                        },
-                                            "random_blades":  6,
+                                            "random_blades":  8,
                                             "asset":  "res://assets/cards/f/f02_n4.png"
                                         }
                                     ]
@@ -143,34 +143,34 @@
                                         {
                                             "id":  "de_boiteux_n2",
                                             "blades":  {
-                                                           "top":  2,
+                                                           "top":  1,
                                                            "bottom":  0,
                                                            "left":  0,
-                                                           "right":  0
+                                                           "right":  1
                                                        },
-                                            "random_blades":  3,
+                                            "random_blades":  4,
                                             "asset":  "res://assets/cards/f/f03_n2.png"
                                         },
                                         {
                                             "id":  "de_boiteux_n3",
                                             "blades":  {
-                                                           "top":  3,
-                                                           "bottom":  0,
+                                                           "top":  1,
+                                                           "bottom":  1,
                                                            "left":  0,
-                                                           "right":  0
+                                                           "right":  1
                                                        },
-                                            "random_blades":  5,
+                                            "random_blades":  6,
                                             "asset":  "res://assets/cards/f/f03_n3.png"
                                         },
                                         {
                                             "id":  "de_boiteux_n4",
                                             "blades":  {
-                                                           "top":  4,
-                                                           "bottom":  0,
-                                                           "left":  0,
+                                                           "top":  2,
+                                                           "bottom":  1,
+                                                           "left":  1,
                                                            "right":  0
                                                        },
-                                            "random_blades":  6,
+                                            "random_blades":  8,
                                             "asset":  "res://assets/cards/f/f03_n4.png"
                                         }
                                     ]
@@ -194,7 +194,7 @@
                                             "blades":  {
                                                            "top":  2,
                                                            "bottom":  0,
-                                                           "left":  0,
+                                                           "left":  1,
                                                            "right":  0
                                                        }
                                         },
@@ -204,7 +204,7 @@
                                                            "top":  3,
                                                            "bottom":  0,
                                                            "left":  1,
-                                                           "right":  0
+                                                           "right":  1
                                                        },
                                             "asset":  "res://assets/cards/f/f04_n2.png"
                                         },
@@ -213,7 +213,7 @@
                                             "blades":  {
                                                            "top":  4,
                                                            "bottom":  0,
-                                                           "left":  1,
+                                                           "left":  2,
                                                            "right":  1
                                                        },
                                             "asset":  "res://assets/cards/f/f04_n3.png"
@@ -223,7 +223,7 @@
                                             "blades":  {
                                                            "top":  4,
                                                            "bottom":  1,
-                                                           "left":  2,
+                                                           "left":  3,
                                                            "right":  1
                                                        },
                                             "asset":  "res://assets/cards/f/f04_n4.png"
@@ -257,20 +257,20 @@
                                             "id":  "croupier_manchot_n2",
                                             "blades":  {
                                                            "top":  0,
-                                                           "bottom":  0,
-                                                           "left":  3,
+                                                           "bottom":  1,
+                                                           "left":  2,
                                                            "right":  3
                                                        },
-                                            "random_blades":  3,
+                                            "random_blades":  4,
                                             "asset":  "res://assets/cards/f/f05_n2.png"
                                         },
                                         {
                                             "id":  "croupier_manchot_n3",
                                             "blades":  {
-                                                           "top":  0,
-                                                           "bottom":  0,
-                                                           "left":  4,
-                                                           "right":  4
+                                                           "top":  1,
+                                                           "bottom":  1,
+                                                           "left":  3,
+                                                           "right":  3
                                                        },
                                             "random_blades":  4,
                                             "asset":  "res://assets/cards/f/f05_n3.png"
@@ -303,19 +303,19 @@
                                         {
                                             "id":  "roulette_vorace_n2",
                                             "blades":  {
-                                                           "top":  2,
-                                                           "bottom":  2,
+                                                           "top":  1,
+                                                           "bottom":  1,
                                                            "left":  2,
                                                            "right":  2
                                                        },
-                                            "random_blades":  3,
+                                            "random_blades":  4,
                                             "asset":  "res://assets/cards/f/f06_n2.png"
                                         },
                                         {
                                             "id":  "roulette_vorace_n3",
                                             "blades":  {
                                                            "top":  2,
-                                                           "bottom":  3,
+                                                           "bottom":  2,
                                                            "left":  3,
                                                            "right":  2
                                                        },
@@ -341,19 +341,19 @@
                                         {
                                             "id":  "jumeau_de_cuivre_n1",
                                             "blades":  {
-                                                           "top":  0,
+                                                           "top":  1,
                                                            "bottom":  1,
-                                                           "left":  3,
-                                                           "right":  0
+                                                           "left":  2,
+                                                           "right":  1
                                                        }
                                         },
                                         {
                                             "id":  "jumeau_de_cuivre_n2",
                                             "blades":  {
                                                            "top":  1,
-                                                           "bottom":  1,
-                                                           "left":  4,
-                                                           "right":  0
+                                                           "bottom":  2,
+                                                           "left":  3,
+                                                           "right":  1
                                                        },
                                             "asset":  "res://assets/cards/f/f07_n2.png"
                                         },
@@ -362,8 +362,8 @@
                                             "blades":  {
                                                            "top":  2,
                                                            "bottom":  2,
-                                                           "left":  4,
-                                                           "right":  1
+                                                           "left":  3,
+                                                           "right":  2
                                                        },
                                             "asset":  "res://assets/cards/f/f07_n3.png"
                                         }
@@ -386,7 +386,7 @@
                                         {
                                             "id":  "valet_a_lenvers_n1",
                                             "blades":  {
-                                                           "top":  0,
+                                                           "top":  1,
                                                            "bottom":  3,
                                                            "left":  1,
                                                            "right":  1
@@ -395,19 +395,19 @@
                                         {
                                             "id":  "valet_a_lenvers_n2",
                                             "blades":  {
-                                                           "top":  0,
-                                                           "bottom":  4,
+                                                           "top":  1,
+                                                           "bottom":  3,
                                                            "left":  2,
-                                                           "right":  1
+                                                           "right":  2
                                                        },
                                             "asset":  "res://assets/cards/f/f08_n2.png"
                                         },
                                         {
                                             "id":  "valet_a_lenvers_n3",
                                             "blades":  {
-                                                           "top":  1,
+                                                           "top":  2,
                                                            "bottom":  4,
-                                                           "left":  3,
+                                                           "left":  2,
                                                            "right":  2
                                                        },
                                             "asset":  "res://assets/cards/f/f08_n3.png"
@@ -430,22 +430,22 @@
                                         {
                                             "id":  "la_machine_a_malchance_n1",
                                             "blades":  {
-                                                           "top":  4,
+                                                           "top":  3,
                                                            "bottom":  0,
                                                            "left":  0,
                                                            "right":  1
                                                        },
-                                            "random_blades":  3
+                                            "random_blades":  4
                                         },
                                         {
                                             "id":  "la_machine_a_malchance_n2",
                                             "blades":  {
-                                                           "top":  4,
-                                                           "bottom":  0,
+                                                           "top":  3,
+                                                           "bottom":  1,
                                                            "left":  0,
-                                                           "right":  2
+                                                           "right":  1
                                                        },
-                                            "random_blades":  5,
+                                            "random_blades":  6,
                                             "asset":  "res://assets/cards/f/f09_n2.png"
                                         }
                                     ]
@@ -469,17 +469,17 @@
                                             "blades":  {
                                                            "top":  1,
                                                            "bottom":  3,
-                                                           "left":  4,
-                                                           "right":  0
+                                                           "left":  3,
+                                                           "right":  1
                                                        }
                                         },
                                         {
                                             "id":  "la_dame_aux_deux_visages_n2",
                                             "blades":  {
                                                            "top":  2,
-                                                           "bottom":  4,
+                                                           "bottom":  3,
                                                            "left":  4,
-                                                           "right":  1
+                                                           "right":  2
                                                        },
                                             "asset":  "res://assets/cards/f/f10_n2.png"
                                         }
@@ -502,11 +502,11 @@
                                             "id":  "la_banque_vivante_n1",
                                             "blades":  {
                                                            "top":  3,
-                                                           "bottom":  3,
+                                                           "bottom":  2,
                                                            "left":  1,
                                                            "right":  1
                                                        },
-                                            "random_blades":  5
+                                            "random_blades":  6
                                         }
                                     ]
                      },
@@ -528,9 +528,9 @@
                                             "id":  "le_dernier_pari_n1",
                                             "blades":  {
                                                            "top":  4,
-                                                           "bottom":  2,
+                                                           "bottom":  0,
                                                            "left":  3,
-                                                           "right":  2
+                                                           "right":  3
                                                        }
                                         }
                                     ]

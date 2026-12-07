@@ -182,6 +182,15 @@ func set_battle_monster(value) -> void:
 	queue_redraw()
 
 
+## Le modèle en place a déjà muté. La dernière valeur affichée reste en cache
+## jusqu'à ce que le rafraîchissement la remplace.
+func hold_previous_weakness(next_monster: BattleMonsterModel) -> void:
+	if not _drawn_monster_state.is_empty() and next_monster != null:
+		var before := int(_drawn_monster_state.back())
+		if before != next_monster.weakness():
+			set_visual_weakness(before)
+
+
 static func _monster_state(monster: BattleMonsterModel) -> Array:
 	if monster == null:
 		return []

@@ -6,7 +6,7 @@ from types import SimpleNamespace
 import pytest
 import yaml
 
-from samstone_rl.training.phase_five_gate import evaluate_candidate
+from samstone_rl.training.phase_five_gate import evaluate_candidate, focus_judgement
 from samstone_rl.training.phase_five_protocol import duel_cases, duel_summary
 
 
@@ -91,3 +91,15 @@ def test_bot_technical_error_propagates_before_duels():
     with pytest.raises(TimeoutError, match="Godot unavailable"):
         evaluate_candidate(subject, dict(path="candidate", attempt=1, final=False))
     assert [label for _, label in subject.arena.calls] == ["retention"]
+
+
+@pytest.mark.parametrize(
+    ("global_score", "kharun_score", "expected"),
+    [(0.48, 0.42, True), (0.50, 0.41, False), (0.47, 0.50, False)],
+)
+def test_focused_gate_requires_kharun_gain_and_preserves_global_floor(
+    global_score, kharun_score, expected
+):
+    candidate = {"score": global_score, "by_god": {"kharun": {"score": kharun_score}}}
+    reference = {"by_god": {"kharun": {"score": 0.40}}}
+    assert focus_judgement(candidate, reference, "kharun", 0.02)["passed"] is expected

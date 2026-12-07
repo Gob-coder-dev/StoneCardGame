@@ -4,10 +4,15 @@ extends Control
 
 signal reveal_finished
 
+const Symbols := preload("res://scripts/ui/MonsterSymbols.gd")
+const MiasmaWave := preload("res://scripts/ui/combat/animations/MiasmaWave.gd")
 const AURA := Color("#9b6bc7")
-const AURA_BRIGHT := Color("#e889d4")
+const AURA_BRIGHT := Symbols.MIASMA
 const AURA_DARK := Color("#321544")
 const REPAIR_DURATION: float = 0.48
+const WAVE_WINDUP := 0.16
+const WAVE_PER_CELL := Vector2(0.45, 0.54)
+const WAVE_RECOVERY := 0.48
 
 var progress: float = 0.0:
 	set(value):
@@ -20,6 +25,11 @@ var _source: MonsterCard
 var _source_center := Vector2.ZERO
 var _square: float = 0.0
 var _targets: Array = []
+var _wave_slots: Array[Rect2] = []
+var _wave_axis := Vector2.ZERO
+var _wave_pitch := 1.0
+var _wave_duration := 1.0
+var _reduced_foam := false
 
 
 func _init() -> void:
@@ -27,25 +37,33 @@ func _init() -> void:
 	z_index = 20
 
 
-## Une traînée de poison part du monstre posé vers chaque monstre affaibli :
-## ses voisines adverses pour le Miasme, celles qui ont résisté pour l'Échec corrosif.
+## Une boule de poison par cible pour le Miasme local et les entrées dans une aura.
 func play_weakening(source: MonsterCard, targets: Array, duration: float) -> void:
 	mode = CombatEvents.WEAKEN
-	_source = source
-	_targets = targets
-	var source_transform := get_global_transform().affine_inverse() * source.get_global_transform()
-	_source_center = source_transform * (source.size * 0.5)
-	_square = minf(source.size.x, source.size.y)
-	for index in range(_targets.size()):
-		var target: Dictionary = _targets[index]
-		# Une cible plus lointaine (lame bleue) est atteinte un peu plus tard.
+	_set_source(source)
+	for target in targets:
+		# Une cible plus lointaine est atteinte un peu plus tard.
 		var distance := _source_center.distance_to(target["center"])
 		var stagger := minf(0.12, maxf(0.0, distance / maxf(_square, 1.0) - 1.2) * 0.06)
 		target["arrival"] = 0.54 + stagger
-		var card: MonsterCard = target.get("card")
-		if is_instance_valid(card):
-			card.set_visual_weakness(int(target["before"]))
+	_targets = targets
 	_start(duration)
+
+
+func play_wave(source: MonsterCard, targets: Array, slots: Array[Rect2]) -> void:
+	mode = "wave"
+	_set_source(source)
+	_wave_slots = slots
+	var first := slots[0].get_center()
+	var stride := slots[1].get_center() - first
+	_wave_axis = stride.normalized()
+	_wave_pitch = stride.length()
+	_wave_duration = maxf(_wave_time(first), _wave_time(slots.back().get_center())) + WAVE_RECOVERY
+	_reduced_foam = Accessibility.reduced_motion
+	for target in targets:
+		target["arrival"] = _wave_time(target["center"]) / _wave_duration
+	_targets = targets
+	_start(_wave_duration)
 
 
 func play_repair(targets: Array, duration: float) -> void:
@@ -53,14 +71,18 @@ func play_repair(targets: Array, duration: float) -> void:
 	_targets = targets
 	if not _targets.is_empty():
 		_square = float(_targets[0].get("square", 100.0))
-	for target in _targets:
-		var card: MonsterCard = target.get("card")
-		if is_instance_valid(card):
-			card.set_visual_weakness(int(target["before"]))
 	_start(duration)
 
 
+func _set_source(source: MonsterCard) -> void:
+	_source = source
+	var source_transform := get_global_transform().affine_inverse() * source.get_global_transform()
+	_source_center = source_transform * (source.size * 0.5)
+	_square = minf(source.size.x, source.size.y)
+
+
 func _start(duration: float) -> void:
+	_update_target_states()
 	var tween := create_tween()
 	tween.tween_property(self, "progress", 1.0, duration * 0.98)
 	tween.tween_callback(_finish)
@@ -77,6 +99,7 @@ func _update_target_states() -> void:
 
 func _finish() -> void:
 	_restore_cards()
+	_targets = []
 	reveal_finished.emit()
 	queue_free()
 
@@ -93,13 +116,51 @@ func _restore_cards() -> void:
 
 
 func _draw() -> void:
-	if mode == CombatEvents.WEAKEN and is_instance_valid(_source):
-		_draw_source_aura()
-		for index in range(_targets.size()):
-			_draw_poison_path(_targets[index], index)
+	var wave := mode == "wave"
+	if (mode == CombatEvents.WEAKEN or wave) and is_instance_valid(_source):
+		if wave:
+			_draw_waves()
+		else:
+			_draw_source_aura()
+			for index in range(_targets.size()):
+				_draw_poison_path(_targets[index], index)
+				_draw_impact(_targets[index], index)
 	elif mode == "repair":
 		for index in range(_targets.size()):
 			_draw_repair(_targets[index], index)
+
+
+func _wave_offset(point: Vector2) -> float:
+	return (point - _source_center).dot(_wave_axis) / _wave_pitch
+
+
+## Les deux fronts partent ensemble. Leurs vitesses distinctes séparent les
+## impacts sur deux cibles à égale distance de la source.
+func _wave_time(point: Vector2) -> float:
+	var offset := _wave_offset(point)
+	return WAVE_WINDUP + absf(offset) * _wave_cell_time(offset)
+
+
+func _wave_cell_time(direction: float) -> float:
+	return WAVE_PER_CELL.x if direction < 0.0 else WAVE_PER_CELL.y
+
+
+func _draw_waves() -> void:
+	var elapsed := progress * _wave_duration
+	if elapsed <= WAVE_WINDUP:
+		return
+	for direction: float in [-1.0, 1.0]:
+		var last: Rect2 = _wave_slots.front() if direction < 0.0 else _wave_slots.back()
+		var reach := absf(_wave_offset(last.get_center()))
+		var travel := (elapsed - WAVE_WINDUP) / _wave_cell_time(direction)
+		var fade := smoothstep(0.0, 0.30, travel) * (1.0 - smoothstep(reach + 0.12, reach + 0.78, travel))
+		if fade <= 0.0:
+			continue
+		var axis := _wave_axis * direction
+		var distance := minf(travel * _wave_pitch, reach * _wave_pitch + _square * 0.23)
+		var front := _source_center + axis * distance
+		var dimensions := Vector2(minf(_square, distance), _square)
+		MiasmaWave.draw_front(self, front, axis, dimensions, fade, elapsed, _reduced_foam)
 
 
 func _draw_source_aura() -> void:
@@ -141,7 +202,11 @@ func _draw_poison_path(target: Dictionary, index: int) -> void:
 			draw_circle(point + tangent * sin(trail + index) * _square * 0.018,
 				_square * 0.016, Color(AURA_BRIGHT, weight * 0.30))
 		draw_circle(head, _square * 0.055, Color(AURA_BRIGHT, 0.80))
-	var age := progress - arrival
+
+
+func _draw_impact(target: Dictionary, index: int) -> void:
+	var end: Vector2 = target["center"]
+	var age := progress - float(target["arrival"])
 	if age >= 0.0 and age <= 0.34:
 		var fade := 1.0 - age / 0.34
 		var target_square := float(target.get("square", _square))

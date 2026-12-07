@@ -126,6 +126,13 @@ func _resolve_placed_move(row: int, col: int, player: int, placement: Dictionary
 	await _reveal_swarm(placement["swarm_events"], row, col, player)
 	if _state != move_state:
 		return
+	var pre_attack_effects: Array = placement["pre_attack_effects"]
+	if not pre_attack_effects.is_empty():
+		phase = Phase.EFFECTS
+		await _present(CombatPresentation.new(
+			CombatPresentation.Kind.EFFECTS, row, col, player, pre_attack_effects))
+		if _state != move_state:
+			return
 	var plan := CombatResolverModel.resolve_attacks(move_state, row, col, player, move_state.get_cell(row, col)["monster"])
 	if not plan["attacks"].is_empty():
 		phase = Phase.ATTACKING

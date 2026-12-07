@@ -7,7 +7,7 @@
 class_name StateFingerprint
 extends RefCounted
 
-const SCHEMA_VERSION: int = 1
+const SCHEMA_VERSION: int = 3
 
 
 static func of(state: GameState) -> String:
@@ -44,11 +44,17 @@ static func _join(values: Array) -> String:
 
 
 static func _monster(monster: BattleMonster) -> String:
-	return "%d:%s:%s:%s:%s:%s:%s:%d,%d,%d,%d" % [
+	var donors := monster.swarm_placements.keys()
+	donors.sort()
+	var placements := PackedStringArray()
+	for donor in donors:
+		placements.append("%d=%s" % [donor, _join(monster.swarm_placements[donor])])
+	return "%d:%s:%s:%s:%s:%s:%s:%d,%d,%d,%d,%d:%s" % [
 		monster.instance_id, str(monster.monster_id), _sides(monster.base_blades),
 		_sides(monster.random_blades), _sides(monster.long_blades), _sides(monster.shields),
 		_sides(monster.swarm_blades), monster.miasma_weakness, monster.temporary_weakness,
 		monster.temporary_weakness_owner, 1 if monster.coin_flipped else 0,
+		monster.miasma_targets, "|".join(placements),
 	]
 
 

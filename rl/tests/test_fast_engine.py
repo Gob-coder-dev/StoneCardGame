@@ -9,8 +9,37 @@ from samstone_rl.bridge.godot_process import GodotProcess
 from samstone_rl.envs.samstone_env import DEFAULT_CONFIG, SamStoneEnv
 from samstone_rl.fast_engine import FastEngineBridge, FastSimulator, StoneCatalog
 from samstone_rl.fast_engine.core import _other
-from samstone_rl.fast_engine.geometry import BOARD_SIZE, DELTAS, RAYS
+from samstone_rl.fast_engine.geometry import BOARD_SIZE, DELTAS, RAYS, SIDE_INDEX
 from samstone_rl.fast_engine.preview import PreviewRandom, preview_seed
+from samstone_rl.fast_engine.state import BattleStone, Cell, FastState
+
+
+def test_swarm_capture_keeps_existing_faces_and_retracts_only_lost_donor():
+    simulator = FastSimulator()
+    state = FastState(simulator.catalog, gods={1: "sylkha", 2: "kharun"})
+    state.hands[1] = ["tisse_griffe_n3", "larve_dancrage_n3"]
+    for index, name, owner in ((4, "nud_vivant_n3", 1), (6, "avortons_des_caves_n3", 2)):
+        stone = BattleStone.from_definition(
+            name, simulator.catalog.definition(name), state.next_instance_id
+        )
+        state.next_instance_id += 1
+        state.board[index] = Cell(stone_id=name, stone=stone, owner=owner, placed_by=owner)
+        state.empty_playable_cells -= 1
+    result = simulator.apply_move(state, 1, 1, "tisse_griffe_n3", 1)
+    source = state.board[5].stone
+    assert result["attacks"][0]["hits"][0]["attack"] == 4
+    assert state.board[6].owner == 1
+    assert source.swarm[SIDE_INDEX["right"]] == 2
+    branch = state.clone()
+    simulator.apply_move(branch, 0, 1, "larve_dancrage_n3", 1)
+    cloned = branch.board[5].stone
+    kept = {donor: cloned.swarm_placements[donor] for donor in source.swarm_placements}
+    assert kept == source.swarm_placements
+    assert len(cloned.swarm_placements) == len(source.swarm_placements) + 1
+    branch.board[1].owner = 2
+    simulator._recalculate_swarm(branch)
+    assert cloned.swarm == source.swarm
+    assert cloned.swarm_placements == source.swarm_placements
 
 ALL_SCENARIOS = (
     (

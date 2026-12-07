@@ -15,7 +15,7 @@
       "name": "Nérava",
       "family_name": "Les Flétris",
       "color": "#9b6bc7",
-      "description": "Le Miasme affaiblit de 1 les voisines adverses tant que son aura est active ; l'Échec corrosif retire 2 de force aux monstres qui résistent à l'attaque, jusqu'à la fin du prochain coup du lanceur.",
+      "description": "Les Miasmes retirent 1 de force par face aux ennemis dans leur zone : les cases voisines, la rangée ou la colonne, selon la carte.",
       "title": "la Mère des Fièvres",
       "asset": "res://assets/gods/nerava.png"
     },

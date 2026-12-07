@@ -26,7 +26,6 @@ il ne modifie pas la sauvegarde personnelle du joueur.
 
 Le [guide des commandes](GUIDE_COMMANDES.md) détaille migration, entraînement,
 validations et export. Les critères sont dans le [plan](PLAN_DE_DEVELOPPEMENT.md).
-Le [bilan de validation](VALIDATION.md) détaille les corrections, contrôles et mesures.
 
 ## Contrats et compatibilité
 
@@ -53,7 +52,7 @@ Le [bilan de validation](VALIDATION.md) détaille les corrections, contrôles et
 
 1. Phase 4 : politique universelle tactique contre les profils Godot.
 2. Phase 5 : candidat PPO et paliers de champions figés, remplacés après validation.
-3. Phase 6 : recherche de decks avec une politique universelle certifiée.
+3. Phase 6 : recherche de decks avec une politique universelle certifiée ou un candidat explicitement accepté.
 4. Phase 6B : spécialisation d'une politique par dieu et deck final.
 5. Export : fichier `.sspolicy` float32 et inférence incrémentale dans Godot.
 
@@ -95,7 +94,8 @@ Ce recalcul conserve la provenance et est signalé comme rétrospectif ; il
 ne constitue pas une nouvelle évaluation indépendante.
 
 La phase 5 utilise `phase5.protocol: champion_v1` dans
-`configs/ppo_self_play_v2.yaml`. Une présélection de 144 matchs précède les
+`configs/ppo_self_play_v2.yaml`. Le générateur de decks peut construire un
+profil à compositions variées validées par Godot. Une présélection de 144 matchs précède les
 contrôles contre les bots et les anciens champions, puis deux
 confirmations contre le même champion : score d'au moins 53 % (victoire = 1,
 nul = 0,5), avec borne bootstrap appariée au-dessus de 50 %. Les résultats
@@ -105,13 +105,21 @@ Après trois promotions, dont la dernière confirmée sur un tournoi indépendan
 `phase5_validated.pt` est produit et le programme s'arrête. Une absence de
 promotion pendant 1 500 mises à jour ou un budget épuisé arrête aussi le run,
 sans certification. `phase5_status.json` distingue ces situations.
-Les anciens runs de phase 5 se reprennent avec une migration explicite,
-documentée dans le guide, en conservant les poids et Adam.
+Les anciens runs de phase 5 se reprennent avec `--migrate-legacy-phase5`
+quand leur contrat est compatible. Cette migration conserve les poids et Adam.
+
+### Référence d’équilibrage
+
+`artifacts/equilibrage_reference/` contient le checkpoint adapté aux règles
+actuelles, les six rapports de finalistes et les deux tournois de comparaison.
+La recherche de decks prend ses adversaires de référence dans
+`configs/deck_evolution.yaml`. Le checkpoint d’équilibrage sert à la recherche
+pilote. La spécialisation et l’export s’appuient sur la chaîne certifiée.
 
 ## Organisation
 
 ```text
-configs/                  expériences et critères officiels
+configs/                  profils actifs et critères de validation
 scripts/                  commandes, suivi, benchmarks et export
 src/samstone_rl/
   fast_engine/            état scalaire, règles et RNG d'aperçus
@@ -128,6 +136,7 @@ src/samstone_rl/
   utils/                  provenance, certifications, verrouillage et statistiques
 tests/                    unités, raccordement des phases et parité Godot
 runs/, checkpoints/, artifacts/  résultats générés, ignorés par Git
+archive_rl/               historiques locaux, ignorés par Git
 ```
 
 ## Vérification
@@ -153,6 +162,3 @@ par défaut. La latence et la mémoire de l'inférence complète doivent égalem
 Les benchmarks précisent matériel, périphérique, configuration, palier,
 échauffement et répétitions. Le débit, le temps complet d'une mise à jour et le
 niveau de jeu à budget égal sont des mesures distinctes.
-
-Les [mesures de la seconde passe d’optimisation](OPTIMISATION.md) décrivent le
-noyau compact, les workers CPU optionnels et leur validation.

@@ -3,17 +3,14 @@ class_name MonsterCostRules
 extends RefCounted
 
 const NORMAL_BLADE_COST := 1.0
-const RANDOM_BLADE_COST := 0.5
-const SHIELD_COST := 0.5
-## Tout pouvoir de famille fiable vaut un point fixe, quel que soit son dieu.
-## Les cartes pile ou face reçoivent au contraire une réduction : leur
-## orientation est inconnue quand le joueur choisit son placement.
+const RANDOM_BLADE_COST := 0.75
+const SHIELD_COST := 0.75
+## Un pouvoir de famille vaut un point fixe. Chez Kharun, les boucliers
+## sont facturés uniquement à l'unité.
+## Le pile ou face coûte uniquement les symboles portés par la carte.
 const FAMILY_POWER_COST := 1.0
-const COIN_FLIP_DISCOUNT := 1.0
-## Une lame longue reste une lame en combat rapproché et gagne une attaque
-## de ligne : son coût est volontairement supérieur à une lame normale.
-## Ramené de 1,5 à 1,25 après le tournoi d'équilibrage des dieux (Horizon à 41 %).
-const LONG_BLADE_COST := 1.25
+## Les lames longues valent une lame normale. Horizon conserve le supplément fixe.
+const LONG_BLADE_COST := 1.0
 
 ## Le système ne produit que des quarts de point. Les comparaisons de budget
 ## passent par cet entier : deux coûts égaux restent exactement égaux, sans
@@ -37,8 +34,6 @@ static func cost(monster: Dictionary) -> float:
 		total += float(value) * LONG_BLADE_COST
 	if _has_family_power(monster):
 		total += FAMILY_POWER_COST
-	if not str(monster.get("coin_flip", "")).is_empty():
-		total -= COIN_FLIP_DISCOUNT
 	return maxf(0.0, total)
 
 
@@ -52,6 +47,8 @@ static func _has_family_power(monster: Dictionary) -> bool:
 	if not effects.is_empty():
 		return true
 	for field in ["shields", "long_blades"]:
+		if field == "shields" and monster.get("god_id", "") == "kharun":
+			continue
 		for value in monster.get(field, {}).values():
 			if int(value) > 0:
 				return true

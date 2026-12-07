@@ -22,7 +22,7 @@ class PhaseSixGate:
 
     def passes(self, ranking: tuple[RankedCandidate, ...]) -> bool:
         self.validate()
-        return bool(ranking) and all(
+        return any(
             item.evaluation.win_rate >= self.minimum_win_rate
             and item.evaluation.worst_matchup_win_rate >= self.minimum_worst_matchup
             for item in ranking

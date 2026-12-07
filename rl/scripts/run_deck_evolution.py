@@ -6,11 +6,13 @@ import hashlib
 import json
 from pathlib import Path
 
+import torch
 import yaml
 
 from samstone_rl.bridge.godot_process import GodotProcess
 from samstone_rl.bridge.process_pool import GodotProcessPool
 from samstone_rl.decks import DeckCatalog, GodotDeckValidator
+from samstone_rl.decks.generator import DeckGenerator
 from samstone_rl.evaluation import (
     BatchedDeckEvaluator,
     EvaluationOpponent,
@@ -27,7 +29,7 @@ from samstone_rl.training.deck_evolution import (
     RankedCandidate,
 )
 from samstone_rl.utils.certification import require_certified
-from samstone_rl.utils.checkpoints import load_checkpoint
+from samstone_rl.utils.checkpoints import file_checksum, load_checkpoint
 from samstone_rl.utils.provenance import provenance
 
 
@@ -41,27 +43,76 @@ def main() -> int:
         default=Path(__file__).resolve().parents[1] / "configs" / "deck_evolution.yaml",
     )
     parser.add_argument("--godot")
+    parser.add_argument("--quick", action="store_true", help="presélection courte pour un tournoi pilote")
+    parser.add_argument(
+        "--reevaluate", action="store_true", help="evaluer les decks sans evolution"
+    )
+    parser.add_argument(
+        "--seed-finalists",
+        type=Path,
+        help="proposer les decks d'un ancien rapport comme candidats, avec une nouvelle evaluation",
+    )
     parser.add_argument(
         "--output",
         type=Path,
         help="dossier de run; utiliser un dossier distinct pour chaque politique",
     )
-    parser.add_argument(
+    admission = parser.add_mutually_exclusive_group()
+    admission.add_argument(
         "--pilot",
         action="store_true",
         help="autorise un essai technique avant validation complète de la phase 5",
     )
+    admission.add_argument(
+        "--accept-phase5-report",
+        type=Path,
+        help="accepte explicitement le candidat d'un rapport de promotion pour cette recherche",
+    )
     args = parser.parse_args()
+    if args.quick and (not args.pilot or args.reevaluate):
+        parser.error("--quick exige --pilot et une recherche de decks")
     config_path = args.config.resolve()
     config = yaml.safe_load(config_path.read_text(encoding="utf-8"))
+    if args.quick:
+        torch.set_num_threads(1)
+        torch.set_num_interop_threads(1)
+        config["output_dir"] = f"{config['output_dir']}_quick"
+        config.setdefault("parallel", {}).update(workers=8, batch_size=128)
+        config.setdefault("monitoring", {})["tensorboard"] = False
+        config.setdefault("telemetry", {})["action_sample_rate"] = 0.0
+        config["evolution"].update(
+            population_size=12, elites=2, crossover_children=2, strong_mutations=3,
+            random_immigrants=5, generations=1, minimum_family_cards=4,
+            family_immigrants=[4, 5, 6, 7, 8],
+        )
+        config["evolution_by_god"] = {}
+        config["evaluation"].update(
+            short_games_per_side_order=1, medium_games_per_side_order=2,
+            final_games_per_side_order=4, medium_finalists=5, final_finalists=2,
+        )
     checkpoint = load_checkpoint(args.checkpoint)
     phase_five_completed = bool(checkpoint.get("phase5", {}).get("completed", False))
-    if not args.pilot and not phase_five_completed:
+    current = provenance()
+    acceptance = None
+    if args.accept_phase5_report:
+        acceptance = json.loads(args.accept_phase5_report.read_text(encoding="utf-8"))
+        recorded = checkpoint.get("provenance", {})
+        game_contract = ("schema", "content", "game_rules", "feature_schema")
+        if (
+            acceptance.get("protocol") != "champion_v1"
+            or acceptance.get("candidate_sha256") != file_checksum(args.checkpoint)
+            or acceptance.get("provenance") != recorded
+            or any(recorded.get(key) != current[key] for key in game_contract)
+            or not acceptance.get("guards", {}).get("passed")
+            or not acceptance.get("confirmations")
+        ):
+            raise ValueError("rapport de phase 5 incompatible avec le candidat ou les regles")
+    elif not args.pilot and not phase_five_completed:
         raise RuntimeError(
             "la phase 6 exige un checkpoint ayant validé la phase 5; utiliser --pilot uniquement pour les tests"
         )
-    if not args.pilot:
-        require_certified(checkpoint, "phase5", provenance())
+    elif not args.pilot:
+        require_certified(checkpoint, "phase5", current)
     output = args.output or Path(config["output_dir"])
     if not output.is_absolute():
         output = config_path.parent.parent / output
@@ -90,6 +141,8 @@ def main() -> int:
         )
         validator.require_all_valid(catalog.candidate(item.god_id, item.deck) for item in opponents)
         manifest = bridge.engine_manifest()
+        if acceptance is not None and manifest != acceptance.get("oracle"):
+            raise ValueError("le moteur Godot differe de celui des confirmations de phase 5")
         engine_checksum = hashlib.sha256(
             json.dumps(manifest, sort_keys=True, separators=(",", ":")).encode()
         ).hexdigest()
@@ -124,6 +177,17 @@ def main() -> int:
                     "god_id": args.god_id,
                     "checkpoint": str(args.checkpoint.resolve()),
                     "pilot": bool(args.pilot),
+                    "phase5_manual_acceptance": (
+                        {
+                            "report_sha256": file_checksum(args.accept_phase5_report),
+                            "checkpoint_sha256": acceptance["candidate_sha256"],
+                            "promotion_passed": acceptance["passed"],
+                            "checkpoint_python_source": acceptance["provenance"]["python_source"],
+                            "current_python_source": current["python_source"],
+                        }
+                        if acceptance is not None
+                        else None
+                    ),
                     "engine_manifest": manifest,
                 },
             )
@@ -135,7 +199,9 @@ def main() -> int:
             int(evaluation["short_games_per_side_order"]),
             int(evaluation["short_seed_base"]),
         )
-        evolution_config = EvolutionConfig(**config["evolution"])
+        evolution_config = EvolutionConfig(
+            **{**config["evolution"], **config.get("evolution_by_god", {}).get(args.god_id, {})}
+        )
 
         def record_generation(generation: int, metrics: dict[str, float]) -> None:
             assert tracker is not None
@@ -159,31 +225,60 @@ def main() -> int:
         baseline_data = next(
             (item for item in config["opponents"] if item["god"] == args.god_id), None
         )
-        baselines = (
+        baselines = list(
             ()
             if baseline_data is None
             else (catalog.candidate(args.god_id, baseline_data["deck"]),)
         )
-        ranking = evolution.run(args.god_id, baselines)
+        if args.seed_finalists is not None:
+            previous = json.loads(args.seed_finalists.read_text(encoding="utf-8"))
+            if previous.get("god_id") != args.god_id:
+                raise ValueError("les anciens finalistes doivent appartenir au dieu evalue")
+            decks = previous.get("finalists")
+            if decks is None:
+                decks = [
+                    item["candidate"]
+                    for item in previous["ranking"][: int(evaluation["final_finalists"])]
+                ]
+            generator = DeckGenerator(catalog)
+            for item in decks:
+                cards = item["stone_ids"]
+                if args.quick and catalog.cost(cards) > catalog.deck_budget:
+                    cards = generator.match_budget(args.god_id, cards, catalog.deck_budget)
+                baselines.append(catalog.candidate(args.god_id, cards))
 
         medium_schedule = common_schedule(
             opponent_ids,
             int(evaluation["medium_games_per_side_order"]),
             int(evaluation["medium_seed_base"]),
         )
-        medium = _rerank(ranking[: int(evaluation["medium_finalists"])], evaluator, medium_schedule)
-        tracker.log(
-            "deck_evolution/medium",
-            evolution_config.generations + 1,
-            {**_ranking_metrics(medium), **evaluator.metrics_snapshot(reset=True)},
-            {"god_id": args.god_id},
-        )
         final_schedule = common_schedule(
             opponent_ids,
             int(evaluation["final_games_per_side_order"]),
             int(evaluation["final_seed_base"]),
         )
-        final = _rerank(medium[: int(evaluation["final_finalists"])], evaluator, final_schedule)
+        if args.reevaluate:
+            decks = list(
+                {deck.deck_hash: deck for deck in baselines if evolution.eligible(deck)}.values()
+            )
+            if not decks:
+                raise ValueError(f"aucun deck a reevaluer pour {args.god_id}")
+            validator.require_all_valid(decks)
+            final = _evaluate_decks(decks, evaluator, final_schedule)
+        else:
+            ranking = evolution.run(args.god_id, baselines)
+            medium = _rerank(
+                evolution.shortlist(ranking, int(evaluation["medium_finalists"])),
+                evaluator,
+                medium_schedule,
+            )
+            tracker.log(
+                "deck_evolution/medium",
+                evolution_config.generations + 1,
+                {**_ranking_metrics(medium), **evaluator.metrics_snapshot(reset=True)},
+                {"god_id": args.god_id},
+            )
+            final = _rerank(medium[: int(evaluation["final_finalists"])], evaluator, final_schedule)
         tracker.log(
             "deck_evolution/final",
             evolution_config.generations + 2,
@@ -219,7 +314,7 @@ def main() -> int:
             evaluator.engine_checksum,
             evaluator.catalog_checksum,
             evaluator.policy_checksum,
-            official=phase_five_completed and not args.pilot,
+            official=not args.pilot,
         )
         passed = bool(gate_result["passed"])
         if args.pilot:
@@ -243,12 +338,15 @@ def main() -> int:
 
 
 def _rerank(ranking, evaluator: BatchedDeckEvaluator, schedule) -> tuple[RankedCandidate, ...]:
+    return _evaluate_decks((item.candidate for item in ranking), evaluator, schedule)
+
+
+def _evaluate_decks(
+    decks, evaluator: BatchedDeckEvaluator, schedule
+) -> tuple[RankedCandidate, ...]:
     return tuple(
         sorted(
-            (
-                RankedCandidate(item.candidate, evaluator.evaluate(item.candidate, schedule))
-                for item in ranking
-            ),
+            (RankedCandidate(deck, evaluator.evaluate(deck, schedule)) for deck in decks),
             key=lambda item: item.evaluation.fitness,
             reverse=True,
         )

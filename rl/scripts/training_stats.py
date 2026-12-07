@@ -87,7 +87,7 @@ def collect_stats(run_directory: str | Path) -> dict[str, Any]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Affiche les compteurs cumules d'un run PPO.")
-    parser.add_argument("run", type=Path, nargs="?", default=Path("runs/ppo_phase4_tactical"))
+    parser.add_argument("run", type=Path, nargs="?", default=Path("runs/ppo_phase4_aligned_v3"))
     parser.add_argument(
         "--json",
         action="store_true",

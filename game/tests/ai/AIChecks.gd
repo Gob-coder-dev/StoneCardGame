@@ -167,8 +167,8 @@ func _test_opponent_model() -> void:
 		"la riposte attendue pondère chaque carte par sa chance d'être la meilleure de la main")
 	var card_ids: Array[String] = ["jumeau_de_cuivre_n1", "le_nud_hurlant_n2"]
 	var variants := Opponent.attack_variants(card_ids)
-	_check(variants[0].size() == 2 and variants[0][0].normal_blades("left") == 3 and variants[0][1].normal_blades("right") == 3
-		and variants[0][1].normal_blades("left") == 0 and variants[1].size() == 1,
+	_check(variants[0].size() == 2 and variants[0][0].normal_blades("left") == 2 and variants[0][1].normal_blades("right") == 2
+		and variants[0][1].normal_blades("left") == 1 and variants[1].size() == 1,
 		"un pile ou face adverse est envisagé dans ses deux orientations")
 
 

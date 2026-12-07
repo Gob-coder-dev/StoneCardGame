@@ -57,8 +57,7 @@ ppo:
   value_coef: 0.5
   max_grad_norm: 0.5
 
-# Expérience optionnelle, désactivée dans le run officiel. Utiliser
-# scripts/run_auxiliary_ab.py avant toute activation.
+# Expérience optionnelle. Comparer les résultats à budget égal avant activation.
 auxiliary:
   enabled: false
   target: final_board_margin

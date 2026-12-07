@@ -27,6 +27,8 @@ class EvolutionConfig:
     random_immigrants: int = 8
     tournament_size: int = 4
     generations: int = 20
+    family_immigrants: list[int] | None = None
+    minimum_family_cards: int = 0
 
     def validate(self) -> None:
         total = (
@@ -42,6 +44,16 @@ class EvolutionConfig:
             raise ValueError("paramètres d'évolution non positifs")
         if self.tournament_size > self.population_size:
             raise ValueError("tournament_size depasse la population")
+        ratios = self.family_immigrants or []
+        if len(set(ratios)) != len(ratios) or len(ratios) > self.random_immigrants:
+            raise ValueError("ratios de famille incompatibles avec les immigrants")
+        if not 0 <= self.minimum_family_cards <= 8:
+            raise ValueError("minimum de cartes de famille hors limites")
+        if any(
+            type(ratio) is not int or not max(1, self.minimum_family_cards) <= ratio <= 8
+            for ratio in ratios
+        ):
+            raise ValueError("ratio de famille hors limites")
 
 
 @dataclass(frozen=True)
@@ -100,7 +112,12 @@ class EvolutionStateStore:
             raise ValueError("l'état d'évolution utilise un autre catalogue")
         if payload.get("policy_checksum") != expected_policy_checksum:
             raise ValueError("l'état d'évolution utilise une autre politique")
-        if payload.get("evolution_config") != asdict(expected_config):
+        stored_config = {
+            "family_immigrants": None,
+            "minimum_family_cards": 0,
+            **payload["evolution_config"],
+        }
+        if stored_config != asdict(expected_config):
             raise ValueError("l'état d'évolution utilise une autre configuration")
         population = [
             catalog.candidate(payload["god_id"], item["stone_ids"])
@@ -233,9 +250,14 @@ class DeckEvolution:
         seen: set[str] = set()
         for candidate in baselines:
             self.catalog.require_valid(candidate)
-            if candidate.god_id == god_id and candidate.deck_hash not in seen:
+            if (
+                candidate.god_id == god_id
+                and candidate.deck_hash not in seen
+                and self.eligible(candidate)
+            ):
                 population.append(candidate)
                 seen.add(candidate.deck_hash)
+        self._add_family_immigrants(population, seen, god_id)
         self._fill_random(population, seen, god_id, self.config.population_size)
         return population
 
@@ -254,7 +276,7 @@ class DeckEvolution:
                 child = self.operators.crossover(first, second, self.rng)
             except MutationExhausted:
                 continue
-            if child.deck_hash not in seen:
+            if child.deck_hash not in seen and self.eligible(child):
                 population.append(child)
                 seen.add(child.deck_hash)
         target += self.config.strong_mutations
@@ -265,13 +287,36 @@ class DeckEvolution:
                 child = self.operators.mutate(self._tournament(ranking), self.rng, mutations=2)
             except MutationExhausted:
                 continue
-            if child.deck_hash not in seen:
+            if child.deck_hash not in seen and self.eligible(child):
                 population.append(child)
                 seen.add(child.deck_hash)
-        self._fill_random(
-            population, seen, ranking[0].candidate.god_id, self.config.population_size
-        )
+        god_id = ranking[0].candidate.god_id
+        self._add_family_immigrants(population, seen, god_id)
+        self._fill_random(population, seen, god_id, self.config.population_size)
         return population
+
+    def _add_family_immigrants(self, population, seen, god_id):
+        for ratio in self.config.family_immigrants or ():
+            if self.config.minimum_family_cards:
+                budget = self.generator.viable_budget(god_id, ratio, 20)
+            else:
+                budget = self.generator.maximum_budget(god_id, ratio)
+                if ratio == self.catalog.deck_size:
+                    budget -= 1
+            for _ in range(16):
+                template = self.generator.random_candidate(god_id, self.rng)
+                cards = self.generator.match_budget(
+                    god_id, template.stone_ids, budget, family_size=ratio
+                )
+                candidate = self.catalog.candidate(god_id, cards)
+                if candidate.deck_hash not in seen:
+                    population.append(candidate)
+                    seen.add(candidate.deck_hash)
+                    break
+            else:
+                raise RuntimeError(
+                    f"impossible de varier les decks {god_id} a {ratio} cartes de famille"
+                )
 
     def _tournament(self, ranking: tuple[RankedCandidate, ...]) -> DeckCandidate:
         count = min(self.config.tournament_size, len(ranking))
@@ -280,6 +325,30 @@ class DeckEvolution:
             (ranking[int(index)] for index in indices), key=lambda item: item.evaluation.fitness
         ).candidate
 
+    def family_count(self, candidate: DeckCandidate) -> int:
+        return sum(
+            self.catalog.variants[stone].affinity == candidate.god_id
+            for stone in candidate.stone_ids
+        )
+
+    def eligible(self, candidate: DeckCandidate) -> bool:
+        return self.family_count(candidate) >= self.config.minimum_family_cards
+
+    def shortlist(self, ranking: tuple[RankedCandidate, ...], limit: int):
+        if not self.config.minimum_family_cards:
+            return ranking[:limit]
+        selected = {}
+        for item in ranking:
+            selected.setdefault(self.family_count(item.candidate), item)
+        if limit < len(selected):
+            raise ValueError("selection intermediaire trop courte pour les ratios explores")
+        finalists = {item.candidate.deck_hash: item for item in selected.values()}
+        for item in ranking:
+            if len(finalists) >= limit:
+                break
+            finalists.setdefault(item.candidate.deck_hash, item)
+        return tuple(finalists.values())
+
     def _fill_random(
         self, population: list[DeckCandidate], seen: set[str], god_id: str, target: int
     ) -> None:
@@ -287,7 +356,7 @@ class DeckEvolution:
         while len(population) < target and attempts < target * 1000:
             attempts += 1
             candidate = self.generator.random_candidate(god_id, self.rng)
-            if candidate.deck_hash not in seen:
+            if candidate.deck_hash not in seen and self.eligible(candidate):
                 population.append(candidate)
                 seen.add(candidate.deck_hash)
         if len(population) != target:

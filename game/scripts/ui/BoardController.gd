@@ -11,6 +11,7 @@
 extends Control
 
 const CombatResolverModel := preload("res://scripts/engine/CombatResolver.gd")
+const Symbols := preload("res://scripts/ui/MonsterSymbols.gd")
 const CardDragController := preload("res://scripts/ui/CardDragController.gd")
 const CampaignDriver := preload("res://scripts/ui/match/CampaignMatchDriver.gd")
 const LanDriver := preload("res://scripts/ui/match/LanMatchDriver.gd")
@@ -203,6 +204,8 @@ func _on_card_selected(monster_id: String) -> void:
 	if not StoryService.selection_allowed({"monster_id": monster_id}):
 		return
 	_selected_monster_id = monster_id
+	board_view.set_miasma_preview(_miasma_axis(monster_id),
+		func(row: int, col: int) -> bool: return _can_drop(monster_id, row, col))
 	hand_view.set_selected(monster_id)
 	hud.clear_move_feedback()
 	Audio.play_sfx(AudioCatalog.SFX_BUTTON)
@@ -212,6 +215,7 @@ func _on_card_selected(monster_id: String) -> void:
 func _on_cell_pressed(row: int, col: int) -> void:
 	if _try_place(_selected_monster_id, row, col, true):
 		_selected_monster_id = ""
+		board_view.set_miasma_preview("")
 		hand_view.clear_selection()
 
 
@@ -233,6 +237,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel") and _selected_monster_id != "":
 		var card := hand_view.card_for_monster(_selected_monster_id)
 		_selected_monster_id = ""
+		board_view.set_miasma_preview("")
 		hand_view.clear_selection()
 		hud.clear_move_feedback()
 		if FocusScope.can_focus(card):
@@ -267,8 +272,9 @@ func _on_card_press_started(monster_id: String, card: MonsterCard, pointer: int,
 
 
 ## Une carte glissée n'est pas sélectionnée : une sélection précédente est retirée.
-func _on_card_drag_started(_monster_id: String) -> void:
+func _on_card_drag_started(monster_id: String) -> void:
 	_selected_monster_id = ""
+	board_view.set_miasma_preview(_miasma_axis(monster_id))
 	hand_view.clear_selection()
 	Audio.play_sfx(AudioCatalog.SFX_BUTTON)
 
@@ -320,6 +326,16 @@ func _can_drop(monster_id: String, row: int, col: int) -> bool:
 		and PlacementRules.is_valid(turn_manager.get_state(), row, col, monster_id, _driver.local_side)
 
 
+func _miasma_axis(monster_id: String) -> String:
+	var affinity := MonsterLoader.monster_affinity(monster_id)
+	if affinity != "neutral" and affinity != turn_manager.get_state().god_of(_driver.local_side):
+		return ""
+	for axis in Symbols.AXIAL_MIASMA:
+		if MonsterLoader.has_effect(monster_id, Symbols.AXIAL_MIASMA[axis]):
+			return axis
+	return ""
+
+
 func _human_can_play() -> bool:
 	return _driver != null and _driver.can_submit() \
 		and not StoryService.blocks_placement()
@@ -364,7 +380,8 @@ func _on_turn_started(player: int) -> void:
 
 func _on_monster_placed(row: int, col: int, _monster_id: String, _owner: int) -> void:
 	var state := turn_manager.get_state()
-	board_view.refresh(state)
+	board_view.set_miasma_preview("")
+	board_view.refresh(state, true)
 	hand_view.refresh(state.hand_of(_driver.local_side))
 	_register_story_anchors()
 	board_view.set_input_enabled(false)

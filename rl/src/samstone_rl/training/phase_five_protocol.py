@@ -140,11 +140,17 @@ def validate_settings(settings: dict) -> None:
         "retention",
         "final",
     }
-    optional = {"mirror_probability", "adaptive_opponents"}
+    optional = {"mirror_probability", "adaptive_opponents", "focus_god", "training_god_weights"}
     if not required <= set(settings) or set(settings) - required - optional:
         raise ValueError("configuration phase5 incomplete ou parametres de l'ancien plan")
     if "adaptive_opponents" in settings:
         validate_adaptive_opponents(settings["adaptive_opponents"])
+    god_weights = settings.get("training_god_weights", {})
+    if not isinstance(god_weights, dict) or any(
+        type(weight) not in (int, float) or not np.isfinite(weight) or weight <= 0
+        for weight in god_weights.values()
+    ):
+        raise ValueError("poids d'entrainement par dieu invalides")
     if settings.get("protocol") != "champion_v1":
         raise ValueError("phase5.protocol doit valoir champion_v1")
     for key in (

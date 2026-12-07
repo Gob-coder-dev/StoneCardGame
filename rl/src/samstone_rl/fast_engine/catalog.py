@@ -12,12 +12,24 @@ if TYPE_CHECKING:
     from .anticipation import ReplyThreatCache
 
 
+def power_tier(definition: Mapping[str, Any]) -> int:
+    offset = {"common": 0, "rare": 1, "epic": 2, "legendary": 3}
+    return int(definition.get("power_tier", definition["level"] + offset[definition["rarity"]]))
+
+
 class StoneCatalog:
     """Immutable, flattened view of the Godot JSON content catalogue."""
 
-    def __init__(self, game_root: str | Path | None = None) -> None:
+    def __init__(
+        self,
+        game_root: str | Path | None = None,
+        *,
+        family_overrides: Mapping[str, dict[str, Any]] | None = None,
+        legacy_identity: bool = False,
+    ) -> None:
+        self._legacy_identity = legacy_identity
         self.game_root = Path(game_root or Path(__file__).resolve().parents[4] / "game")
-        stone_data = {"lineages": self._load_families()}
+        stone_data = {"lineages": self._load_families(family_overrides or {})}
         god_data = json.loads(
             (self.game_root / "data" / "gods.json").read_text(encoding="utf-8-sig")
         )
@@ -57,7 +69,9 @@ class StoneCatalog:
 
     def _validate_stone(self, stone: dict[str, Any]) -> None:
         """Reject unsupported content instead of silently dropping new powers."""
-        effects = {"weaken_adjacent", "weaken_on_failed_attack", "swarm", "shield_theft"}
+        effects = {"weaken_adjacent", "weaken_row", "weaken_column", "swarm", "shield_theft"}
+        if self._legacy_identity:
+            effects.add("weaken_on_failed_attack")
         if (
             set(stone.get("effects", ())) - effects
             or stone["affinity"] not in ("neutral", *self.gods)
@@ -75,7 +89,7 @@ class StoneCatalog:
         if type(random_blades) is not int or not 0 <= random_blades <= 16:
             raise ValueError(f"lames aleatoires invalides: {stone['id']}")
 
-    def _load_families(self) -> list[dict[str, Any]]:
+    def _load_families(self, overrides: Mapping[str, dict[str, Any]]) -> list[dict[str, Any]]:
         manifest = json.loads(
             (self.game_root / "data/monsters/manifest.json").read_text(encoding="utf-8-sig")
         )
@@ -95,13 +109,17 @@ class StoneCatalog:
             path = (self.game_root / resource.removeprefix("res://")).resolve()
             if not path.is_relative_to((self.game_root / "data/monsters").resolve()):
                 raise ValueError("chemin de famille hors du catalogue")
-            payload = json.loads(path.read_text(encoding="utf-8-sig"))
+            payload = overrides.get(family_id)
+            if payload is None:
+                payload = json.loads(path.read_text(encoding="utf-8-sig"))
             if payload.get("family_id") != family_id:
                 raise ValueError(f"identite de famille incompatible: {resource}")
             for lineage in payload["lineages"]:
                 if lineage.get("god_id", "neutral") != family_id:
                     raise ValueError(f"lignee hors de sa famille: {lineage.get('id')}")
                 result.append(lineage)
+        if overrides.keys() - seen:
+            raise ValueError("remplacement de famille inconnue")
         return result
 
     def definition(self, stone_id: str) -> Mapping[str, Any]:
@@ -130,7 +148,8 @@ class StoneCatalog:
     def checksum(self) -> str:
         # A line format avoids JSON float/order differences across runtimes.
         # Cosmetic fields deliberately do not invalidate a combat policy.
-        rows = ["beastpact-content-v2", ",".join(sorted(self.gods))]
+        version = 2 if self._legacy_identity else 3
+        rows = [f"beastpact-content-v{version}", ",".join(sorted(self.gods))]
         for stone_id, stone in sorted(self.definitions.items()):
             fields = [
                 stone_id,
@@ -139,6 +158,8 @@ class StoneCatalog:
                 str(stone["max_level"]),
                 stone["affinity"],
             ]
+            if not self._legacy_identity:
+                fields.append(str(power_tier(stone)))
             fields.extend(
                 ",".join(
                     str(int(stone.get(key, {}).get(side, 0)))

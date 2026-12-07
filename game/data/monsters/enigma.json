@@ -12,7 +12,7 @@
                          "effects":  [
                                          "shield_theft"
                                      ],
-                         "power_text":  "Pillage : les symboles actifs de la face vaincue deviennent des boucliers répartis sur les autres faces, selon la place restante.",
+                         "power_text":  "Pillage : une capture rapporte les symboles actifs de la face adverse en boucliers. Une égalité au contact en rapporte la moitié, arrondie au supérieur. Les boucliers vont sur les autres faces.",
                          "levels":  [
                                         {
                                             "id":  "collecteur_de_dents_n1",
@@ -66,7 +66,7 @@
                          "effects":  [
                                          "shield_theft"
                                      ],
-                         "power_text":  "Pillage : les symboles actifs de la face vaincue deviennent des boucliers répartis sur les autres faces, selon la place restante.",
+                         "power_text":  "Pillage : une capture rapporte les symboles actifs de la face adverse en boucliers. Une égalité au contact en rapporte la moitié, arrondie au supérieur. Les boucliers vont sur les autres faces.",
                          "levels":  [
                                         {
                                             "id":  "scie_boiteuse_n1",
@@ -120,7 +120,7 @@
                          "effects":  [
                                          "shield_theft"
                                      ],
-                         "power_text":  "Pillage : les symboles actifs de la face vaincue deviennent des boucliers répartis sur les autres faces, selon la place restante.",
+                         "power_text":  "Pillage : une capture rapporte les symboles actifs de la face adverse en boucliers. Une égalité au contact en rapporte la moitié, arrondie au supérieur. Les boucliers vont sur les autres faces.",
                          "levels":  [
                                         {
                                             "id":  "pince_carcasse_n1",
@@ -174,7 +174,7 @@
                          "effects":  [
                                          "shield_theft"
                                      ],
-                         "power_text":  "Pillage : les symboles actifs de la face vaincue deviennent des boucliers répartis sur les autres faces, selon la place restante.",
+                         "power_text":  "Pillage : une capture rapporte les symboles actifs de la face adverse en boucliers. Une égalité au contact en rapporte la moitié, arrondie au supérieur. Les boucliers vont sur les autres faces.",
                          "levels":  [
                                         {
                                             "id":  "depeceur_rampant_n1",
@@ -228,7 +228,7 @@
                          "effects":  [
                                          "shield_theft"
                                      ],
-                         "power_text":  "Pillage : les symboles actifs de la face vaincue deviennent des boucliers répartis sur les autres faces, selon la place restante.",
+                         "power_text":  "Pillage : une capture rapporte les symboles actifs de la face adverse en boucliers. Une égalité au contact en rapporte la moitié, arrondie au supérieur. Les boucliers vont sur les autres faces.",
                          "levels":  [
                                         {
                                             "id":  "recycleur_thoracique_n1",
@@ -272,7 +272,7 @@
                          "effects":  [
                                          "shield_theft"
                                      ],
-                         "power_text":  "Pillage : les symboles actifs de la face vaincue deviennent des boucliers répartis sur les autres faces, selon la place restante.",
+                         "power_text":  "Pillage : une capture rapporte les symboles actifs de la face adverse en boucliers. Une égalité au contact en rapporte la moitié, arrondie au supérieur. Les boucliers vont sur les autres faces.",
                          "levels":  [
                                         {
                                             "id":  "preleveur_de_plaques_n1",
@@ -316,7 +316,7 @@
                          "effects":  [
                                          "shield_theft"
                                      ],
-                         "power_text":  "Pillage : les symboles actifs de la face vaincue deviennent des boucliers répartis sur les autres faces, selon la place restante.",
+                         "power_text":  "Pillage : une capture rapporte les symboles actifs de la face adverse en boucliers. Une égalité au contact en rapporte la moitié, arrondie au supérieur. Les boucliers vont sur les autres faces.",
                          "levels":  [
                                         {
                                             "id":  "chirurgien_dacier_n1",
@@ -360,7 +360,7 @@
                          "effects":  [
                                          "shield_theft"
                                      ],
-                         "power_text":  "Pillage : les symboles actifs de la face vaincue deviennent des boucliers répartis sur les autres faces, selon la place restante.",
+                         "power_text":  "Pillage : une capture rapporte les symboles actifs de la face adverse en boucliers. Une égalité au contact en rapporte la moitié, arrondie au supérieur. Les boucliers vont sur les autres faces.",
                          "levels":  [
                                         {
                                             "id":  "porte_greffes_n1",
@@ -404,7 +404,7 @@
                          "effects":  [
                                          "shield_theft"
                                      ],
-                         "power_text":  "Pillage : les symboles actifs de la face vaincue deviennent des boucliers répartis sur les autres faces, selon la place restante.",
+                         "power_text":  "Pillage : une capture rapporte les symboles actifs de la face adverse en boucliers. Une égalité au contact en rapporte la moitié, arrondie au supérieur. Les boucliers vont sur les autres faces.",
                          "levels":  [
                                         {
                                             "id":  "le_demonteur_n1",
@@ -438,7 +438,7 @@
                          "effects":  [
                                          "shield_theft"
                                      ],
-                         "power_text":  "Pillage : les symboles actifs de la face vaincue deviennent des boucliers répartis sur les autres faces, selon la place restante.",
+                         "power_text":  "Pillage : une capture rapporte les symboles actifs de la face adverse en boucliers. Une égalité au contact en rapporte la moitié, arrondie au supérieur. Les boucliers vont sur les autres faces.",
                          "levels":  [
                                         {
                                             "id":  "la_broyeuse_dempreintes_n1",
@@ -472,7 +472,7 @@
                          "effects":  [
                                          "shield_theft"
                                      ],
-                         "power_text":  "Pillage : les symboles actifs de la face vaincue deviennent des boucliers répartis sur les autres faces, selon la place restante.",
+                         "power_text":  "Pillage : une capture rapporte les symboles actifs de la face adverse en boucliers. Une égalité au contact en rapporte la moitié, arrondie au supérieur. Les boucliers vont sur les autres faces.",
                          "levels":  [
                                         {
                                             "id":  "le_collecteur_zero_n1",
@@ -496,7 +496,7 @@
                          "effects":  [
                                          "shield_theft"
                                      ],
-                         "power_text":  "Pillage : les symboles actifs de la face vaincue deviennent des boucliers répartis sur les autres faces, selon la place restante.",
+                         "power_text":  "Pillage : une capture rapporte les symboles actifs de la face adverse en boucliers. Une égalité au contact en rapporte la moitié, arrondie au supérieur. Les boucliers vont sur les autres faces.",
                          "levels":  [
                                         {
                                             "id":  "la_machine_aux_mille_depouilles_n1",

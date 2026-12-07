@@ -8,6 +8,8 @@ const FORTUNE := Color("#ff55c8")
 const SHIELD := Color("#92e7f2")
 const LONG := Color("#4fa9ff")
 const SWARM := Color("#83d85d")
+const MIASMA := Color("#e889d4")
+const AXIAL_MIASMA := {"row": Effects.WEAKEN_ROW, "column": Effects.WEAKEN_COLUMN}
 const THEFT := Color("#ef8b45")
 const GOLD := Color("#ffe9a8")
 
@@ -26,9 +28,12 @@ static func badges_for(monster: Dictionary) -> Array[Dictionary]:
 		result.append({"kind": "long"})
 	for effect in monster.get("effects", []):
 		match str(effect):
-			Effects.WEAKEN_ON_FAILED_ATTACK: result.append({"kind": "weaken_miss"})
+			Effects.WEAKEN_ROW: result.append({"kind": "weaken_row"})
+			Effects.WEAKEN_COLUMN: result.append({"kind": "weaken_column"})
 			Effects.WEAKEN_ADJACENT: result.append({"kind": "weaken_adjacent"})
-			Effects.SWARM: result.append({"kind": "swarm"})
+			Effects.SWARM:
+				var tier := CardPowerTierRules.effective_tier(monster)
+				result.append({"kind": "swarm_advanced" if Effects.swarm_prioritizes_attack(tier) else "swarm"})
 			Effects.SHIELD_THEFT: result.append({"kind": "theft"})
 	return result
 
@@ -96,22 +101,53 @@ static func draw_icon(canvas: CanvasItem, center: Vector2, radius: float, kind: 
 			for point in points:
 				inner.append(point.lerp(center, 0.38))
 			canvas.draw_colored_polygon(inner, GOLD)
-		"weaken_miss":
-			draw_text(canvas, center, radius, "-%d" % Effects.CORROSION_AMOUNT, Color("#e889d4"))
-		"weaken_adjacent":
-			canvas.draw_circle(center, radius * 0.25, Color("#e889d4"))
-			for direction in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
-				canvas.draw_line(center + direction * radius * 0.30, center + direction * radius * 0.70, Color("#e889d4"), line_width)
-				canvas.draw_circle(center + direction * radius * 0.82, radius * 0.16, Color("#e889d4"))
-		"swarm":
-			var points := [center + Vector2(0, -radius * 0.62), center + Vector2(-radius * 0.62, radius * 0.48), center + Vector2(radius * 0.62, radius * 0.48)]
-			for i in range(points.size()):
-				canvas.draw_line(points[i], points[(i + 1) % points.size()], SWARM, line_width)
-				canvas.draw_circle(points[i], radius * 0.25, SWARM)
+		"weaken_adjacent", "weaken_row", "weaken_column":
+			_draw_miasma(canvas, center, radius, kind, line_width)
+		"swarm", "swarm_advanced":
+			_draw_swarm_icon(canvas, center, radius, kind == "swarm_advanced")
 		"theft":
 			canvas.draw_arc(center, radius * 0.72, 0.0, TAU, 20, THEFT, line_width)
 			canvas.draw_line(center + Vector2(-radius * 0.42, 0), center + Vector2(radius * 0.42, 0), Color.WHITE, line_width)
 			canvas.draw_line(center + Vector2(0, -radius * 0.42), center + Vector2(0, radius * 0.42), Color.WHITE, line_width)
+
+
+static func _draw_swarm_icon(canvas: CanvasItem, center: Vector2, radius: float, advanced: bool) -> void:
+	if advanced:
+		_draw_helix(canvas, center + Vector2(-0.41, 0.07) * radius, radius * 0.82, 0.0)
+		_draw_helix(canvas, center + Vector2(0.39, -0.07) * radius, radius * 0.82, 0.28)
+	else:
+		_draw_helix(canvas, center, radius, 0.0)
+
+
+static func _draw_helix(canvas: CanvasItem, center: Vector2, radius: float, tilt: float) -> void:
+	var left := PackedVector2Array()
+	var right := PackedVector2Array()
+	for i in range(25):
+		var phase := i / 24.0
+		var bend := cos(phase * TAU) * 0.46
+		var y := (phase * 2.0 - 1.0) * 0.91
+		left.append(center + Vector2(-bend, y).rotated(tilt) * radius)
+		right.append(center + Vector2(bend, y).rotated(tilt) * radius)
+	var width := maxf(0.83, radius * 0.145)
+	for rung in [2, 9, 12, 15, 22]:
+		canvas.draw_line(left[rung], right[rung], SWARM.lightened(0.55), width * 0.74, true)
+	canvas.draw_polyline(left, SWARM.darkened(0.14), width, true)
+	canvas.draw_polyline(right, SWARM.lightened(0.27), width, true)
+
+
+static func _draw_miasma(canvas: CanvasItem, center: Vector2, radius: float, kind: String, width: float) -> void:
+	var directions := [Vector2.RIGHT, Vector2.LEFT, Vector2.UP, Vector2.DOWN]
+	if kind == "weaken_row":
+		directions.resize(2)
+	elif kind == "weaken_column":
+		directions = directions.slice(2)
+	var reach := 0.72 if kind == "weaken_adjacent" else 0.87
+	for direction in directions:
+		var tip: Vector2 = center + direction * radius * reach
+		canvas.draw_line(center, tip, MIASMA, width, true)
+		canvas.draw_circle(tip, radius * 0.14, MIASMA, true, -1.0, true)
+	canvas.draw_circle(center, radius * 0.32, MIASMA, true, -1.0, true)
+	canvas.draw_circle(center, radius * 0.13, MIASMA.lightened(0.60), true, -1.0, true)
 
 
 ## Demi-disque tourné vers l'extérieur, base plate contre le cadre.

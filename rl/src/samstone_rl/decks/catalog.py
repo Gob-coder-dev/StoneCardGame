@@ -72,7 +72,7 @@ class DeckCatalog:
     def cost(self, stone_ids: Iterable[str]) -> float:
         return sum(self.variants[item].cost for item in stone_ids)
 
-    def problems(self, candidate: DeckCandidate) -> tuple[str, ...]:
+    def problems(self, candidate: DeckCandidate, *, check_budget: bool = True) -> tuple[str, ...]:
         problems: list[str] = []
         if candidate.god_id not in self.gods:
             problems.append(f"dieu inconnu: {candidate.god_id}")
@@ -92,14 +92,14 @@ class DeckCatalog:
         ]
         if wrong:
             problems.append(f"pierres incompatibles avec le dieu: {wrong}")
-        if self.cost(candidate.stone_ids) > self.deck_budget + 1e-9:
+        if check_budget and self.cost(candidate.stone_ids) > self.deck_budget + 1e-9:
             problems.append(f"budget de {self.deck_budget:g} dépassé")
         if candidate.stone_ids != self.canonicalize(candidate.stone_ids):
             problems.append("ordre non canonique")
         return tuple(problems)
 
-    def require_valid(self, candidate: DeckCandidate) -> None:
-        problems = self.problems(candidate)
+    def require_valid(self, candidate: DeckCandidate, *, check_budget: bool = True) -> None:
+        problems = self.problems(candidate, check_budget=check_budget)
         if problems:
             raise ValueError("; ".join(problems))
 

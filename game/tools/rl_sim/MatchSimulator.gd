@@ -67,6 +67,7 @@ func step(action: Dictionary) -> Dictionary:
 		"captures": result.get("captures", []),
 		"effects": result.get("effects", []),
 		"placement_effects": result.get("placement", {}).get("placement_effects", []),
+		"pre_attack_effects": result.get("placement", {}).get("pre_attack_effects", []),
 		"done": state.is_game_over,
 		"winner": state.winner
 	}

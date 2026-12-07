@@ -32,6 +32,7 @@ try {
         $id = $file.BaseName
         $height = 300
         if ($id -eq 'weaken_adjacent') { $height = 480 }
+        if ($id -eq 'weaken_column') { $height = 560 }
         @"
 [display]
 window/size/viewport_width=720

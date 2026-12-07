@@ -12,7 +12,7 @@
                          "effects":  [
                                          "swarm"
                                      ],
-                         "power_text":  "Essaim : +2 lames d’aura par autre membre connecté, jusqu’à +4 par carte et dans la place disponible.",
+                         "power_text":  "Essaim : chaque carte de puissance 1 ou 2 apporte 1 lame et chaque carte de puissance 3 ou 4 en apporte 2. Tous les membres reliés reçoivent le total du groupe. Les N3/N4 orientent leurs lames vers les ennemis voisins en priorité.",
                          "levels":  [
                                         {
                                             "id":  "nud_vivant_n1",
@@ -66,7 +66,7 @@
                          "effects":  [
                                          "swarm"
                                      ],
-                         "power_text":  "Essaim : +2 lames d’aura par autre membre connecté, jusqu’à +4 par carte et dans la place disponible.",
+                         "power_text":  "Essaim : chaque carte de puissance 1 ou 2 apporte 1 lame et chaque carte de puissance 3 ou 4 en apporte 2. Tous les membres reliés reçoivent le total du groupe. Les N3/N4 orientent leurs lames vers les ennemis voisins en priorité.",
                          "levels":  [
                                         {
                                             "id":  "larve_dancrage_n1",
@@ -120,7 +120,7 @@
                          "effects":  [
                                          "swarm"
                                      ],
-                         "power_text":  "Essaim : +2 lames d’aura par autre membre connecté, jusqu’à +4 par carte et dans la place disponible.",
+                         "power_text":  "Essaim : chaque carte de puissance 1 ou 2 apporte 1 lame et chaque carte de puissance 3 ou 4 en apporte 2. Tous les membres reliés reçoivent le total du groupe. Les N3/N4 orientent leurs lames vers les ennemis voisins en priorité.",
                          "levels":  [
                                         {
                                             "id":  "tisse_griffe_n1",
@@ -174,7 +174,7 @@
                          "effects":  [
                                          "swarm"
                                      ],
-                         "power_text":  "Essaim : +2 lames d’aura par autre membre connecté, jusqu’à +4 par carte et dans la place disponible.",
+                         "power_text":  "Essaim : chaque carte de puissance 1 ou 2 apporte 1 lame et chaque carte de puissance 3 ou 4 en apporte 2. Tous les membres reliés reçoivent le total du groupe. Les N3/N4 orientent leurs lames vers les ennemis voisins en priorité.",
                          "levels":  [
                                         {
                                             "id":  "bourgeon_mordant_n1",
@@ -228,7 +228,7 @@
                          "effects":  [
                                          "swarm"
                                      ],
-                         "power_text":  "Essaim : +2 lames d’aura par autre membre connecté, jusqu’à +4 par carte et dans la place disponible.",
+                         "power_text":  "Essaim : chaque carte de puissance 1 ou 2 apporte 1 lame et chaque carte de puissance 3 ou 4 en apporte 2. Tous les membres reliés reçoivent le total du groupe. Les N3/N4 orientent leurs lames vers les ennemis voisins en priorité.",
                          "levels":  [
                                         {
                                             "id":  "mante_des_racines_n1",
@@ -272,7 +272,7 @@
                          "effects":  [
                                          "swarm"
                                      ],
-                         "power_text":  "Essaim : +2 lames d’aura par autre membre connecté, jusqu’à +4 par carte et dans la place disponible.",
+                         "power_text":  "Essaim : chaque carte de puissance 1 ou 2 apporte 1 lame et chaque carte de puissance 3 ou 4 en apporte 2. Tous les membres reliés reçoivent le total du groupe. Les N3/N4 orientent leurs lames vers les ennemis voisins en priorité.",
                          "levels":  [
                                         {
                                             "id":  "porte_nid_n1",
@@ -316,7 +316,7 @@
                          "effects":  [
                                          "swarm"
                                      ],
-                         "power_text":  "Essaim : +2 lames d’aura par autre membre connecté, jusqu’à +4 par carte et dans la place disponible.",
+                         "power_text":  "Essaim : chaque carte de puissance 1 ou 2 apporte 1 lame et chaque carte de puissance 3 ou 4 en apporte 2. Tous les membres reliés reçoivent le total du groupe. Les N3/N4 orientent leurs lames vers les ennemis voisins en priorité.",
                          "levels":  [
                                         {
                                             "id":  "fourmilion_des_nerfs_n1",
@@ -360,7 +360,7 @@
                          "effects":  [
                                          "swarm"
                                      ],
-                         "power_text":  "Essaim : +2 lames d’aura par autre membre connecté, jusqu’à +4 par carte et dans la place disponible.",
+                         "power_text":  "Essaim : chaque carte de puissance 1 ou 2 apporte 1 lame et chaque carte de puissance 3 ou 4 en apporte 2. Tous les membres reliés reçoivent le total du groupe. Les N3/N4 orientent leurs lames vers les ennemis voisins en priorité.",
                          "levels":  [
                                         {
                                             "id":  "ronce_rampante_n1",
@@ -404,7 +404,7 @@
                          "effects":  [
                                          "swarm"
                                      ],
-                         "power_text":  "Essaim : +2 lames d’aura par autre membre connecté, jusqu’à +4 par carte et dans la place disponible.",
+                         "power_text":  "Essaim : chaque carte de puissance 1 ou 2 apporte 1 lame et chaque carte de puissance 3 ou 4 en apporte 2. Tous les membres reliés reçoivent le total du groupe. Les N3/N4 orientent leurs lames vers les ennemis voisins en priorité.",
                          "levels":  [
                                         {
                                             "id":  "la_nourrice_nouee_n1",
@@ -438,7 +438,7 @@
                          "effects":  [
                                          "swarm"
                                      ],
-                         "power_text":  "Essaim : +2 lames d’aura par autre membre connecté, jusqu’à +4 par carte et dans la place disponible.",
+                         "power_text":  "Essaim : chaque carte de puissance 1 ou 2 apporte 1 lame et chaque carte de puissance 3 ou 4 en apporte 2. Tous les membres reliés reçoivent le total du groupe. Les N3/N4 orientent leurs lames vers les ennemis voisins en priorité.",
                          "levels":  [
                                         {
                                             "id":  "le_tisseur_de_meutes_n1",
@@ -472,7 +472,7 @@
                          "effects":  [
                                          "swarm"
                                      ],
-                         "power_text":  "Essaim : +2 lames d’aura par autre membre connecté, jusqu’à +4 par carte et dans la place disponible.",
+                         "power_text":  "Essaim : chaque carte de puissance 1 ou 2 apporte 1 lame et chaque carte de puissance 3 ou 4 en apporte 2. Tous les membres reliés reçoivent le total du groupe. Les N3/N4 orientent leurs lames vers les ennemis voisins en priorité.",
                          "levels":  [
                                         {
                                             "id":  "le_cur_de_la_colonie_n1",
@@ -496,7 +496,7 @@
                          "effects":  [
                                          "swarm"
                                      ],
-                         "power_text":  "Essaim : +2 lames d’aura par autre membre connecté, jusqu’à +4 par carte et dans la place disponible.",
+                         "power_text":  "Essaim : chaque carte de puissance 1 ou 2 apporte 1 lame et chaque carte de puissance 3 ou 4 en apporte 2. Tous les membres reliés reçoivent le total du groupe. Les N3/N4 orientent leurs lames vers les ennemis voisins en priorité.",
                          "levels":  [
                                         {
                                             "id":  "la_mante_cathedrale_n1",

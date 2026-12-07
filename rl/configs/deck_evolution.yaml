@@ -21,6 +21,8 @@ evolution:
   random_immigrants: 8
   tournament_size: 4
   generations: 20
+  minimum_family_cards: 4
+  family_immigrants: [4, 5, 6, 7, 8]
 
 evaluation:
   # 6 adversaires x 2 camps x 2 premiers joueurs.
@@ -40,19 +42,19 @@ final_gate:
 opponents:
   - id: mirror_veskar
     god: veskar
-    deck: [devoracle_n3, griffe_a_jetons_n3, sou_ricanant_n3, croupier_manchot_n2, jumeau_de_cuivre_n2, valet_a_lenvers_n2, avortons_des_caves_n2, le_voyeur_n1]
+    deck: [croupier_manchot_n2, de_boiteux_n3, le_roi_des_oubliettes_n1, la_dame_aux_deux_visages_n2, la_machine_a_malchance_n2, le_dernier_pari_n1, roulette_vorace_n2, tricorne_errant_n3]
   - id: mirror_nerava
     god: nerava
-    deck: [porte_fievre_n2, crache_cendre_n2, clochelet_malade_n2, machoire_moisie_n2, veuve_des_spores_n1, griffe_septique_n1, le_nud_hurlant_n1, devoreur_de_lanternes_n1]
+    deck: [avortons_des_caves_n4, ecorche_angle_n4, clochelet_malade_n4, la_cathedrale_malade_n1, le_dernier_souffle_n1, le_porte_cercueil_n2, sonneur_pestifere_n2, le_precheur_des_fievres_n2]
   - id: mirror_kharun
     god: kharun
-    deck: [eclat_cuirasse_n2, heaume_errant_n2, carapace_vide_n2, osselet_blinde_n2, chevalier_sans_visage_n1, golem_de_faience_n1, avortons_des_caves_n2, le_sac_a_murmures_n2]
+    deck: [avortons_des_caves_n4, colosse_rivete_n1, le_bastion_fendu_n2, le_gardien_des_decombres_n1, le_reliquaire_ambulant_n2, le_voyeur_n1, golem_de_faience_n3, heaume_errant_n4]
   - id: mirror_ilyr
     god: ilyr
-    deck: [longuepine_n3, bouche_arbalete_n2, echassier_des_brumes_n3, veilleur_bifurque_n2, lil_empale_n1, la_croisee_des_regards_n1, avortons_des_caves_n3, le_voyeur_n1]
+    deck: [bouche_arbalete_n4, devoreur_de_lanternes_n2, echassier_des_brumes_n1, dard_de_traverse_n3, le_guetteur_trifide_n2, fauche_fond_n4, ogre_a_deux_bouches_n3, perce_voute_n3]
   - id: mirror_sylkha
     god: sylkha
-    deck: [nud_vivant_n3, bourgeon_mordant_n3, mante_des_racines_n2, porte_nid_n2, fourmilion_des_nerfs_n2, la_nourrice_nouee_n1, avortons_des_caves_n2, devoreur_de_lanternes_n2]
+    deck: [bourgeon_mordant_n3, fouisseur_aveugle_n3, fourmilion_des_nerfs_n3, le_sac_a_murmures_n4, le_tisseur_de_meutes_n1, la_mante_cathedrale_n1, la_nourrice_nouee_n2, le_cur_de_la_colonie_n1]
   - id: mirror_enigma
     god: enigma
-    deck: [collecteur_de_dents_n4, depeceur_rampant_n4, recycleur_thoracique_n3, porte_greffes_n2, le_demonteur_n2, la_machine_aux_mille_depouilles_n1, avortons_des_caves_n3, le_voyeur_n1]
+    deck: [collecteur_de_dents_n2, devoreur_de_lanternes_n3, la_machine_aux_mille_depouilles_n1, la_broyeuse_dempreintes_n2, le_roi_des_oubliettes_n1, le_demonteur_n2, porte_greffes_n3, recycleur_thoracique_n2]
