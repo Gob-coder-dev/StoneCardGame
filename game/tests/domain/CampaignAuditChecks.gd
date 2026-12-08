@@ -35,9 +35,9 @@ func run() -> void:
 			and float(node.ai_profile().get("precision", 1.0)) <= 0.04,
 			"audit : le tutoriel '%s' reste très facile et au palier 1" % node.id)
 
-	_check(int(audit["mode_counts"].get("classic", 0)) == 95
+	_check(int(audit["mode_counts"].get("classic", 0)) == 96
 		and int(audit["mode_counts"].get("random", 0)) == 24
-		and int(audit["mode_counts"].get("mirror", 0)) == 21
+		and int(audit["mode_counts"].get("mirror", 0)) == 20
 		and int(audit["mode_counts"].get("draft", 0)) == 25,
 		"audit : les modes sont variés après l'apprentissage Classique")
 	_check(int(audit["tier_counts"].get("1", 0)) == 13
@@ -47,8 +47,8 @@ func run() -> void:
 		"audit : les paliers suivent les quatre phases de progression")
 	_check(int(audit["series_counts"].get("ft1", 0)) == 147
 		and int(audit["series_counts"].get("ft2", 0)) == 17
-		and int(audit["series_counts"].get("ft3", 0)) == 1,
-		"audit : chaque mini-boss est en FT2 et le boss final en FT3")
+		and int(audit["series_counts"].get("marathon", 0)) == 1,
+		"audit : chaque mini-boss est en FT2 et le boss final est un marathon")
 	_check((audit["mini_not_ft2"] as Array).is_empty(),
 		"audit : tous les mini-boss sont en FT2")
 	_check(int(audit["optional_mini_count"]) == 10
@@ -151,9 +151,9 @@ func run() -> void:
 		_check(average >= 0.0 and average <= 1.0,
 			"audit : chaque tranche de profondeur garde une précision valide")
 
-	_check(int(audit["fixed_deck_count"]) == 94
-		and int(audit["unique_fixed_decks"]) == 94,
-		"audit : les 94 decks fixes sont uniques")
+	_check(int(audit["fixed_deck_count"]) == 95
+		and int(audit["unique_fixed_decks"]) == 95,
+		"audit : les 95 decks fixes sont uniques")
 	_check(int(audit["fixed_god_deck_count"]) == 89,
 		"audit : 89 decks fixes identifient un dieu adverse")
 	_check(int(audit["min_fixed_god_cards"]) >= 3

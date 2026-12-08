@@ -51,7 +51,7 @@ static func _node_problems(node: CampaignNode, result: Array[String]) -> void:
 		result.append("Palier 3 trop précoce sur '%s'." % node.id)
 	elif PRE_LEGENDARY_STAGES.has(node.stage_id) and node.max_power_tier() > 3:
 		result.append("Palier 4 trop précoce sur '%s'." % node.id)
-	if (node.is_mini_boss() or node.is_boss()) \
+	if (node.is_mini_boss() or node.is_boss()) and not node.is_marathon() \
 			and node.series_format() == SeriesRules.SERIES_FT1:
 		result.append("Boss '%s' encore configuré en FT1." % node.id)
 	var precision := float(node.ai_profile().get("precision", -1.0))

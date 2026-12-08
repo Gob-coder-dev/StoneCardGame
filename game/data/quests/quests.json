@@ -277,7 +277,7 @@
     {
       "id": "series_ft3",
       "title": "Le marathon",
-      "description": "Remporter une série FT3.",
+      "description": "Remporter le marathon du Pr. Stone.",
       "metric": "series_ft3_wins",
       "tiers": [{"threshold": 1, "candles": 6}]
     },
@@ -344,7 +344,7 @@
       "required_gate": "epic_cards",
       "progress_policy": "since_gate",
       "title": "Le marathon sans faute",
-      "description": "Remporter trois séries FT3.",
+      "description": "Remporter trois fois le marathon du Pr. Stone.",
       "metric": "series_ft3_wins",
       "tiers": [{"threshold": 3, "cards": [{"lineage_id": "la_machine_a_malchance", "copies": 2}]}]
     },
@@ -376,7 +376,7 @@
       "required_gate": "legendary_cards",
       "progress_policy": "since_gate",
       "title": "Cinq marathons",
-      "description": "Remporter cinq séries FT3.",
+      "description": "Remporter cinq fois le marathon du Pr. Stone.",
       "metric": "series_ft3_wins",
       "tiers": [{"threshold": 5, "ritual": "grand"}]
     },

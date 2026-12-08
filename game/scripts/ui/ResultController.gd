@@ -102,6 +102,9 @@ func _ready() -> void:
 func _play_story_victory() -> void:
 	if not _campaign or not BattleContext.last_result_saved or not BattleContext.campaign_victory_confirmed():
 		return
+	if BattleContext.campaign_marathon != null:
+		StoryService.play_sequence("final_marathon_victory")
+		return
 	await get_tree().create_timer(victory_dialogue_beat).timeout
 	## Le joueur a pu quitter le résultat pendant la pause : le dialogue ne doit
 	## alors pas s'ouvrir par-dessus l'écran suivant.
@@ -113,6 +116,21 @@ func _play_story_victory() -> void:
 ## Une série de campagne FT2/FT3 a sa propre vue ; les autres rencontres gardent
 ## le résultat classique sans cadre de série.
 func _build_series_view() -> Dictionary:
+	var marathon := BattleContext.campaign_marathon
+	if _campaign and marathon != null:
+		var title := _classic_title(marathon.winner if marathon.is_finished() else BattleContext.last_winner)
+		if not marathon.is_finished():
+			title = "MANCHE %d %s" % [marathon.round_number(),
+				"GAGNÉE" if BattleContext.last_winner == GameState.PLAYER_HUMAN else "ÉGALITÉ"]
+		return {
+			"finished": marathon.is_finished(),
+			"title": title,
+			"round_score": SeriesPresenter.score_line(BattleContext.last_score_human,
+				BattleContext.last_score_ai, true, _player_name, _opponent_name),
+			"score": "%d / %d victoires" % [marathon.wins, marathon.round_count()],
+			"caption": "Marathon du Pr. Stone",
+			"note": "Marathon abandonné" if marathon.abandoned else "",
+		}
 	if not SeriesPresenter.is_series(_series):
 		return {}
 	return SeriesPresenter.view(_series, {
@@ -140,6 +158,9 @@ func _apply_outcome() -> void:
 
 
 func _effective_winner() -> int:
+	if _campaign and BattleContext.campaign_marathon != null \
+			and BattleContext.campaign_marathon.is_finished():
+		return BattleContext.campaign_marathon.winner
 	if not _series_view.is_empty() and bool(_series_view.get("finished", false)):
 		return int(_series.get("winner", GameState.PLAYER_NONE))
 	return BattleContext.last_winner
@@ -266,6 +287,8 @@ func _apply_campaign_copy() -> void:
 	if not _campaign:
 		return
 	replay_btn.text = "Rejouer"
+	if BattleContext.campaign_marathon != null:
+		replay_btn.text = "Recommencer le marathon"
 	level_btn.text = "Carte de campagne"
 	menu_btn.text = "Accueil"
 
@@ -283,6 +306,8 @@ func _notification(what: int) -> void:
 
 ## Pendant une série, quitter n'est pas une sortie gratuite : c'est un abandon.
 func _on_back_requested() -> void:
+	if _campaign and BattleContext.campaign_marathon != null and StoryService.is_playing():
+		return
 	if abandon_popup.is_open():
 		abandon_popup.dismiss()
 	elif _series_active():
@@ -295,6 +320,9 @@ func _on_back_requested() -> void:
 func _refresh_actions() -> void:
 	var mid_series := _campaign and _series_active()
 	next_btn.text = "Manche suivante"
+	if mid_series and BattleContext.campaign_marathon != null \
+			and BattleContext.last_winner == GameState.PLAYER_NONE:
+		next_btn.text = "Rejouer la manche"
 	next_btn.visible = mid_series and BattleContext.last_result_saved
 	replay_btn.visible = not mid_series
 	replay_btn.disabled = not BattleContext.last_result_saved

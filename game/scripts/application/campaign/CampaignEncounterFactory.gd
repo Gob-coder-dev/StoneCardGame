@@ -25,10 +25,21 @@ static func build(node: CampaignNode, campaign_version: int, player_god_id: Stri
 	if not bool(resolved.get("ok", false)):
 		return _failure(str(resolved.get("reason", "Adversaire invalide.")))
 	var opponent := _opponent(node, mode, tier, resolved)
+	var opponents: Array[Dictionary] = []
+	if node.is_marathon():
+		opponent["description"] = "Pr. Stone combat avec une carte de chaque famille et deux neutres."
+		opponents.append(opponent)
+		for round_data in node.marathon_rounds():
+			var god := _resolve_identity({"ok": true, "god_id": round_data["god_id"],
+				"deck": round_data["deck"]})
+			if not bool(god.get("ok", false)):
+				return _failure(str(god.get("reason", "Adversaire invalide.")))
+			opponents.append(_opponent(node, mode, tier, god))
 	return {
 		"ok": true,
 		"reason": "",
 		"opponent": opponent,
+		"marathon_opponents": opponents,
 		"mode_config": {
 			"mode": mode,
 			"power_tier": tier,

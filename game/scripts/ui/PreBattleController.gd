@@ -63,10 +63,17 @@ func _ready() -> void:
 	coin.resized.connect(_style_coin)
 	_style_coin.call_deferred()
 
-	## Lancer l'animation de pièce
-	_animate_coin_flip()
 	StoryService.register_anchor("prebattle.start", start_button)
 	StoryService.notify_screen(Routes.PRE_BATTLE)
+	if not _is_pvp() and BattleContext.campaign_marathon != null:
+		var sequence_id := BattleContext.campaign_marathon.take_intro()
+		if sequence_id != "":
+			var story := StoryService.play_sequence(sequence_id)
+			if story != null:
+				await story.finished
+				if not is_inside_tree() or _leaving:
+					return
+	_animate_coin_flip()
 
 
 func _is_pvp() -> bool:
@@ -81,6 +88,10 @@ func _setup_campaign() -> void:
 		npc.get("combatant_name", npc.get("name", "Adversaire"))), 24)
 	difficulty_label.visible = true
 	difficulty_label.text = _opponent_subtitle(npc)
+	var marathon := BattleContext.campaign_marathon
+	if marathon != null:
+		difficulty_label.text = "MARATHON • MANCHE %d / %d" % [
+			marathon.round_number(), marathon.round_count()]
 	var human_id := BattleContext.effective_player_god_id()
 	var npc_id := BattleContext.effective_opponent_god_id()
 	var human_identity := GodIdentityModel.player(human_id)
@@ -255,6 +266,8 @@ func _go_back() -> void:
 		PvpMatchContext.clear()
 		LanSession.leave_with_notice("Partie annulée avant le premier coup.")
 		Routes.go(get_tree(), Routes.PVP_LOBBY)
+		return
+	if BattleContext.campaign_marathon != null and StoryService.is_playing():
 		return
 	if BattleContext.has_campaign_node():
 		BattleContext.clear_campaign_node()

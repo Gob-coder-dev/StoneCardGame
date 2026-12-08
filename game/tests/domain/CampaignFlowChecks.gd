@@ -17,6 +17,7 @@ const PATH := "user://campaign_flow_checks.json"
 const SERIES_NODE := "r08_m1"
 const RESULT_SERIES_NODE := "r09_m"
 const RESULT_NEXT_NODE := "r09_exit"
+const MARATHON_NODE := "final_01"
 
 var _service: CampaignService = null
 var _fixture: ProfileFixture = null
@@ -36,7 +37,7 @@ func run() -> void:
 	# prédécesseurs sont donc préparés, sans prévalider les rencontres dont
 	# le verdict est testé ci-dessous.
 	for node in graph.nodes():
-		if not [SERIES_NODE, "r08_exit", RESULT_SERIES_NODE, RESULT_NEXT_NODE,
+		if not [SERIES_NODE, "r08_exit", RESULT_SERIES_NODE, RESULT_NEXT_NODE, MARATHON_NODE,
 				"nerava_01", "kharun_01"].has(node.id):
 			progress.mark_completed(node.id)
 	_service = ServiceModel.new(graph, progress, StoreModel.new(PATH), [])
@@ -49,6 +50,7 @@ func run() -> void:
 	await _test_victory_dialogue_beat()
 	await _test_next_level_grid_layout()
 	await _test_preparation_scene()
+	await _test_final_marathon()
 	BattleContext.clear_campaign_node()
 	CampaignContext.reset_for_tests()
 	_fixture.restore()
@@ -85,6 +87,104 @@ func _test_classic_result_once() -> void:
 	_check(_service.progress().attempts_for("tuto_01") == 1,
 		"flux campagne : une tentative est enregistrée avec le nœud")
 	BattleContext.clear_campaign_node()
+
+
+func _test_final_marathon() -> void:
+	_enter(MARATHON_NODE)
+	var marathon := BattleContext.campaign_marathon
+	_check(marathon != null and marathon.round_count() == 7
+		and BattleContext.effective_opponent_god_id() == ""
+		and DeckRules.deck_cost(BattleContext.effective_opponent_deck()) <= DeckRules.DECK_BUDGET,
+		"marathon : commence face à Pr. Stone avec un deck au budget valide")
+	if marathon == null:
+		return
+	var intro: Control = (load(Routes.PRE_BATTLE) as PackedScene).instantiate()
+	add_child(intro)
+	_check(intro.start_button.disabled and intro.difficulty_label.text.contains("1 / 7")
+		and StoryService.is_playing()
+		and StoryService._active_session.sequence_id == "final_marathon_stone",
+		"marathon : l'avant-combat ouvre le dialogue de Stone avant le lancer")
+	await _close_marathon_dialogue()
+	intro.queue_free()
+	await get_tree().process_frame
+
+	var locked_deck := BattleContext.effective_player_deck()
+	var final_wins := int(PlayerData.quests_dict().get("counters", {}).get("series_ft3_wins", 0))
+	var changed_deck := locked_deck.duplicate()
+	changed_deck.reverse()
+	_check(PlayerData.set_player_deck(changed_deck), "marathon : le profil de test change de deck")
+	_check(_save_marathon_round(GameState.PLAYER_HUMAN, 9, 7) == OK
+		and not _service.is_completed(MARATHON_NODE) and BattleContext.last_reward.is_empty(),
+		"marathon : gagner contre Stone n'accorde ni la victoire du niveau ni ses gains")
+	_check(bool(BattleContext.prepare_next_mode_round().get("ok", false))
+		and BattleContext.effective_opponent_god_id() == "ilyr"
+		and BattleContext.effective_player_deck() == locked_deck
+		and marathon.take_intro() == "final_marathon_ilyr",
+		"marathon : Ilyr arrive et le deck reste celui du début de tentative")
+	var ilyr_deck := BattleContext.effective_opponent_deck()
+	var games := int(PlayerData.stats.get("games_played", 0))
+	for retry in range(2):
+		_check(_save_marathon_round(GameState.PLAYER_NONE, 8, 8) == OK
+			and bool(BattleContext.prepare_next_mode_round().get("ok", false))
+			and marathon.round_number() == 2 and marathon.wins == 1
+			and BattleContext.effective_opponent_deck() == ilyr_deck and marathon.take_intro() == "",
+			"marathon : l'égalité %d rejoue uniquement le duel en cours" % (retry + 1))
+	_check(int(PlayerData.stats.get("games_played", 0)) == games + 2,
+		"marathon : les égalités successives ont chacune un résultat sauvegardé")
+	_check(_save_marathon_round(GameState.PLAYER_AI, 7, 9) == OK
+		and not BattleContext.campaign_series_pending()
+		and not BattleContext.prepare_next_mode_round().get("ok", false)
+		and not _service.is_completed(MARATHON_NODE),
+		"marathon : une défaite termine la tentative sans valider le niveau")
+
+	_check(bool(CampaignContext.replay_current().get("ok", false)),
+		"marathon : le niveau peut repartir après la défaite")
+	marathon = BattleContext.campaign_marathon
+	_check(marathon.wins == 0 and marathon.round_number() == 1
+		and marathon.take_intro() == "final_marathon_stone",
+		"marathon : rejouer ramène à Stone et rétablit l'introduction")
+	for god_id in ["", "ilyr", "veskar", "nerava", "kharun", "enigma", "sylkha"]:
+		var manager := TurnManager.new()
+		var driver := CampaignMatchDriver.new()
+		driver.setup(manager)
+		_check(BattleContext.effective_opponent_god_id() == god_id and driver.start()
+			and manager.get_state().ai_god_id == god_id,
+			"marathon : le moteur lance le duel contre '%s'" % (god_id if god_id != "" else "Stone"))
+		driver.free()
+		manager.free()
+		_check(_save_marathon_round(GameState.PLAYER_HUMAN, 9, 7) == OK
+			and _service.is_completed(MARATHON_NODE) == (god_id == "sylkha"),
+			"marathon : seule la septième victoire termine le niveau")
+		if god_id != "sylkha":
+			_check(bool(BattleContext.prepare_next_mode_round().get("ok", false)),
+				"marathon : une victoire permet de poursuivre")
+
+	var result: Control = (load(Routes.CAMPAIGN_RESULT) as PackedScene).instantiate()
+	add_child(result)
+	_check(marathon.wins == 7 and BattleContext.campaign_victory_confirmed()
+		and not BattleContext.last_reward.is_empty() and not result.next_btn.visible
+		and StoryService.is_playing()
+		and StoryService._active_session.sequence_id == "final_marathon_victory",
+		"marathon : la victoire finale accorde les gains et joue la malédiction")
+	_check(int(PlayerData.quests_dict().get("counters", {}).get("series_ft3_wins", 0)) == final_wins + 1,
+		"marathon : une victoire complète fait progresser les quêtes de la finale")
+	await _close_marathon_dialogue()
+	result.queue_free()
+	await get_tree().process_frame
+	BattleContext.clear_campaign_node()
+
+
+func _save_marathon_round(winner: int, human: int, ai: int) -> Error:
+	BattleContext.prepare_result(winner, human, ai, 0)
+	BattleContext.record_mode_round(winner, human, ai)
+	return BattleContext.persist_result()
+
+
+func _close_marathon_dialogue() -> void:
+	while StoryLayer._dialogue.visible:
+		StoryLayer._dialogue._typing = false
+		StoryLayer._dialogue._advance()
+		await get_tree().process_frame
 
 
 func _test_series_defers_completion() -> void:

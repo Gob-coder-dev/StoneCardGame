@@ -54,7 +54,7 @@ static func _distribution(graph: CampaignGraph) -> Dictionary:
 	for node in graph.nodes():
 		_bump(mode_counts, node.game_mode())
 		_bump(tier_counts, str(node.max_power_tier()))
-		_bump(series_counts, node.series_format())
+		_bump(series_counts, CampaignNode.FORMAT_MARATHON if node.is_marathon() else node.series_format())
 		_bump(type_counts, node.type)
 		_bump(chapter_counts, node.chapter)
 		if node.theme_god_id != "":

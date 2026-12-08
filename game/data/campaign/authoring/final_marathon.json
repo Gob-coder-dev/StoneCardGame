@@ -1,0 +1,62 @@
+{
+  "stone_deck": [
+    "croupier_manchot_n3",
+    "crache_cendre_n4",
+    "chevalier_sans_visage_n3",
+    "le_traverse_nuit_n1",
+    "bourgeon_mordant_n4",
+    "chirurgien_dacier_n2",
+    "avortons_des_caves_n4",
+    "ecorche_angle_n4"
+  ],
+  "gods": [
+    {
+      "god_id": "ilyr",
+      "deck": [
+        "avortons_des_caves_n4", "devoreur_de_lanternes_n3", "echassier_des_brumes_n3",
+        "fauche_fond_n4", "gueule_de_travers_n3", "la_croisee_des_regards_n1",
+        "le_traverse_nuit_n1", "ogre_droitier_n2"
+      ]
+    },
+    {
+      "god_id": "veskar",
+      "deck": [
+        "avortons_des_caves_n4", "croupier_manchot_n3", "de_boiteux_n1",
+        "ecorche_angle_n4", "fouisseur_aveugle_n3", "la_banque_vivante_n1",
+        "la_gueule_sous_le_lit_n1", "sou_ricanant_n3"
+      ]
+    },
+    {
+      "god_id": "nerava",
+      "deck": [
+        "avortons_des_caves_n4", "charognard_courbe_n3", "crache_cendre_n4",
+        "fouisseur_aveugle_n3", "griffe_septique_n3", "le_porte_cercueil_n2",
+        "machoire_moisie_n4", "veuve_des_spores_n3"
+      ]
+    },
+    {
+      "god_id": "kharun",
+      "deck": [
+        "avortons_des_caves_n4", "carapace_vide_n4", "chevalier_sans_visage_n3",
+        "ecorche_angle_n4", "le_bastion_fendu_n2", "le_drape_du_seuil_n4",
+        "le_roi_des_oubliettes_n1", "osselet_blinde_n1"
+      ]
+    },
+    {
+      "god_id": "enigma",
+      "deck": [
+        "avortons_des_caves_n4", "chirurgien_dacier_n2", "collecteur_de_dents_n2",
+        "la_broyeuse_dempreintes_n2", "la_gueule_sous_le_lit_n1", "le_demonteur_n2",
+        "le_sac_a_murmures_n4", "recycleur_thoracique_n3"
+      ]
+    },
+    {
+      "god_id": "sylkha",
+      "deck": [
+        "avortons_des_caves_n4", "bourgeon_mordant_n4", "fourmilion_des_nerfs_n3",
+        "la_mante_cathedrale_n1", "la_nourrice_nouee_n2", "mante_des_racines_n3",
+        "nud_vivant_n1", "ronce_rampante_n3"
+      ]
+    }
+  ]
+}

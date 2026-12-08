@@ -10,6 +10,106 @@
     }
   },
   "sequences": {
+    "final_marathon_stone": {
+      "title": "Le Visage de Pierre",
+      "lines": [
+        {
+          "speaker": "pr_stone",
+          "text": "Mes recherches sont terminées. Grâce à toi. J’ai étudié chacun de tes combats, jusqu’à comprendre comment soumettre les dieux."
+        },
+        {
+          "speaker": "pr_stone",
+          "text": "Tu veux savoir ce que je vais faire de toi, maintenant que tu ne me sers plus à rien ? Je vais t’éliminer moi-même."
+        }
+      ]
+    },
+    "final_marathon_ilyr": {
+      "title": "L’ordre à Ilyr",
+      "lines": [
+        {
+          "speaker": "pr_stone",
+          "text": "Comment… ? J’étais censé t’anéantir. Peu importe. Grâce à toi, je sais maintenant comment contrôler les monstres et les dieux. Ils vont finir le travail."
+        },
+        {
+          "speaker": "pr_stone",
+          "text": "ILYR ! Élimine-moi cette vermine !"
+        }
+      ]
+    },
+    "final_marathon_veskar": {
+      "title": "L’ordre à Véskar",
+      "lines": [
+        {
+          "speaker": "pr_stone",
+          "text": "Deux victoires… Sur toutes mes simulations, ça ne devait arriver qu’une fois."
+        },
+        {
+          "speaker": "pr_stone",
+          "text": "Véskar ! C’est à toi que je parle. Écrase-le. Et baisse les yeux quand je te donne un ordre."
+        }
+      ]
+    },
+    "final_marathon_nerava": {
+      "title": "L’ordre à Nérava",
+      "lines": [
+        {
+          "speaker": "pr_stone",
+          "text": "Non… Non, non, NON ! Pourquoi est-ce que tu tiens encore debout ?"
+        },
+        {
+          "speaker": "pr_stone",
+          "text": "NÉRAVA ! Empoisonne-le ! Qu’est-ce que tu attends ?! Fais-le crever ! Je ne veux plus le voir bouger !"
+        }
+      ]
+    },
+    "final_marathon_kharun": {
+      "title": "L’ordre à Kharûn",
+      "lines": [
+        {
+          "speaker": "pr_stone",
+          "text": "Toi ! Tâche d’être moins incompétent que les autres ! Ce déchet n’était bon qu’à me servir de cobaye."
+        },
+        {
+          "speaker": "pr_stone",
+          "text": "Comment est-ce qu’il peut encore gagner ? Kharûn, écrase-le !"
+        }
+      ]
+    },
+    "final_marathon_enigma": {
+      "title": "L’ordre à Énigma",
+      "lines": [
+        {
+          "speaker": "pr_stone",
+          "text": "J’ai vérifié ces données cent fois. Cent fois ! Énigma, regarde-moi. Tu vas lui prendre tout ce qu’il a."
+        },
+        {
+          "speaker": "pr_stone",
+          "text": "Tu vas le faire parce que je te l’ordonne. Tu m’entends ? Réponds-moi !"
+        }
+      ]
+    },
+    "final_marathon_sylkha": {
+      "title": "L’ordre à Sylkha",
+      "lines": [
+        {
+          "speaker": "pr_stone",
+          "text": "Il ne reste que toi… Sylkha ! Qu’est-ce que tu attends ? Je t’ai dit de l’arrêter !"
+        },
+        {
+          "speaker": "pr_stone",
+          "text": "Tu m’obéis encore, tu m’entends ? TU M’OBÉIS ! ÉCRASE-LE !"
+        }
+      ]
+    },
+    "final_marathon_victory": {
+      "title": "La chute de Stone",
+      "lines": [
+        {
+          "speaker": "pr_stone",
+          "text": "AAAAAH… Maudit sois-tu !"
+        }
+      ]
+    },
     "journey_welcome": {
       "title": "Le Refuge",
       "lines": [

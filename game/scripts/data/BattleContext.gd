@@ -3,6 +3,7 @@ extends Node
 
 const ResultPersistence := preload("res://scripts/application/campaign/CampaignResultPersistence.gd")
 const SeriesEngineModel := preload("res://scripts/domain/SeriesEngine.gd")
+const MarathonSession := preload("res://scripts/application/campaign/CampaignMarathonSession.gd")
 
 var selected_npc_id: String = ""
 ## Adversaire complet de la rencontre en cours (deck, dieu et profil d'IA).
@@ -25,6 +26,7 @@ var last_save_error: Error = OK
 ## Préparation optionnelle d'un mode de campagne. Les loadouts restent
 ## transitoires et ne modifient jamais le profil permanent du joueur.
 var campaign_mode_session: CampaignModeSession = null
+var campaign_marathon: MarathonSession = null
 var player_loadout: GameLoadout = null
 var opponent_loadout: GameLoadout = null
 ## Nœud de campagne actif et service propriétaire de la progression. Ces deux
@@ -59,6 +61,8 @@ func has_campaign_node() -> bool:
 func campaign_victory_confirmed() -> bool:
 	if last_winner != GameState.PLAYER_HUMAN:
 		return false
+	if campaign_marathon != null:
+		return campaign_marathon.winner == GameState.PLAYER_HUMAN
 	if campaign_mode_session == null:
 		return true
 	var state := campaign_mode_session.series()
@@ -66,6 +70,8 @@ func campaign_victory_confirmed() -> bool:
 
 
 func campaign_series_pending() -> bool:
+	if campaign_marathon != null:
+		return not campaign_marathon.is_finished()
 	if campaign_mode_session == null:
 		return false
 	var state := campaign_mode_session.series()
@@ -85,22 +91,28 @@ func campaign_series_state() -> Dictionary:
 ## et la manche déjà jouée garde son
 ## résultat ; une nouvelle entrée repart sur une série neuve.
 func abandon_campaign_series() -> Dictionary:
-	if campaign_mode_session == null:
+	if campaign_mode_session == null and campaign_marathon == null:
 		return {"ok": false, "reason": "Aucune série de campagne active."}
-	var state := campaign_mode_session.series()
-	if state == null or state.finished:
+	if not campaign_series_pending():
 		return {"ok": false, "reason": "La série est déjà terminée."}
 	if not last_result_saved:
 		return {"ok": false, "reason": "Le résultat de la manche n'est pas encore enregistré."}
 	var error := PlayerData.record_forfeit(_result_snapshot())
 	if error != OK:
 		return {"ok": false, "reason": "L'abandon n'a pas pu être enregistré."}
+	if campaign_marathon != null:
+		campaign_marathon.concede()
+		return {"ok": true}
 	return campaign_mode_session.concede()
 
 
 ## Mémorise la rencontre et son identifiant de statistiques en une seule fois.
 func select_opponent(opponent: Dictionary) -> void:
 	clear_mode_session()
+	_set_opponent(opponent)
+
+
+func _set_opponent(opponent: Dictionary) -> void:
 	selected_opponent = opponent.duplicate(true)
 	selected_npc_id = str(selected_opponent.get("id", ""))
 
@@ -119,6 +131,12 @@ func install_mode_session(session: CampaignModeSession) -> void:
 	clear_mode_session()
 	campaign_mode_session = session
 	_sync_mode_loadouts()
+
+
+func install_marathon(session: MarathonSession) -> void:
+	clear_mode_session()
+	campaign_marathon = session
+	_set_opponent(session.opponent())
 
 
 func choose_draft_card(monster_id: String) -> bool:
@@ -146,12 +164,20 @@ func confirm_mode_preparation() -> bool:
 
 
 func record_mode_round(winner: int, score_human: int, score_ai: int) -> Dictionary:
+	if campaign_marathon != null:
+		return {"ok": campaign_marathon.record_round(winner)}
 	if campaign_mode_session == null:
 		return {"ok": false, "reason": "Série de campagne absente."}
 	return campaign_mode_session.record_round(winner, score_human, score_ai)
 
 
 func prepare_next_mode_round() -> Dictionary:
+	if campaign_marathon != null:
+		if not last_result_saved or not campaign_marathon.prepare_next_round():
+			return {"ok": false, "reason": "La manche suivante du marathon n'est pas disponible."}
+		_set_opponent(campaign_marathon.opponent())
+		forced_first_player = GameState.PLAYER_NONE
+		return {"ok": true, "requires_draft": false}
 	if campaign_mode_session == null:
 		return {"ok": false, "reason": "Série de campagne absente."}
 	var result := campaign_mode_session.prepare_round()
@@ -174,10 +200,14 @@ func mode_state() -> Dictionary:
 
 
 func effective_player_god_id() -> String:
+	if campaign_marathon != null:
+		return campaign_marathon.player_god_id
 	return player_loadout.god_id if player_loadout != null else PlayerData.player_god_id
 
 
 func effective_player_deck() -> Array:
+	if campaign_marathon != null:
+		return campaign_marathon.player_deck()
 	return player_loadout.deck.duplicate() if player_loadout != null \
 		else PlayerData.get_active_deck()
 
@@ -196,6 +226,7 @@ func effective_opponent_deck() -> Array:
 
 func clear_mode_session() -> void:
 	campaign_mode_session = null
+	campaign_marathon = null
 	player_loadout = null
 	opponent_loadout = null
 
@@ -251,6 +282,12 @@ func _result_snapshot() -> Dictionary:
 	var mode := mode_state()
 	var rules: Dictionary = mode.get("rules", {})
 	var series: Dictionary = mode.get("series", {})
+	var series_format := str(rules.get("series", SeriesRules.SERIES_FT1))
+	# record_round avance déjà l'index d'une série vers la prochaine manche.
+	var result_index := maxi(1, int(series.get("round_index", 2)) - 1)
+	if campaign_marathon != null:
+		series_format = CampaignNode.FORMAT_MARATHON
+		result_index = campaign_marathon.results_count
 	return {
 		"npc_id": last_result_npc_id,
 		"winner": last_winner,
@@ -262,9 +299,8 @@ func _result_snapshot() -> Dictionary:
 		"scope": "campaign",
 		"board_size": last_board_size,
 		"mode": str(rules.get("mode", GameModeRules.MODE_CLASSIC)),
-		"series": str(rules.get("series", SeriesRules.SERIES_FT1)),
-		# record_round avance déjà l'index vers la prochaine manche.
-		"round_index": maxi(1, int(series.get("round_index", 2)) - 1),
+		"series": series_format,
+		"round_index": result_index,
 		"campaign_victory": campaign_victory_confirmed(),
 		"opponent_god_id": effective_opponent_god_id(),
 	}

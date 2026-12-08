@@ -422,9 +422,8 @@ func _on_game_over(winner: int, score_human: int, score_ai: int) -> void:
 		BattleContext.last_board_size = turn_manager.get_state().board_size
 		BattleContext.last_best_move_captures = _best_move_captures
 		BattleContext.prepare_result(winner, score_human, score_ai, _local_captures)
-		# La série doit connaître la manche avant l'enregistrement : un FT2 n'est
-		# gagné qu'après la dernière manche, pas après le premier match.
-		if BattleContext.has_mode_session():
+		# Le format de campagne décide de la victoire du niveau avant la sauvegarde.
+		if BattleContext.has_mode_session() or BattleContext.campaign_marathon != null:
 			BattleContext.record_mode_round(winner, score_human, score_ai)
 		BattleContext.persist_result()
 		await get_tree().create_timer(1.5).timeout

@@ -9,6 +9,7 @@ const TYPE_TUTORIAL := "tutorial"
 const TYPE_NORMAL := "normal"
 const TYPE_MINI_BOSS := "mini_boss"
 const TYPE_BOSS := "boss"
+const FORMAT_MARATHON := "marathon"
 const TYPES: Array[String] = [TYPE_TUTORIAL, TYPE_NORMAL, TYPE_MINI_BOSS, TYPE_BOSS]
 
 const MINI_BOSS_OPTIONAL := "optional"
@@ -151,6 +152,15 @@ func ai_profile() -> Dictionary:
 
 func series_format() -> String:
 	return SeriesRules.normalized(str(encounter.get("series_format", SeriesRules.SERIES_FT1)))
+
+
+func is_marathon() -> bool:
+	return encounter.has("marathon_rounds")
+
+
+func marathon_rounds() -> Array:
+	var value: Variant = encounter.get("marathon_rounds", [])
+	return (value as Array).duplicate(true) if value is Array else []
 
 
 func seed_policy() -> String:

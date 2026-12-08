@@ -35,6 +35,13 @@ static func summary(node: CampaignNode, player_god_id: String = "") -> Dictionar
 	var accent := _accent(node)
 	var stars := ai_stars(node)
 	var tier := node.max_power_tier()
+	var mode_label := GameModeRulesModel.mode_label(mode)
+	var mode_description := GameModeRulesModel.mode_description(mode)
+	var series_label := SeriesRulesModel.label(node.series_format())
+	if node.is_marathon():
+		mode_label = "Marathon"
+		mode_description = "Gardez le même deck. Une défaite met fin au marathon. En cas d’égalité, rejouez la manche."
+		series_label = "%d victoires requises" % (node.marathon_rounds().size() + 1)
 	return {
 		"id": node.id,
 		"name": node.name,
@@ -50,8 +57,8 @@ static func summary(node: CampaignNode, player_god_id: String = "") -> Dictionar
 		"player_god_id": player_god_id,
 		"theme_god_id": node.theme_god_id,
 		"theme_label": ("Inspiration : %s" % theme_name) if theme_name != "" else "",
-		"mode_label": GameModeRulesModel.mode_label(mode),
-		"mode_description": GameModeRulesModel.mode_description(mode),
+		"mode_label": mode_label,
+		"mode_description": mode_description,
 		"tier_label": CardPowerTierRulesModel.label(tier),
 		"power_label": CardPowerTierRulesModel.short_label(tier),
 		"power_description": CardPowerTierRulesModel.description(tier),
@@ -62,7 +69,7 @@ static func summary(node: CampaignNode, player_god_id: String = "") -> Dictionar
 		"rewards": reward_summary(node),
 		"technical_lines": technical_lines(node),
 		"deck_label": deck_label,
-		"series_label": SeriesRulesModel.label(node.series_format()),
+		"series_label": series_label,
 		"accent": accent,
 		"requires_preparation": node.needs_preparation(),
 		"is_mini_boss": node.is_mini_boss(),
@@ -196,6 +203,10 @@ static func reward_summary(node: CampaignNode) -> Dictionary:
 static func technical_lines(node: CampaignNode) -> Array[String]:
 	var lines: Array[String] = []
 	if node == null:
+		return lines
+	if node.is_marathon():
+		lines.append("Pr. Stone, puis les six dieux")
+		lines.append("%d victoires requises" % (node.marathon_rounds().size() + 1))
 		return lines
 	var signature := node.is_boss() or node.is_mini_boss()
 	var deck := _deck_label(node, _god_name(node.generator_god_id()))

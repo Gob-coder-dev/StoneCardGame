@@ -296,6 +296,8 @@ static func _encounter_problems(node: CampaignNode, result: Array[String]) -> vo
 		elif MonsterLoader.get_god(god_id).is_empty():
 			result.append("dieu inconnu '%s' sur '%s'." % [god_id, node.id])
 
+	if node.is_marathon():
+		_marathon_problems(node, result)
 	if deck_policy == NodeModel.DECK_FIXED:
 		_fixed_deck_problems(node, result)
 	if not node.mirror_fixed_deck().is_empty():
@@ -450,6 +452,36 @@ static func _fixed_deck_problems(node: CampaignNode, result: Array[String]) -> v
 		"deck fixe", result)
 
 
+static func _marathon_problems(node: CampaignNode, result: Array[String]) -> void:
+	if not node.is_boss() or node.game_mode() != GameModeRulesModel.MODE_CLASSIC \
+			or node.series_format() != SeriesRulesModel.SERIES_FT1 \
+			or node.opponent_god_policy() != NodeModel.GOD_FIXED \
+			or node.opponent_deck_policy() != NodeModel.DECK_FIXED or node.fixed_god_id() != "":
+		result.append("Marathon '%s' : la première manche doit opposer le joueur à Pr. Stone." % node.id)
+	var gods := MonsterLoader.get_all_gods()
+	var rounds := node.marathon_rounds()
+	if rounds.size() != gods.size():
+		result.append("Marathon '%s' : une manche par dieu est requise." % node.id)
+	var seen := {}
+	for raw in rounds:
+		if not raw is Dictionary or not raw.get("deck") is Array:
+			result.append("Marathon '%s' : manche mal définie." % node.id)
+			continue
+		var god_id := str(raw.get("god_id", ""))
+		if MonsterLoader.get_god(god_id).is_empty() or seen.has(god_id):
+			result.append("Marathon '%s' : dieu inconnu ou répété '%s'." % [node.id, god_id])
+			continue
+		seen[god_id] = true
+		_deck_problems(node, raw["deck"], god_id, MIN_GOD_CARDS, "deck du marathon", result)
+	var stone_deck := node.fixed_deck()
+	for god in gods:
+		if DeckRulesModel.affinity_count(stone_deck, str(god["id"])) != 1:
+			result.append("Marathon '%s' : le deck de Stone doit avoir une carte de '%s'." % [
+				node.id, god["id"]])
+	if DeckRulesModel.affinity_count(stone_deck, "neutral") != 2:
+		result.append("Marathon '%s' : le deck de Stone doit avoir deux cartes neutres." % node.id)
+
+
 static func _mirror_fixed_deck_problems(node: CampaignNode, result: Array[String]) -> void:
 	_deck_problems(node, node.mirror_fixed_deck(), node.generator_god_id(),
 		maxi(MIN_GOD_CARDS, node.generator_min_god_cards()), "deck miroir", result)
@@ -472,7 +504,7 @@ static func _deck_problems(node: CampaignNode, deck: Array, god_id: String,
 			result.append("lignée dupliquée '%s' sur '%s'." % [lineage, node.id])
 		lineages[lineage] = true
 		if god_id == "":
-			if MonsterLoader.monster_affinity(monster_id) != "neutral":
+			if not node.is_marathon() and MonsterLoader.monster_affinity(monster_id) != "neutral":
 				result.append("carte non neutre '%s' sur le bot sans dieu '%s'." % [
 					monster_id, node.id])
 		elif not MonsterLoader.is_monster_available_to_god(monster_id, god_id):

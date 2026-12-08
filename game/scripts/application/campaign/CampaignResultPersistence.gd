@@ -120,7 +120,8 @@ func _result_key() -> String:
 func _quest_payload() -> Dictionary:
 	var payload := _result.duplicate(true)
 	var node := _service.node(_node_id)
-	payload["boss"] = node.is_boss() or node.is_mini_boss()
+	payload["boss"] = (node.is_boss() or node.is_mini_boss()) \
+		and (not node.is_marathon() or bool(payload.get("campaign_victory", false)))
 	payload["tutorial"] = _node_id.begins_with("tuto_")
 	payload["series_complete"] = bool(_result.get("campaign_victory", false))
 	return payload

@@ -24,8 +24,8 @@ La conversion des sauvegardes reste assurée par `CampaignSaveMigration`.
 | Mini-boss facultatifs | 10 |
 | Mini-boss obligatoires | 4 |
 | Mini-boss en FT2 | 14 |
-| Séries FT1 / FT2 / FT3 | 147 / 17 / 1 |
-| Decks fixes uniques | 94 |
+| Formats FT1 / FT2 / marathon | 147 / 17 / 1 |
+| Decks fixes uniques parmi les premiers adversaires de chaque niveau | 95 |
 | Générateurs contraints | 15 nœuds, dont 3 mini-boss (Véskar, Sylkha, Ilyr) |
 | Decks miroirs fixes | 7 (six initiations et Ilyr) |
 | Cartes du dieu par deck fixe | 3 minimum |
@@ -52,9 +52,9 @@ au libellé d'inspiration, pas à verrouiller le tirage.
 
 | Mode | Niveaux |
 | --- | ---: |
-| Classique | 95 |
+| Classique | 96 |
 | Aléatoire | 24 |
-| Miroir | 21 |
+| Miroir | 20 |
 | Sélection | 25 |
 
 Les tutoriels sont Classiques. Les six initiations qui suivent sont des Miroirs
@@ -64,7 +64,7 @@ pour consolider les règles. L'Aléatoire et le Miroir libre arrivent dans le
 Marais ; la Sélection commence après le premier jalon, dans la Bibliothèque,
 au palier 3 minimum. Aucun mode ne disparaît en fin de campagne.
 
-Quatre-vingt-quatorze rencontres utilisent un deck fixe explicite. Les exceptions
+Quatre-vingt-quinze rencontres utilisent un deck fixe explicite. Les exceptions
 Classiques restent déclarées dans les politiques de deck et ne changent pas les
 règles du mode.
 
@@ -264,6 +264,7 @@ Le fichier est la source de vérité du contenu livré. Il est produit par
 | `max_power_tier` | Palier maximal autorisé pour la rencontre |
 | `ai_profile` | Précision, anticipation et réglages réels du profil |
 | `series_format` | `ft1`, `ft2` ou `ft3` |
+| `marathon_rounds` | Six dieux et leurs decks fixes dans l'ordre d'entrée, après le duel initial contre Stone |
 | `seed_policy` | `fixed_per_node` pour un contenu signé ; `per_attempt` pour toute génération |
 | `seed` | Graine déterministe de la rencontre |
 | `board_size` | Taille du plateau, 4 par défaut et 3 pour le premier tutoriel |
@@ -311,8 +312,8 @@ valeurs par défaut restent un plateau 4 × 4 et huit cartes par camp.
 Chaque nœud livré possède une fourchette `souls_min` / `souls_max`. Les cartes
 de `card_rewards` sont des couples `lineage_id` / `copies`, fixes et accordés
 une seule fois ; les âmes d’une
-revanche victorieuse sont réduites à 25 %. Une défaite, une égalité ou une
-manche intermédiaire de FT2/FT3 ne déclenche aucune transaction. Le détail de
+revanche victorieuse sont réduites à 25 %. Les récompenses d'un niveau se
+déclenchent à la victoire du duel simple, de la série ou du marathon. Le détail de
 la progression économique est décrit dans [ECONOMY.md](ECONOMY.md). La table
 `campaign_candles_by_chapter` accorde en plus 1, 2 ou 5 bougies à toute victoire
 finale selon le chapitre, y compris lors d’une revanche.
@@ -362,11 +363,27 @@ le format de série.
   victoire ouvre la suite obligatoire. Il reste plus précis que chacune de ses
   approches directes et ne descend jamais sous leur palier de puissance.
 - Les rencontres ordinaires restent majoritairement en FT1.
-- Le boss final utilise FT3.
 - Une égalité ne donne aucun point et ouvre une manche supplémentaire.
 
 Les 14 mini-boss sont en FT2. Trois rencontres ordinaires majeures utilisent
-aussi FT2. Le total est donc de 17 FT2 ; le boss final est l'unique FT3.
+aussi FT2, pour un total de 17 séries en FT2.
+
+### Marathon du Pr. Stone
+
+« Le Visage de Pierre » commence par un duel contre Stone, avec une carte de
+chaque famille et deux neutres. Les dieux entrent ensuite dans cet ordre
+Ilyr, Véskar, Nérava, Kharûn, Énigma et Sylkha. Le joueur conserve le même
+deck pendant toute la tentative. Un nul fait rejouer le duel en cours et
+une défaite met fin à la tentative. Une nouvelle tentative reprend les
+dialogues depuis l'introduction de Stone.
+
+La progression et les récompenses du niveau sont accordées à la septième
+victoire. Les résultats de chaque duel sont enregistrés dans le profil.
+La tentative reste active en mémoire pendant l'enchaînement des scènes.
+
+Les decks se règlent dans `data/campaign/authoring/final_marathon.json`.
+Le générateur les intègre au nœud `final_01`. Les dialogues se trouvent
+dans `data/story/dialogues.json`, sous les identifiants `final_marathon_*`.
 
 ### Dix mini-boss facultatifs et leurs approches
 
@@ -600,7 +617,7 @@ Il vérifie :
 - cohérence des impasses et des mini-boss ;
 - mini-boss facultatifs sans sortie ;
 - mini-boss obligatoires non contournables ;
-- mini-boss en FT2 et boss final en FT3 ;
+- mini-boss en FT2 et sept duels fixes pour le marathon final ;
 - modes connus et préparation possible ;
 - decks fixes légaux, au bon palier et avec huit lignées distinctes ;
 - au moins trois cartes du dieu dans chaque deck fixe à dieu identifié ;
@@ -610,7 +627,7 @@ Il vérifie :
 - absence de collision majeure entre courbe et nœud.
 
 `CampaignAudit` produit les métriques de livraison : nombre de niveaux, dieux,
-modes, paliers, FT1/FT2/FT3, mini-boss, impasses, sorties, regroupements,
+modes, paliers, formats de rencontre, mini-boss, impasses, sorties, regroupements,
 profondeur, séries consécutives de modes et de dieux, précisions, decks uniques,
 minimum de cartes du dieu par deck fixe, doublons, nœuds inaccessibles, arêtes
 dupliquées et cycles. Les tests de `CampaignAuditChecks` échouent si les
@@ -618,7 +635,7 @@ objectifs de contenu ne sont plus tenus.
 
 ### Decks
 
-Les 94 decks fixes sont uniques. Aucun doublon exact n'est présent. Les 89 decks
+Les 95 decks fixes d'ouverture de niveau sont uniques. Les 89 decks
 à dieu identifié contiennent chacun au moins trois cartes de ce dieu. Les cinq
 tutoriels Pr.Stone restent neutres. Les cinq premières rencontres du Carrefour
 emploient chacune six cartes de palier 1 et seulement deux de palier 2. Les six

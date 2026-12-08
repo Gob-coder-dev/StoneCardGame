@@ -9,6 +9,7 @@ const ProgressStore := preload("res://scripts/data/campaign/CampaignProgressStor
 const FactoryModel := preload("res://scripts/application/campaign/CampaignEncounterFactory.gd")
 const ResultPersistence := preload("res://scripts/application/campaign/CampaignResultPersistence.gd")
 const MatchSetup := preload("res://scripts/domain/campaign/CampaignMatchSetup.gd")
+const MarathonSession := preload("res://scripts/application/campaign/CampaignMarathonSession.gd")
 
 ## Dernier nœud à recentrer sur la carte. Il n'est pas une progression : la
 ## vérité sauvegardée reste `CampaignProgress.last_selected`.
@@ -134,6 +135,9 @@ func enter_node(node_id: String) -> Dictionary:
 	BattleContext.forced_first_player = node.forced_first_player()
 	if prepared_session != null:
 		BattleContext.install_mode_session(prepared_session)
+	if node.is_marathon():
+		BattleContext.install_marathon(MarathonSession.new(
+			PlayerData.player_god_id, player_deck, built["marathon_opponents"]))
 	focus_node_id = node_id
 	return {
 		"ok": true,

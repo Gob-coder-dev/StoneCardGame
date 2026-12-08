@@ -24,7 +24,8 @@ static func increments(kind: String, payload: Dictionary) -> Dictionary:
 				var series := str(payload.get("series", ""))
 				if series == SeriesRules.SERIES_FT2:
 					_add(result, "series_ft2_wins", 1)
-				elif series == SeriesRules.SERIES_FT3:
+				# Les quêtes de la finale gardent leurs compteurs dans les profils existants.
+				elif series in [SeriesRules.SERIES_FT3, CampaignNode.FORMAT_MARATHON]:
 					_add(result, "series_ft3_wins", 1)
 			_add(result, _mode_wins_metric(str(payload.get("mode", ""))), 1)
 			if _is_perfect(payload):

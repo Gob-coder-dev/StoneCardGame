@@ -133,12 +133,18 @@ CURATED_DECKS = {
 
 # Ajustement local appliqué après la sélection globale. Il ne réserve pas une
 # entrée de la bibliothèque et ne décale donc pas les decks des autres niveaux.
-BOSS_APPROACH_DECK_OVERRIDES = {
+FIXED_DECK_OVERRIDES = {
     "convergence_01": [
         "porte_fievre_n1", "crache_cendre_n1",
         "clochelet_malade_n1", "machoire_moisie_n1",
         "rampant_des_fosses_n1", "avortons_des_caves_n1",
         "ronge_chair_n1", "sonneur_pestifere_n1",
+    ],
+    # La sélection de la bibliothèque dépasse le budget du catalogue actuel.
+    "r08_c1": [
+        "ecorche_angle_n2", "jumeau_de_cuivre_n2", "la_banque_vivante_n1",
+        "le_porte_visages_n1", "la_machine_a_malchance_n1", "devoreur_de_lanternes_n3",
+        "roulette_vorace_n3", "avortons_des_caves_n3",
     ],
 }
 
@@ -1212,7 +1218,7 @@ for node_id, node in nodes.items():
     used_decks.add(sorted_deck(deck))
     selected_decks.append(lineages(deck))
 
-for node_id, deck in BOSS_APPROACH_DECK_OVERRIDES.items():
+for node_id, deck in FIXED_DECK_OVERRIDES.items():
     nodes[node_id]["encounter"]["fixed_deck"] = list(deck)
 
 
@@ -1355,6 +1361,19 @@ for edge in edges:
             {"x": 240, "y": y1 + 160},
         ]
 
+# Le marathon est composé à part pour conserver les decks retenus pour les dieux.
+marathon = json.loads((ROOT / "data" / "campaign" / "authoring" / "final_marathon.json")
+                      .read_text(encoding="utf-8"))
+nodes["final_01"]["encounter"].update(
+    game_mode="classic",
+    opponent_god_policy="fixed",
+    opponent_deck_policy="fixed",
+    fixed_deck=marathon["stone_deck"],
+    series_format="ft1",
+    seed_policy="fixed_per_node",
+    marathon_rounds=marathon["gods"],
+)
+
 # La hauteur inclut la marge basse dessinée par CampaignMapView.
 map_height = max(n["position"]["y"] for n in nodes.values()) + 300
 
@@ -1378,7 +1397,8 @@ def report() -> None:
     theme_counts = Counter(n["theme_god_id"] for n in nodes.values() if n["theme_god_id"])
     fixed_god_counts = Counter(n["encounter"]["fixed_god_id"] for n in nodes.values()
                                if n["encounter"]["fixed_god_id"])
-    series_counts = Counter(n["encounter"]["series_format"] for n in nodes.values())
+    series_counts = Counter("marathon" if "marathon_rounds" in n["encounter"]
+                            else n["encounter"]["series_format"] for n in nodes.values())
     optional = [n for n in nodes.values() if n["mini_boss_kind"] == "optional"]
     mandatory = [n for n in nodes.values() if n["mini_boss_kind"] == "mandatory"]
     dead_ends = [n for n in nodes.values() if not outgoing[n["id"]]]
@@ -1397,7 +1417,7 @@ def report() -> None:
           f"impasses {len(dead_ends)}")
     print(f"multi-sorties {len(multi_exit)}, 3+ {len(three_way)}, 4+ {len(four_way)}, "
           f"regroupements {len(merges)}")
-    print("decks fixes", len(used_decks))
+    print("decks fixes", sum(bool(n["encounter"]["fixed_deck"]) for n in nodes.values()))
 
 
 def main() -> None:
