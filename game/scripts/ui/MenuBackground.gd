@@ -36,6 +36,10 @@ const NEON_WIDTH_SCALE_STRONG := 3.0
 var neon_primary_color: Color = VIOLET_NEON
 var neon_secondary_color: Color = PINK_NEON
 var neon_tertiary_color: Color = EMBER_NEON
+var refuge_progress := 0.0:
+	set(value):
+		refuge_progress = value
+		queue_redraw()
 
 
 func _ready() -> void:
@@ -210,13 +214,22 @@ func _draw_side_rails_for_room() -> void:
 ## Le cercle se cale sur le portrait du dieu ; les flicks supérieurs suivent le
 ## même décalage pour rester dans l'axe de l'arche.
 func _draw_main_menu() -> void:
-	var center := Vector2(540.0, 850.0)
-	_draw_glow(center, 430.0, neon_primary_color, 0.022)
-	_draw_neon_circle(center, 370.0, neon_primary_color, 3.0)
-	_draw_neon_arc(center, 410.0, PI * 1.08, PI * 1.92, neon_secondary_color, 3.0)
-	_draw_neon_line(Vector2(294.0, 520.0), Vector2(222.0, 414.0), neon_secondary_color)
-	_draw_neon_line(Vector2(786.0, 520.0), Vector2(858.0, 414.0), neon_secondary_color)
+	var ring := refuge_ring()
+	var center := ring.get_center()
+	var factor := ring.size.x / 740.0
+	_draw_glow(center, 430.0 * factor, neon_primary_color, 0.022)
+	_draw_neon_circle(center, 370.0 * factor, neon_primary_color, 3.0)
+	_draw_neon_arc(center, 410.0 * factor, PI * 1.08, PI * 1.92, neon_secondary_color, 3.0)
+	_draw_neon_line(center + Vector2(-246.0, -330.0) * factor,
+		center + Vector2(-318.0, -436.0) * factor, neon_secondary_color)
+	_draw_neon_line(center + Vector2(246.0, -330.0) * factor,
+		center + Vector2(318.0, -436.0) * factor, neon_secondary_color)
 	_draw_corner_marks(neon_primary_color, 56.0, 110.0)
+
+
+func refuge_ring() -> Rect2:
+	return Rect2(Vector2(170.0, 480.0).lerp(Vector2(240.0, 495.0), refuge_progress),
+		Vector2(740.0, 740.0).lerp(Vector2(600.0, 600.0), refuge_progress))
 
 
 func _draw_coin_ritual() -> void:

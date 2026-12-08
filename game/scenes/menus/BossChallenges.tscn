@@ -1,0 +1,75 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/BossChallengesController.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/ui/MenuBackground.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/ui/input/TouchButton.gd" id="3"]
+
+[node name="BossChallenges" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1")
+
+[node name="Background" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("2")
+
+[node name="Content" type="VBoxContainer" parent="." groups=["safe_area_top", "safe_area_bottom"]]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 40.0
+offset_top = 36.0
+offset_right = -40.0
+offset_bottom = -28.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 20
+
+[node name="Header" type="HBoxContainer" parent="Content"]
+layout_mode = 2
+theme_override_constants/separation = 22
+
+[node name="Back" type="Button" parent="Content/Header"]
+custom_minimum_size = Vector2(130, 76)
+layout_mode = 2
+theme_type_variation = &"BackButton"
+theme_override_font_sizes/font_size = 27
+text = "Retour"
+script = ExtResource("3")
+
+[node name="Title" type="Label" parent="Content/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 47
+theme_override_colors/font_color = Color(1, 0.62, 0.53, 1)
+text = "CONTENU ADDITIONNEL"
+autowrap_mode = 2
+
+[node name="Scroll" type="ScrollContainer" parent="Content"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Cards" type="GridContainer" parent="Content/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/h_separation = 18
+theme_override_constants/v_separation = 18
+columns = 2
+
+[node name="Status" type="Label" parent="Content"]
+visible = false
+layout_mode = 2
+theme_override_font_sizes/font_size = 29
+theme_override_colors/font_color = Color(1, 0.71, 0.55, 1)
+horizontal_alignment = 1
+autowrap_mode = 2

@@ -85,6 +85,8 @@ func _prepare_hands(story: Dictionary, match_setup: Dictionary, player_god_id: S
 
 
 func _create_ai(story: Dictionary) -> AIPlayer:
+	if BattleContext.challenge_ai != null:
+		return BattleContext.challenge_ai
 	var plan: Variant = story.get("opponent_plan", [])
 	if plan is Array and not plan.is_empty():
 		return ScriptedAI.new(plan)

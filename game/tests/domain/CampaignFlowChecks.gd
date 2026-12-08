@@ -13,6 +13,7 @@ const EncounterPresenter := preload("res://scripts/ui/campaign/CampaignEncounter
 const SeriesEngineModel := preload("res://scripts/domain/SeriesEngine.gd")
 const SeriesStateModel := preload("res://scripts/domain/SeriesState.gd")
 const SeriesPresenter := preload("res://scripts/ui/result/SeriesResultPresenter.gd")
+const Challenges := preload("res://scripts/application/campaign/BossChallenges.gd")
 const PATH := "user://campaign_flow_checks.json"
 const SERIES_NODE := "r08_m1"
 const RESULT_SERIES_NODE := "r09_m"
@@ -90,6 +91,10 @@ func _test_classic_result_once() -> void:
 
 
 func _test_final_marathon() -> void:
+	var preview_setting := Challenges.preview_enabled()
+	ProjectSettings.set_setting(Challenges.PREVIEW_SETTING, false)
+	_check(not Challenges.available(), "les défis sont verrouillés avant la victoire du marathon")
+	ProjectSettings.set_setting(Challenges.PREVIEW_SETTING, preview_setting)
 	_enter(MARATHON_NODE)
 	var marathon := BattleContext.campaign_marathon
 	_check(marathon != null and marathon.round_count() == 7
@@ -166,6 +171,18 @@ func _test_final_marathon() -> void:
 		and StoryService.is_playing()
 		and StoryService._active_session.sequence_id == "final_marathon_victory",
 		"marathon : la victoire finale accorde les gains et joue la malédiction")
+	_check(result.menu_btn.visible and result.menu_btn.text == "Retour au menu"
+		and not result.level_btn.visible and not result.replay_btn.visible,
+		"marathon : le retour au menu est la seule sortie à la première victoire")
+	ProjectSettings.set_setting(Challenges.PREVIEW_SETTING, false)
+	_check(Challenges.available(), "la victoire du marathon déverrouille les défis hors aperçu")
+	ProjectSettings.set_setting(Challenges.PREVIEW_SETTING, preview_setting)
+	var receipt := BattleContext.last_reward.duplicate(true)
+	BattleContext.last_reward["first_victory"] = false
+	result._refresh_actions()
+	_check(result.level_btn.visible and result.replay_btn.visible,
+		"marathon : les victoires suivantes retrouvent les sorties habituelles")
+	BattleContext.last_reward = receipt
 	_check(int(PlayerData.quests_dict().get("counters", {}).get("series_ft3_wins", 0)) == final_wins + 1,
 		"marathon : une victoire complète fait progresser les quêtes de la finale")
 	await _close_marathon_dialogue()

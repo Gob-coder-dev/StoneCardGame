@@ -78,6 +78,7 @@ Desktop.ini
 # Captures produites par les scènes de validation visuelle.
 /game/tests/_*.png
 /game/tests/_*.png.import
+/game/data/bosses/*.sspolicy
 *.log
 *.tmp
 *.temp

@@ -385,6 +385,26 @@ Les decks se règlent dans `data/campaign/authoring/final_marathon.json`.
 Le générateur les intègre au nœud `final_01`. Les dialogues se trouvent
 dans `data/story/dialogues.json`, sous les identifiants `final_marathon_*`.
 
+### Contenu additionnel
+
+La première victoire du marathon ouvre les six défis de l’accueil. Les
+défis utilisent les decks des six IA spécialisées et se jouent au premier
+à trois victoires. La récompense est symbolique.
+
+Le réglage `beastpact/extra_content/preview` dans `project.godot` permet
+d’inspecter le menu sans terminer la campagne. Il rejoue la révélation
+complète à chaque démarrage, même si les animations sont réduites dans le
+profil, et autorise les politiques du pilote.
+Pour préparer les modèles locaux de prévisualisation, lancer depuis `rl` :
+
+```powershell
+.\.venv311\Scripts\python.exe scripts\export_boss_preview.py
+```
+
+Les fichiers générés dans `game/data/bosses` sont ignorés par Git. Une
+version de diffusion désactive ce réglage et utilise les modèles certifiés
+exportés dans ce même dossier.
+
 ### Dix mini-boss facultatifs et leurs approches
 
 Chaque impasse facultative possède maintenant une chaîne de 2 à 5 niveaux

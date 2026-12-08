@@ -1,0 +1,60 @@
+## Déblocage après le marathon et préparation des duels FT3.
+extends RefCounted
+
+const NeuralBoss := preload("res://scripts/ai/neural/NeuralAI.gd")
+const PREVIEW_SETTING := "beastpact/extra_content/preview"
+const REVEAL_STATE := "extra_content:revealed"
+
+static var preview_seen := false
+
+
+static func preview_enabled() -> bool:
+	return bool(ProjectSettings.get_setting(PREVIEW_SETTING, false))
+
+
+static func unlocked(service: CampaignService) -> bool:
+	return service != null and service.is_ready() and service.is_completed(service.graph().final_node_id)
+
+
+static func available() -> bool:
+	return preview_enabled() or unlocked(CampaignContext.get_service())
+
+
+static func begin(god_id: String) -> String:
+	if not available():
+		return "Remportez le marathon du Pr. Stone pour débloquer ces défis."
+	var god := MonsterLoader.get_god(god_id)
+	if god.is_empty():
+		return "Dieu inconnu."
+	var deck := PlayerData.get_active_deck()
+	if not DeckRules.is_deck_valid(deck, PlayerData.player_god_id):
+		return "Complétez votre deck dans la collection avant de lancer un défi."
+	var path := "res://data/bosses/%s.sspolicy" % god_id
+	if not FileAccess.file_exists(path):
+		return "Le modèle de %s est absent." % god["name"]
+	var policy := NeuralBoss.new(path, not preview_enabled())
+	var boss_deck := policy.deck_for(god_id)
+	if not DeckRules.is_deck_valid(boss_deck, god_id):
+		return "Le modèle de %s est incompatible avec cette version du jeu." % god["name"]
+	var opponent := {
+		"id": "challenge_%s" % god_id,
+		"name": god["name"],
+		"god_id": god_id,
+		"deck": boss_deck,
+		"difficulty_label": "DIFFICULTÉ MAX",
+		"bracket_label": "PUISSANCE DES CARTES MAX",
+	}
+	var session := CampaignModeSession.new()
+	var prepared := session.configure({
+		"mode": GameModeRules.MODE_CLASSIC,
+		"power_tier": CardPowerTierRules.MAX_TIER,
+		"series": SeriesRules.SERIES_FT3,
+	}, {"god_id": PlayerData.player_god_id, "deck": deck}, opponent, randi())
+	if not bool(prepared["ok"]) or not session.confirm_local():
+		return str(prepared.get("reason", "Le défi n’a pas pu être préparé."))
+	BattleContext.clear_campaign_node()
+	BattleContext.select_opponent(opponent)
+	BattleContext.install_mode_session(session)
+	BattleContext.challenge_ai = policy
+	BattleContext.forced_first_player = GameState.PLAYER_NONE
+	return ""

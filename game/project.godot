@@ -39,6 +39,10 @@ SafeArea="*res://scripts/ui/SafeArea.gd"
 InterfaceTheme="*res://scripts/ui/InterfaceTheme.gd"
 MenuNavigation="*res://scripts/ui/MenuNavigation.gd"
 
+[beastpact]
+
+extra_content/preview=true
+
 [display]
 
 window/size/viewport_width=1080

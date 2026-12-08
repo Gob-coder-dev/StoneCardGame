@@ -9,6 +9,7 @@ const Routes := preload("res://scripts/ui/GameRoutes.gd")
 const EncounterPresenter := preload("res://scripts/ui/campaign/CampaignEncounterPresenter.gd")
 const TouchButtonModel := preload("res://scripts/ui/input/TouchButton.gd")
 const SeriesPresenter := preload("res://scripts/ui/result/SeriesResultPresenter.gd")
+const Challenges := preload("res://scripts/application/campaign/BossChallenges.gd")
 
 ## Deux cartes par ligne sur le canevas 1080. Si un nom de niveau dépasse cette
 ## longueur, les noms sont retirés partout plutôt que tronqués inégalement.
@@ -60,6 +61,7 @@ var scene_changer: Callable = Callable()
 var victory_dialogue_beat := VICTORY_DIALOGUE_BEAT
 
 var _campaign := false
+var _challenge := false
 var _player_name := ""
 var _opponent_name := ""
 ## État public de la série de campagne et sa vue d'affichage. Vides hors FT2/FT3.
@@ -78,9 +80,10 @@ func _ready() -> void:
 	abandon_btn.add_theme_color_override("font_color", ABANDON_TEXT_COLOR)
 
 	_campaign = BattleContext.has_campaign_node()
+	_challenge = BattleContext.challenge_ai != null
 	_player_name = PlayerData.player_name
 	_opponent_name = UIFormat.campaign_combatant_name(BattleContext.current_opponent())
-	_series = BattleContext.campaign_series_state() if _campaign else {}
+	_series = BattleContext.campaign_series_state() if _campaign or _challenge else {}
 	_series_view = _build_series_view()
 	_apply_outcome()
 	_apply_campaign_copy()
@@ -133,11 +136,14 @@ func _build_series_view() -> Dictionary:
 		}
 	if not SeriesPresenter.is_series(_series):
 		return {}
-	return SeriesPresenter.view(_series, {
+	var view := SeriesPresenter.view(_series, {
 		"winner": BattleContext.last_winner,
 		"score_one": BattleContext.last_score_human,
 		"score_two": BattleContext.last_score_ai,
 	}, GameState.PLAYER_ONE, _player_name, _opponent_name)
+	if _challenge and bool(view.get("local_won", false)):
+		view["note"] = "L’HONNEUR ET LA GLOIRE"
+	return view
 
 
 ## Verdict, cadre de série, score de manche et décor suivent le même vainqueur :
@@ -187,7 +193,7 @@ func _apply_background(winner: int) -> void:
 
 ## Une manche intermédiaire de série ne doit jamais jouer le verdict final.
 func _play_result_sound(winner: int) -> void:
-	if _campaign and BattleContext.campaign_series_pending():
+	if (_campaign or _challenge) and BattleContext.campaign_series_pending():
 		match winner:
 			GameState.PLAYER_HUMAN:
 				Audio.play_jingle(AudioCatalog.SFX_ROUND_WON)
@@ -284,6 +290,9 @@ func _add_unlock_message(unlock: Dictionary) -> void:
 
 ## Les résultats de campagne donnent accès à la carte et à une nouvelle tentative.
 func _apply_campaign_copy() -> void:
+	if _challenge:
+		level_btn.text = "Retour aux défis"
+		return
 	if not _campaign:
 		return
 	replay_btn.text = "Rejouer"
@@ -318,17 +327,22 @@ func _on_back_requested() -> void:
 
 ## Une série en cours propose la manche suivante et l'abandon.
 func _refresh_actions() -> void:
-	var mid_series := _campaign and _series_active()
+	var mid_series := _series_active()
+	var first_final_victory := _campaign and BattleContext.campaign_marathon != null \
+		and BattleContext.last_result_saved and BattleContext.campaign_victory_confirmed() \
+		and bool(BattleContext.last_reward.get("first_victory", false))
 	next_btn.text = "Manche suivante"
 	if mid_series and BattleContext.campaign_marathon != null \
 			and BattleContext.last_winner == GameState.PLAYER_NONE:
 		next_btn.text = "Rejouer la manche"
 	next_btn.visible = mid_series and BattleContext.last_result_saved
-	replay_btn.visible = not mid_series
+	replay_btn.visible = not mid_series and not first_final_victory
 	replay_btn.disabled = not BattleContext.last_result_saved
 	abandon_btn.visible = mid_series
-	level_btn.visible = not mid_series
+	level_btn.visible = not mid_series and not first_final_victory
 	menu_btn.visible = not mid_series
+	if first_final_victory:
+		menu_btn.text = "Retour au menu"
 
 
 ## Une série est active tant qu'elle n'est pas terminée : c'est la seule
@@ -386,7 +400,7 @@ func _on_retry_save() -> void:
 
 
 func _on_next_level() -> void:
-	if _campaign:
+	if _campaign or _challenge:
 		if not BattleContext.campaign_series_pending():
 			return
 		var prepared := BattleContext.prepare_next_mode_round()
@@ -527,6 +541,13 @@ func _on_next_level_pressed(node_id: String) -> void:
 func _on_replay() -> void:
 	## Une revanche commence par un nouveau tirage au sort.
 	BattleContext.forced_first_player = 0
+	if _challenge:
+		var problem := Challenges.begin(BattleContext.effective_opponent_god_id())
+		if problem != "":
+			_show_action_error(problem)
+			return
+		Routes.go(get_tree(), Routes.PRE_BATTLE)
+		return
 	if _campaign:
 		var replay := CampaignContext.replay_current()
 		if not bool(replay.get("ok", false)):
@@ -540,6 +561,10 @@ func _on_replay() -> void:
 
 ## Le choix d'un autre niveau passe par la carte de campagne.
 func _on_level_select() -> void:
+	if _challenge:
+		BattleContext.clear_campaign_node()
+		Routes.go(get_tree(), Routes.BOSS_CHALLENGES)
+		return
 	if _campaign:
 		CampaignContext.focus_node_id = BattleContext.campaign_node_id
 		Routes.go(get_tree(), Routes.CAMPAIGN_MAP)
@@ -548,6 +573,8 @@ func _on_level_select() -> void:
 
 
 func _on_menu() -> void:
+	if _challenge:
+		BattleContext.clear_campaign_node()
 	Routes.go(get_tree(), Routes.MAIN_MENU)
 
 

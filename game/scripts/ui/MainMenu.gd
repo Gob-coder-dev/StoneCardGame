@@ -4,6 +4,8 @@ extends Control
 const Routes := preload("res://scripts/ui/GameRoutes.gd")
 const GodIdentityModel := preload("res://scripts/data/GodIdentity.gd")
 const FocusScope := preload("res://scripts/ui/input/FocusScope.gd")
+const Challenges := preload("res://scripts/application/campaign/BossChallenges.gd")
+const Reveal := preload("res://scripts/ui/ExtraContentReveal.gd")
 
 ## Destination de chaque mode, après validation du deck.
 const MODE_SCENES: Dictionary = {
@@ -16,19 +18,19 @@ const DECK_WARNING: String = "VEUILLEZ COMPLÉTER VOTRE DECK"
 @onready var mode_buttons: HBoxContainer = $Content/Hero/Identity/ModeButtons
 @onready var campaign_button: Button = $Content/Hero/Identity/ModeButtons/CampaignButton
 @onready var pvp_button: Button = $Content/Hero/Identity/ModeButtons/PvpButton
-@onready var deck_status: Label = $Content/Hero/Identity/DeckStatus
+@onready var deck_status: Label = $Content/Hero/Identity/SummarySlot/Summary/DeckStatus
 @onready var recovery_notice: Label = $Content/Hero/Identity/RecoveryNotice
 @onready var background: MenuBackground = $Background
 @onready var portrait_area: Control = $Content/Hero/PortraitArea
 @onready var emblem: Control = $Content/Hero/PortraitArea/Emblem
 @onready var identity_panel: Control = $Content/Hero/Identity
+@onready var summary_slot: Control = $Content/Hero/Identity/SummarySlot
+@onready var summary: VBoxContainer = $Content/Hero/Identity/SummarySlot/Summary
+@onready var extra_content: Reveal = $Content/Hero/Identity/ExtraContent
 @onready var god_portrait: TextureRect = $Content/Hero/PortraitArea/Emblem/GodPortrait
-@onready var god_name: Label = $Content/Hero/Identity/GodName
-@onready var god_title: Label = $Content/Hero/Identity/GodTitle
-@onready var god_family: Label = $Content/Hero/Identity/GodFamily
-@onready var art_warmup: VBoxContainer = $Content/Hero/Identity/ArtWarmup
-@onready var art_warmup_label: Label = $Content/Hero/Identity/ArtWarmup/Label
-@onready var art_warmup_bar: ProgressBar = $Content/Hero/Identity/ArtWarmup/Progress
+@onready var god_name: Label = $Content/Hero/Identity/SummarySlot/Summary/GodName
+@onready var god_title: Label = $Content/Hero/Identity/SummarySlot/Summary/GodTitle
+@onready var god_family: Label = $Content/Hero/Identity/SummarySlot/Summary/GodFamily
 @onready var deck_warning_overlay: Control = $DeckWarningOverlay
 @onready var deck_warning_message: Label = \
 	$DeckWarningOverlay/Center/Panel/Content/Message
@@ -44,26 +46,24 @@ const DECK_WARNING: String = "VEUILLEZ COMPLÉTER VOTRE DECK"
 ## changer de scène. Vide en jeu, la scène est alors ouverte normalement.
 var scene_changer: Callable = Callable()
 var _warning_focus := FocusScope.new()
+var _revealing := false
 
 
 func _ready() -> void:
 	profile_button.pressed.connect(_on_profile_pressed)
 	campaign_button.pressed.connect(_on_mode_pressed.bind("campaign"))
 	pvp_button.pressed.connect(_on_mode_pressed.bind("pvp"))
+	extra_content.button.pressed.connect(_open_challenges)
+	summary.minimum_size_changed.connect(_fit_summary)
 	complete_deck_button.pressed.connect(_open_collection)
 	close_warning_button.pressed.connect(_close_deck_warning)
-	CardArtCache.warmup_progress.connect(_on_art_warmup_progress)
-	CardArtCache.warmup_finished.connect(_on_art_warmup_finished)
-	portrait_area.offset_bottom = -UITheme.HOME_IDENTITY_HEIGHT
-	identity_panel.offset_top = -UITheme.HOME_IDENTITY_HEIGHT - UITheme.HOME_IDENTITY_LIFT
-	identity_panel.offset_bottom = -UITheme.HOME_IDENTITY_LIFT
 	portrait_area.resized.connect(_fit_portrait)
 	settings.setup(settings_button)
 	_fit_portrait.call_deferred()
 	_refresh()
 	CardArtCache.preload_god_portraits()
 	_register_story_anchors()
-	_start_story_onboarding.call_deferred()
+	_activate_home.call_deferred()
 
 
 ## Les ancres sont des vrais Controls de l'accueil : le spotlight ne dessine
@@ -88,11 +88,66 @@ func _start_story_onboarding() -> void:
 func menu_page_activated() -> void:
 	_refresh()
 	_register_story_anchors()
+	_activate_home()
+
+
+func _activate_home() -> void:
+	if get_meta("menu_preview", false) or _revealing:
+		return
+	if Challenges.available() and get_tree().current_scene == self:
+		var service := CampaignContext.get_service()
+		var new_unlock := _new_challenge_unlock(service)
+		var preview := _challenge_preview_pending()
+		if new_unlock or preview:
+			var reduced := Accessibility.reduced_motion and not preview
+			Challenges.preview_seen = true
+			_revealing = true
+			var focus := get_viewport().gui_get_focus_owner()
+			if focus != null:
+				focus.release_focus()
+			if not reduced:
+				await get_tree().create_timer(Reveal.INTACT_TIME).timeout
+				if not is_inside_tree():
+					return
+			_reserve_extra_space(true)
+			if reduced:
+				_fit_refuge(1.0)
+			else:
+				create_tween().tween_method(_fit_refuge, 0.0, 1.0, Reveal.RISE_TIME) \
+					.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+			await extra_content.play(summary, Reveal.HEIGHT + 8.0, reduced)
+			_revealing = false
+			if new_unlock:
+				service.mark_story_state(Challenges.REVEAL_STATE)
 	_start_story_onboarding()
 
 
 func menu_swipe_allowed() -> bool:
-	return not deck_warning_overlay.visible and not settings.is_open()
+	return not _revealing and not deck_warning_overlay.visible and not settings.is_open()
+
+
+func _new_challenge_unlock(service: CampaignService) -> bool:
+	return Challenges.unlocked(service) and not service.story_state(Challenges.REVEAL_STATE)
+
+
+func _challenge_preview_pending() -> bool:
+	return Challenges.preview_enabled() and not Challenges.preview_seen
+
+
+func _reserve_extra_space(show_extra: bool) -> void:
+	extra_content.visible = show_extra
+	var reserved := UITheme.HOME_IDENTITY_HEIGHT + (Reveal.HEIGHT + 8.0 if show_extra else 0.0)
+	identity_panel.offset_top = -reserved - UITheme.HOME_IDENTITY_LIFT
+	identity_panel.offset_bottom = -UITheme.HOME_IDENTITY_LIFT
+
+
+func _fit_refuge(progress: float) -> void:
+	background.refuge_progress = progress
+	portrait_area.offset_bottom = -UITheme.HOME_IDENTITY_HEIGHT - (Reveal.HEIGHT + 24.0) * progress
+
+
+func _fit_summary() -> void:
+	summary_slot.custom_minimum_size.y = summary.get_combined_minimum_size().y
 
 
 func _fit_portrait() -> void:
@@ -115,14 +170,16 @@ func _refresh() -> void:
 	god_family.add_theme_color_override("font_color", Color(str(identity.get("color", "#e9e1d1"))))
 	god_title.add_theme_color_override("font_color", UITheme.COL_TEXT_DIM)
 	_restore_deck_status()
+	_fit_summary()
+	var show_extra := Challenges.available() and not _challenge_preview_pending() \
+		and not _new_challenge_unlock(CampaignContext.get_service())
+	_reserve_extra_space(show_extra)
+	_fit_refuge(1.0 if show_extra else 0.0)
 	recovery_notice.text = PlayerData.profile_load_notice
 	recovery_notice.visible = not recovery_notice.text.is_empty()
 	recovery_notice.add_theme_color_override("font_color", UITheme.COL_WARNING)
-	var deck := PlayerData.get_active_deck()
 	if not get_meta("menu_preview", false):
-		CardArtCache.activate_god(PlayerData.player_god_id, 1, deck)
-	var progress := CardArtCache.progress_for_god(PlayerData.player_god_id)
-	_on_art_warmup_progress(PlayerData.player_god_id, progress.x, progress.y)
+		CardArtCache.activate_god(PlayerData.player_god_id, 1, PlayerData.get_active_deck())
 
 
 ## État normal du deck : texte recalculé depuis le profil, jamais depuis une
@@ -182,7 +239,9 @@ func _open_collection() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if deck_warning_overlay != null and deck_warning_overlay.is_visible_in_tree():
+	if _revealing:
+		get_viewport().set_input_as_handled()
+	elif deck_warning_overlay != null and deck_warning_overlay.is_visible_in_tree():
 		_warning_focus.handle(event, [complete_deck_button, close_warning_button], get_viewport())
 	elif is_visible_in_tree() and not get_meta("menu_preview", false) \
 			and get_viewport().gui_get_focus_owner() == null and FocusScope.navigation_step(event) != 0:
@@ -200,25 +259,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
-func _on_art_warmup_progress(god_id: String, loaded: int, total: int) -> void:
-	if god_id != PlayerData.player_god_id:
-		return
-	art_warmup.visible = total > 0 and loaded < total
-	art_warmup_bar.max_value = maxi(1, total)
-	art_warmup_bar.value = loaded
-	art_warmup_label.text = "PRÉPARATION DES ILLUSTRATIONS  %d/%d" % [loaded, total]
-
-
-func _on_art_warmup_finished(god_id: String) -> void:
-	if god_id == PlayerData.player_god_id:
-		art_warmup.visible = false
-
-
 func _notification(what: int) -> void:
 	# Le retour Android quitte l'application depuis l'accueil ; les autres
 	# écrans l'interceptent avant d'arriver ici.
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
-		if get_meta("menu_preview", false):
+		if get_meta("menu_preview", false) or _revealing:
 			return
 		if MenuNavigation.cancel_for_back():
 			return
@@ -230,3 +275,8 @@ func _notification(what: int) -> void:
 
 func _on_profile_pressed() -> void:
 	Routes.go(get_tree(), Routes.STATS)
+
+
+func _open_challenges() -> void:
+	if not _revealing:
+		Routes.go_with_override(get_tree(), scene_changer, Routes.BOSS_CHALLENGES)

@@ -11,11 +11,15 @@ var _loaded := false
 var _fallback := ProfileAIModel.new(Profile.new({"precision": 1.0, "anticipation": true}))
 
 
-func _init(path: String) -> void:
-	var error := _policy.load_file(path)
-	_loaded = error == OK
-	if not _loaded:
-		push_error("NeuralAI: politique absente ou incompatible (%s): %s" % [error_string(error), path])
+func _init(path: String, require_validated: bool = true) -> void:
+	_loaded = _policy.load_file(path, require_validated) == OK
+
+
+func deck_for(god_id: String) -> Array:
+	if not _loaded or str(_policy.metadata.get("god", "")) != god_id:
+		return []
+	var deck: Variant = _policy.metadata.get("deck")
+	return deck.duplicate() if deck is Array else []
 
 
 func start_search(state: GameState) -> MoveSearch:

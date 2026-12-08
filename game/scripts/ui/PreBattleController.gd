@@ -269,6 +269,11 @@ func _go_back() -> void:
 		return
 	if BattleContext.campaign_marathon != null and StoryService.is_playing():
 		return
+	if BattleContext.challenge_ai != null:
+		_leaving = true
+		BattleContext.clear_campaign_node()
+		Routes.go(get_tree(), Routes.BOSS_CHALLENGES)
+		return
 	if BattleContext.has_campaign_node():
 		BattleContext.clear_campaign_node()
 		Routes.go(get_tree(), Routes.CAMPAIGN_MAP)

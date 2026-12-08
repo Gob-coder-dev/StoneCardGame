@@ -26,6 +26,7 @@ var last_save_error: Error = OK
 ## Préparation optionnelle d'un mode de campagne. Les loadouts restent
 ## transitoires et ne modifient jamais le profil permanent du joueur.
 var campaign_mode_session: CampaignModeSession = null
+var challenge_ai: AIPlayer = null
 var campaign_marathon: MarathonSession = null
 var player_loadout: GameLoadout = null
 var opponent_loadout: GameLoadout = null
@@ -226,6 +227,7 @@ func effective_opponent_deck() -> Array:
 
 func clear_mode_session() -> void:
 	campaign_mode_session = null
+	challenge_ai = null
 	campaign_marathon = null
 	player_loadout = null
 	opponent_loadout = null
