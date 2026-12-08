@@ -366,27 +366,20 @@ class VectorTacticalEvaluator:
         miasma = self.workspace.view("miasma", batch)
         miasma.fill(0)
         if active_aura.any():
-            axial = (active_aura > 1).any()
-            if axial:
-                # Existing waves reach only their recorded targets and lose
-                # all targets when their source is captured.
-                wave_targets = np.asarray(
-                    [
-                        [cell.stone.miasma_targets if cell.stone else 0 for cell in state.board]
-                        for state in states
-                    ],
-                    dtype=np.int32,
-                )
-                keep_wave = owners_after == owners[:, None, None, :]
-                new_source = ACTION_CELLS[None, :, None, None] == np.arange(BOARD_CELLS)
+            targets_at_cast = np.asarray(
+                [
+                    [cell.stone.miasma_targets if cell.stone else 0 for cell in state.board]
+                    for state in states
+                ],
+                dtype=np.int32,
+            )
+            keep_targets = owners_after == owners[:, None, None, :]
+            new_source = ACTION_CELLS[None, :, None, None] == np.arange(BOARD_CELLS)
             for target in range(BOARD_CELLS):
                 covers_target = AURA_REACH[active_aura, np.arange(BOARD_CELLS), target]
-                if axial:
-                    marked = ((wave_targets >> target) & 1).astype(bool)[:, None, None, :]
-                    new_target = (owners[:, target] != 0)[:, None, None, None]
-                    covers_target &= (
-                        (active_aura == 1) | (marked & keep_wave) | (new_source & new_target)
-                    )
+                marked = ((targets_at_cast >> target) & 1).astype(bool)[:, None, None, :]
+                new_target = (owners[:, target] != 0)[:, None, None, None]
+                covers_target &= (marked & keep_targets) | (new_source & new_target)
                 miasma[..., target] = np.sum(
                     covers_target & (owners_after != owners_after[..., target, None]),
                     axis=-1,

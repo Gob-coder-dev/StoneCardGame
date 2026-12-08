@@ -15,7 +15,7 @@
       "name": "Nérava",
       "family_name": "Les Flétris",
       "color": "#9b6bc7",
-      "description": "Les Miasmes retirent 1 de force par face aux ennemis dans leur zone : les cases voisines, la rangée ou la colonne, selon la carte.",
+      "description": "À la pose, les Miasmes retirent 1 de force par face aux ennemis déjà présents sur les cases voisines, la rangée ou la colonne, selon la carte.",
       "title": "la Mère des Fièvres",
       "asset": "res://assets/gods/nerava.png"
     },

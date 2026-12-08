@@ -37,19 +37,15 @@ func _test_weakening() -> void:
 	_check(winning_result["captures"].size() == 1 and winning_duel.get_cell(1, 2)["owner"] == GameState.PLAYER_HUMAN
 		and captured_neighbor.miasma_weakness == 0, "le Miasme épargne une voisine que le coup vient de capturer")
 
-	_test_miasma_aura()
+	_test_adjacent_miasma_targets()
 	_test_axis_auras()
 
 
-## Le Miasme est une aura : il touche aussi les cartes posées plus tard, se
-## cumule et disparaît quand sa pierre passe chez un autre dieu.
-func _test_miasma_aura() -> void:
+func _test_adjacent_miasma_targets() -> void:
 	var later := _state_with_hands(["fx_plain"], ["fx_attack2"])
 	later.human_god_id = "nerava"
 	later.ai_god_id = "kharun"
 	_force_instance(later, 1, 1, "fx_miasma_guard", GameState.PLAYER_HUMAN)
-	# fx_attack2 (2 lames à droite) contre une défense de 1 : la capture n'a lieu
-	# que si la carte posée frappe avant de subir l'aura (sinon 1 contre 1).
 	var arrival := CombatResolverModel.apply_move(later, 1, 0, "fx_attack2", GameState.PLAYER_AI)
 	var newcomer: BattleMonsterModel = later.get_cell(1, 0)["monster"]
 	_check(arrival["captures"].size() == 1 and later.get_cell(1, 1)["owner"] == GameState.PLAYER_AI,
@@ -57,44 +53,40 @@ func _test_miasma_aura() -> void:
 	_check(newcomer.miasma_weakness == 0,
 		"un Miasme capturé par un autre dieu n'affaiblit pas son nouveau voisin")
 
-	var placed_next := _state_with_hands(["fx_plain"], ["fx_plain"])
+	var placed_next := _state_with_hands(["fx_miasma_nerava"], ["fx_ranged_target"])
 	placed_next.human_god_id = "nerava"
 	placed_next.ai_god_id = "kharun"
-	_force_instance(placed_next, 1, 1, "fx_miasma_nerava", GameState.PLAYER_HUMAN)
-	_force_instance(placed_next, 1, 3, "fx_miasma_nerava", GameState.PLAYER_HUMAN)
-	var between := CombatResolverModel.apply_move(placed_next, 1, 2, "fx_plain", GameState.PLAYER_AI)
-	var squeezed: BattleMonsterModel = placed_next.get_cell(1, 2)["monster"]
-	_check(between["captures"].size() == 2 and squeezed.miasma_weakness == 0,
-		"une carte qui capture les pierres Miasme voisines ne subit pas leur aura")
+	_force_instance(placed_next, 1, 2, "fx_wall", GameState.PLAYER_AI)
+	CombatResolverModel.apply_move(placed_next, 1, 1, "fx_miasma_nerava", GameState.PLAYER_HUMAN)
+	var entry := CombatResolverModel.apply_move(placed_next, 0, 1, "fx_ranged_target", GameState.PLAYER_AI)
+	_check(entry["effects"].is_empty()
+		and placed_next.get_cell(0, 1)["monster"].miasma_weakness == 0
+		and placed_next.get_cell(1, 2)["monster"].miasma_weakness == 1,
+		"un voisin posé plus tard reste indemne et la cible initiale conserve son malus")
 
-	var cumulative := _state_with_hands(["fx_plain"], ["fx_wall"])
+	var cumulative := _state_with_hands(["fx_miasma_nerava", "fx_miasma_nerava"], ["fx_attack2"])
 	cumulative.human_god_id = "nerava"
-	cumulative.ai_god_id = "kharun"
-	# Les deux gardes résistent au mur posé entre elles, qui reste donc adverse.
-	_force_instance(cumulative, 1, 1, "fx_miasma_guard", GameState.PLAYER_HUMAN)
-	_force_instance(cumulative, 1, 3, "fx_miasma_guard", GameState.PLAYER_HUMAN)
-	_force_instance(cumulative, 0, 1, "fx_strong_wall", GameState.PLAYER_HUMAN)
-	var walled := CombatResolverModel.apply_move(cumulative, 1, 2, "fx_wall", GameState.PLAYER_AI)
-	var wall: BattleMonsterModel = cumulative.get_cell(1, 2)["monster"]
-	var weaken_events := 0
-	for event in walled["effects"]:
-		if event.get("type", "") == CombatEvents.WEAKEN:
-			weaken_events += 1
-	_check(wall.miasma_weakness == 2 and wall.attack("left") == 0 and wall.defense("left") == 1,
-		"deux pierres Miasme voisines retirent 2 de force, sans toucher les boucliers")
-	_check(weaken_events == 1 and walled["effects"][0].get("weakness_after", -1) == 2,
-		"la carte posée reçoit un seul événement avec son malus total")
-
-	# Capturer la pierre Miasme (1,1) pour le camp IA éteint son aura.
-	cumulative.get_cell(1, 1)["owner"] = GameState.PLAYER_AI
-	var relief := WeaknessSystemModel.update_miasma(cumulative, 1, 1)
-	_check(wall.miasma_weakness == 1 and relief.size() == 1
-		and relief[0].get("type", "") == CombatEvents.WEAKNESS_EXPIRED,
-		"une pierre Miasme capturée par un autre dieu perd son aura et soulage sa voisine")
 	cumulative.ai_god_id = "nerava"
-	WeaknessSystemModel.update_miasma(cumulative, 1, 1)
-	_check(cumulative.get_cell(0, 1)["monster"].miasma_weakness == 1,
-		"chez un adversaire du même dieu, le Miasme capturé agit pour son nouveau camp")
+	_force_instance(cumulative, 1, 2, "fx_wall", GameState.PLAYER_AI)
+	_force_instance(cumulative, 0, 1, "fx_strong_wall", GameState.PLAYER_HUMAN)
+	CombatResolverModel.apply_move(cumulative, 1, 1, "fx_miasma_nerava", GameState.PLAYER_HUMAN)
+	var second := CombatResolverModel.apply_move(cumulative, 1, 3, "fx_miasma_nerava", GameState.PLAYER_HUMAN)
+	var wall: BattleMonsterModel = cumulative.get_cell(1, 2)["monster"]
+	var second_cast: Array = second["placement"]["pre_attack_effects"]
+	_check(wall.miasma_weakness == 2 and wall.attack("left") == 0 and wall.defense("left") == 1,
+		"deux Miasmes lancés sur la même cible cumulent leurs malus et laissent les boucliers actifs")
+	_check(second_cast.size() == 1 and second_cast[0].get("weakness_after", -1) == 2,
+		"la seconde pose produit un seul événement pour la cible")
+
+	var capture := CombatResolverModel.apply_move(cumulative, 1, 0, "fx_attack2", GameState.PLAYER_AI)
+	_check(capture["captures"].size() == 1 and wall.miasma_weakness == 1
+		and cumulative.get_cell(0, 1)["monster"].miasma_weakness == 0,
+		"le Miasme capturé par le même dieu perd ses cibles sans se déclencher à nouveau")
+	cumulative.get_cell(1, 2)["owner"] = GameState.PLAYER_HUMAN
+	WeaknessSystemModel.update_miasma(cumulative, 1, 2)
+	cumulative.get_cell(1, 2)["owner"] = GameState.PLAYER_AI
+	WeaknessSystemModel.update_miasma(cumulative, 1, 2)
+	_check(wall.miasma_weakness == 0, "la cible libérée reste indemne si elle redevient adverse")
 
 
 func _test_axis_auras() -> void:

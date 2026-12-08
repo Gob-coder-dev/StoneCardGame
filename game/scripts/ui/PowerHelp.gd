@@ -24,7 +24,7 @@ const ENTRIES := {
 	"weaken_row": ["Miasme de rangée", "À la pose, les ennemis déjà présents sur la même rangée" + MIASMA_AXIS_RULE],
 	"weaken_column": ["Miasme de colonne", "À la pose, les ennemis déjà présents sur la même colonne" + MIASMA_AXIS_RULE],
 	"weaken_adjacent": ["Miasme",
-		"Lorsque tu poses ce monstre dans le camp de Nérava, les ennemis voisins perdent 1 de force par face avant l’attaque. Les auras se cumulent. Un adversaire qui pose une carte à côté d’un Miasme attaque d’abord, puis subit le malus."],
+		"À la pose, les ennemis déjà présents sur les cases voisines perdent 1 de force par face avant l’attaque. Les Miasmes se cumulent. Le malus dure tant que la source reste dans son camp et que la cible reste adverse. Les cartes posées ensuite restent indemnes."],
 	"shield": ["Bouclier",
 		"Chaque bouclier coûte {shield_cost} point et ajoute 1 en défense sur sa face. Avec 2 lames et 1 bouclier, la face attaque à 2 et défend à 3."],
 	"long": ["Horizon · Lames longues",

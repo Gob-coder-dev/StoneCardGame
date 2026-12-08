@@ -12,7 +12,7 @@
     "initial": [[0,1,"avortons_des_caves_n2",2],[1,0,"avortons_des_caves_n3",2],[2,1,"avortons_des_caves_n1",2]],
     "moves": [
       [1,1,"clochelet_malade_n1",{"hits":[[1,0,1,2,false]],"events":["weaken"],"miasma":[[0,1,1],[1,0,1],[2,1,1]]}],
-      [1,2,"rampant_des_fosses_n1",{"hits":[],"events":["weaken"],"miasma":[[1,2,1]],"owners":[[1,1,1]]}]
+      [1,2,"rampant_des_fosses_n1",{"hits":[],"miasma":[[1,2,0],[1,0,1]],"owners":[[1,1,1]]}]
     ],
     "zoom": 0.86
   }

@@ -670,16 +670,15 @@ class FastSimulator:
             if not kind:
                 continue
             kinds[index] = kind
-            new_wave = kind > 1 and skip_new_monster and index == source_index
+            new_cast = skip_new_monster and index == source_index
             for target in WEAKNESS_TARGETS[kind - 1][index]:
                 owner = state.board[target].owner
                 if owner in (PLAYER_NONE, cell.owner):
-                    if kind > 1:
-                        cell.stone.miasma_targets &= ~(1 << target)
+                    cell.stone.miasma_targets &= ~(1 << target)
                     continue
-                if new_wave:
+                if new_cast:
                     cell.stone.miasma_targets |= 1 << target
-                if kind > 1 and not cell.stone.miasma_targets & (1 << target):
+                if not cell.stone.miasma_targets & (1 << target):
                     continue
                 strength[target] += 1
                 if origins[target] < 0 or index == source_index:

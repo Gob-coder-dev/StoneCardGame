@@ -20,9 +20,9 @@ var shields: Dictionary = {}
 var swarm_blades: Dictionary = {}
 ## Faces déjà attribuées, par identifiant de l'instance qui donne les lames.
 var swarm_placements: Dictionary = {}
-## Malus des auras adjacentes et des vagues déjà reçues.
+## Malus des Miasmes déjà reçus.
 var miasma_weakness: int = 0
-## Cases adverses touchées à la pose par cette source axiale.
+## Cases adverses touchées à la pose par cette source.
 var miasma_targets: int = 0
 var temporary_weakness: int = 0
 var temporary_weakness_owner: int = 0

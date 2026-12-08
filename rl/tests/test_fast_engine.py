@@ -14,6 +14,37 @@ from samstone_rl.fast_engine.preview import PreviewRandom, preview_seed
 from samstone_rl.fast_engine.state import BattleStone, Cell, FastState
 
 
+def test_adjacent_miasma_only_marks_enemies_present_at_cast():
+    from samstone_rl.batch_engine.catalog import NumericStoneCatalog
+    from samstone_rl.batch_engine.encoding import DirectStateEncoder
+    from samstone_rl.vector_engine.tactical import VectorTacticalEvaluator
+
+    simulator = FastSimulator()
+    state = FastState(simulator.catalog, gods={1: "nerava", 2: "kharun"})
+    simulator.state = state
+    state.hands = {1: ["porte_fievre_n1"], 2: ["avortons_des_caves_n1"]}
+    target_id = "avortons_des_caves_n2"
+    target = BattleStone.from_definition(target_id, simulator.catalog.definition(target_id), 1)
+    state.board[6] = Cell(stone_id=target_id, stone=target, owner=2, placed_by=2)
+    state.next_instance_id = 2
+    state.empty_playable_cells -= 1
+
+    cast = simulator.apply_move(state, 1, 1, "porte_fievre_n1", 1)
+    hit = cast["attacks"][0]["hits"][0]
+    assert (hit["attack"], hit["defense"], hit["success"]) == (1, 1, False)
+    assert target.miasma_weakness == 1
+
+    state.current_player = 2
+    numeric = NumericStoneCatalog.from_catalog(simulator.catalog)
+    mask = DirectStateEncoder(numeric).action_mask(state, 2)
+    vector = VectorTacticalEvaluator(numeric).evaluate([simulator], [2], mask[None, :])
+    assert vector[0, 1] == pytest.approx(simulator.tactical_action_scores(2)[1])
+
+    arrival = simulator.apply_move(state, 0, 1, "avortons_des_caves_n1", 2)
+    assert not arrival["effects"] and state.board[1].stone.miasma_weakness == 0
+    assert target.miasma_weakness == 1
+
+
 def test_swarm_capture_keeps_existing_faces_and_retracts_only_lost_donor():
     simulator = FastSimulator()
     state = FastState(simulator.catalog, gods={1: "sylkha", 2: "kharun"})

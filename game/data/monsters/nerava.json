@@ -12,7 +12,7 @@
                          "effects":  [
                                          "weaken_adjacent"
                                      ],
-                         "power_text":  "Miasme : les ennemis voisins perdent 1 de force par face dès la pose du Miasme. Une carte posée à côté attaque avant de subir le malus.",
+                         "power_text":  "À la pose, les ennemis voisins déjà présents perdent 1 de force par face avant l’attaque. Les cartes posées plus tard restent indemnes.",
                          "levels":  [
                                         {
                                             "id":  "porte_fievre_n1",
@@ -120,7 +120,7 @@
                          "effects":  [
                                          "weaken_adjacent"
                                      ],
-                         "power_text":  "Miasme : les ennemis voisins perdent 1 de force par face dès la pose du Miasme. Une carte posée à côté attaque avant de subir le malus.",
+                         "power_text":  "À la pose, les ennemis voisins déjà présents perdent 1 de force par face avant l’attaque. Les cartes posées plus tard restent indemnes.",
                          "levels":  [
                                         {
                                             "id":  "clochelet_malade_n1",
@@ -228,7 +228,7 @@
                          "effects":  [
                                          "weaken_adjacent"
                                      ],
-                         "power_text":  "Miasme : les ennemis voisins perdent 1 de force par face dès la pose du Miasme. Une carte posée à côté attaque avant de subir le malus.",
+                         "power_text":  "À la pose, les ennemis voisins déjà présents perdent 1 de force par face avant l’attaque. Les cartes posées plus tard restent indemnes.",
                          "levels":  [
                                         {
                                             "id":  "veuve_des_spores_n1",
@@ -272,7 +272,7 @@
                          "effects":  [
                                          "weaken_adjacent"
                                      ],
-                         "power_text":  "Miasme : les ennemis voisins perdent 1 de force par face dès la pose du Miasme. Une carte posée à côté attaque avant de subir le malus.",
+                         "power_text":  "À la pose, les ennemis voisins déjà présents perdent 1 de force par face avant l’attaque. Les cartes posées plus tard restent indemnes.",
                          "levels":  [
                                         {
                                             "id":  "sonneur_pestifere_n1",
@@ -404,7 +404,7 @@
                          "effects":  [
                                          "weaken_adjacent"
                                      ],
-                         "power_text":  "Miasme : les ennemis voisins perdent 1 de force par face dès la pose du Miasme. Une carte posée à côté attaque avant de subir le malus.",
+                         "power_text":  "À la pose, les ennemis voisins déjà présents perdent 1 de force par face avant l’attaque. Les cartes posées plus tard restent indemnes.",
                          "levels":  [
                                         {
                                             "id":  "le_porte_cercueil_n1",
@@ -472,7 +472,7 @@
                          "effects":  [
                                          "weaken_adjacent"
                                      ],
-                         "power_text":  "Miasme : les ennemis voisins perdent 1 de force par face dès la pose du Miasme. Une carte posée à côté attaque avant de subir le malus.",
+                         "power_text":  "À la pose, les ennemis voisins déjà présents perdent 1 de force par face avant l’attaque. Les cartes posées plus tard restent indemnes.",
                          "levels":  [
                                         {
                                             "id":  "la_cathedrale_malade_n1",

@@ -383,6 +383,7 @@ CombatResolver.place_monster()
   │    ├─ RandomBladeEffect.resolve()
   │    └─ CoinFlipEffect.resolve()
   ├─ insertion sur le plateau et retrait de la main
+  ├─ WeaknessSystem.update_miasma()              Miasme du monstre posé
   └─ SwarmSystem.recalculate() + transitions()   (rien à faire sans monstre Essaim)
 
 CombatResolver.resolve_attacks()
@@ -392,7 +393,7 @@ CombatResolver.resolve_attacks()
 CombatResolver.finish_move()
   ├─ application des captures du plan
   ├─ PostAttackEffectResolver.resolve(plan d'attaque)
-  │    ├─ WeaknessSystem.update_miasma()         Miasme adjacent et cibles des vagues
+  │    ├─ WeaknessSystem.update_miasma()         Recalcule les malus après les captures
   │    ├─ ShieldTheftSystem.resolve()             autres faces que celle qui a capturé
   └─ SwarmSystem.recalculate() + transitions()
 ```
@@ -836,9 +837,9 @@ pas leurs pouvoirs de pose, à part le pile ou face.
 
 Un nouveau système continu peut suivre `SwarmSystem`, avec un instantané et une
 transition avant/après. `CombatResolver` garde uniquement l'ordre général des phases.
-Le Miasme adjacent est continu. Une vague de rangée ou de colonne mémorise
-uniquement les cibles adverses présentes à la pose, puis perd les cibles
-devenues alliées. Une capture de la source termine sa vague.
+Chaque Miasme mémorise ses cibles adverses à la pose, avant l’attaque.
+Une cible devenue alliée est libérée du malus. Une capture de la source
+met fin à son Miasme.
 `WeaknessSystem.update_miasma()` actualise `BattleMonster.miasma_weakness` et émet un
 `WEAKEN` par monstre plus affaibli ou un `WEAKNESS_EXPIRED` par monstre soulagé.
 `BoardEffectGeometry` fusionne les malus par cible et prépare les groupes par

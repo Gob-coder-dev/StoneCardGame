@@ -260,7 +260,7 @@ func _test_weakness_view_animation() -> void:
 	view.queue_free()
 	await get_tree().process_frame
 
-	# Une carte posée entre deux pierres Miasme : un seul aperçu, malus total 2.
+	# Une carte posée après les deux Miasmes garde toutes ses lames.
 	state = _state_with_hands([], ["fx_wall"])
 	state.human_god_id = "nerava"
 	_force_instance(state, 1, 1, "fx_miasma_guard", GameState.PLAYER_HUMAN)
@@ -272,14 +272,9 @@ func _test_weakness_view_animation() -> void:
 	view.build()
 	view.refresh(state)
 	view.animations.animate_effects(result["effects"], 0.55)
-	var reveals := 0
-	for child in view.animations.get_children():
-		if str(child.name).begins_with("WeaknessReveal"):
-			reveals += 1
-	animation = view.animations.get_node("WeaknessReveal")
-	_check(reveals == 1 and animation._targets.size() == 1
-		and int(animation._targets[0]["after"]) == 2,
-		"une carte posée près de deux pierres Miasme reçoit un seul aperçu de son malus total")
+	_check(view.animations.get_node_or_null("WeaknessReveal") == null
+		and view.card_at(1, 2).displayed_weakness() == 0,
+		"une carte posée après deux Miasmes adjacents garde ses lames sans animation de poison")
 	view.queue_free()
 	await get_tree().process_frame
 
