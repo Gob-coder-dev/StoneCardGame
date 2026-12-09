@@ -838,8 +838,8 @@ pas leurs pouvoirs de pose, à part le pile ou face.
 Un nouveau système continu peut suivre `SwarmSystem`, avec un instantané et une
 transition avant/après. `CombatResolver` garde uniquement l'ordre général des phases.
 Chaque Miasme mémorise ses cibles adverses à la pose, avant l’attaque.
-Une cible devenue alliée est libérée du malus. Une capture de la source
-met fin à son Miasme.
+Le malus suit la cible à travers ses changements de camp. Une capture de la
+source met fin à sa contribution au Miasme.
 `WeaknessSystem.update_miasma()` actualise `BattleMonster.miasma_weakness` et émet un
 `WEAKEN` par monstre plus affaibli ou un `WEAKNESS_EXPIRED` par monstre soulagé.
 `BoardEffectGeometry` fusionne les malus par cible et prépare les groupes par

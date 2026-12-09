@@ -3,7 +3,8 @@ extends RefCounted
 
 const Effects := preload("res://scripts/domain/MonsterEffects.gd")
 const Badge := preload("res://scripts/ui/PowerBadge.gd")
-const MIASMA_AXIS_RULE := " perdent 1 de force par face avant l’attaque, même au-delà d’une case bloquée. Le malus dure tant que la source reste dans son camp et que la cible reste adverse. La vague ne touche pas les cartes posées plus tard. Les boucliers restent actifs."
+const MIASMA_DURATION := " Le malus suit la cible si elle change de camp. Il disparaît si la source est capturée."
+const MIASMA_AXIS_RULE := " perdent 1 de force par face avant l’attaque, même au-delà d’une case bloquée." + MIASMA_DURATION + " La vague ne touche pas les cartes posées plus tard. Les boucliers restent actifs."
 
 const BY_GOD := {
 	"veskar": ["fortune", "coin_horizontal", "coin_vertical"],
@@ -24,7 +25,7 @@ const ENTRIES := {
 	"weaken_row": ["Miasme de rangée", "À la pose, les ennemis déjà présents sur la même rangée" + MIASMA_AXIS_RULE],
 	"weaken_column": ["Miasme de colonne", "À la pose, les ennemis déjà présents sur la même colonne" + MIASMA_AXIS_RULE],
 	"weaken_adjacent": ["Miasme",
-		"À la pose, les ennemis déjà présents sur les cases voisines perdent 1 de force par face avant l’attaque. Les Miasmes se cumulent. Le malus dure tant que la source reste dans son camp et que la cible reste adverse. Les cartes posées ensuite restent indemnes."],
+		"À la pose, les ennemis déjà présents sur les cases voisines perdent 1 de force par face avant l’attaque. Les Miasmes se cumulent." + MIASMA_DURATION + " Les cartes posées ensuite restent indemnes."],
 	"shield": ["Bouclier",
 		"Chaque bouclier coûte {shield_cost} point et ajoute 1 en défense sur sa face. Avec 2 lames et 1 bouclier, la face attaque à 2 et défend à 3."],
 	"long": ["Horizon · Lames longues",

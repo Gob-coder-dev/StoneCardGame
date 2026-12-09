@@ -673,10 +673,7 @@ class FastSimulator:
             new_cast = skip_new_monster and index == source_index
             for target in WEAKNESS_TARGETS[kind - 1][index]:
                 owner = state.board[target].owner
-                if owner in (PLAYER_NONE, cell.owner):
-                    cell.stone.miasma_targets &= ~(1 << target)
-                    continue
-                if new_cast:
+                if new_cast and owner not in (PLAYER_NONE, cell.owner):
                     cell.stone.miasma_targets |= 1 << target
                 if not cell.stone.miasma_targets & (1 << target):
                     continue

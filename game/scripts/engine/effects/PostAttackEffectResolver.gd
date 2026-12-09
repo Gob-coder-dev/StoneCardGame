@@ -7,7 +7,7 @@ const Effects := preload("res://scripts/domain/MonsterEffects.gd")
 
 static func resolve(state: GameState, source: BattleMonster, row: int, col: int, attack_plan: Dictionary) -> Array:
 	var events: Array = []
-	# Les captures peuvent éteindre les auras ou faire disparaître les cibles d'une vague.
+	# Une source capturée perd son Miasme. Ses cibles gardent les autres malus.
 	events.append_array(Weakness.update_miasma(state, row, col))
 	if MonsterLoader.has_effect(source.monster_id, Effects.SHIELD_THEFT):
 		var origins: Array = attack_plan["captures"] + attack_plan.get("pillage_ties", [])

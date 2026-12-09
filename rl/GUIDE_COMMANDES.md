@@ -127,6 +127,35 @@ valider chaque politique dans Godot, puis exporter son checkpoint certifié.
   --output artifacts\bosses\veskar.sspolicy
 ```
 
+### Comparer généraliste et spécialistes
+
+Le pilote peut reprendre les six decks d’un registre existant avec
+`-DecksFixes`. Godot revérifie leur légalité et le nouveau registre fige le
+checkpoint de départ. Le tournoi apparie les matchs en inversant les
+politiques à terrain, decks et premier joueur identiques. Il rapporte les
+duels miroir par dieu et les résultats des 36 confrontations, en comptant
+un nul comme un demi-point.
+
+```powershell
+.\scripts\02_self_play.ps1 -Dossier runs\02_comparaison_boss `
+  -AdapterDepuis artifacts\02_self_play\latest.pt `
+  -Config artifacts\02_self_play\config.yaml
+
+.\scripts\04_specialisation_boss.ps1 -Mode Pilote `
+  -Dossier runs\04_specialisation_boss\comparaison `
+  -DecksFixes runs\04_specialisation_boss\pilote\boss_roster.json `
+  -Checkpoint runs\02_comparaison_boss\best.pt
+
+.\.venv311\Scripts\python.exe -u scripts\compare_boss_policies.py `
+  runs\04_specialisation_boss\comparaison --output runs\comparaison_boss
+```
+
+Le profil court de phase 2 s’arrête à son budget de 300 mises à jour.
+Il fournit un généraliste pilote sélectionné par évaluation. Lancer la
+phase 4 après la fin de ce run, puis attendre la fin des six
+spécialisations. Le tournoi écrit `rapport.json`. La même commande
+reprend les matchs déjà enregistrés après une interruption.
+
 ## Suivi et vérifications
 
 Pour surveiller Véskar pendant la spécialisation, utiliser les commandes

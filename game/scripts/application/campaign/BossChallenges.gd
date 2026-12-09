@@ -3,6 +3,7 @@ extends RefCounted
 
 const NeuralBoss := preload("res://scripts/ai/neural/NeuralAI.gd")
 const PREVIEW_SETTING := "beastpact/extra_content/preview"
+const PILOT_SETTING := "beastpact/extra_content/allow_pilot_policies"
 const REVEAL_STATE := "extra_content:revealed"
 
 static var preview_seen := false
@@ -32,7 +33,7 @@ static func begin(god_id: String) -> String:
 	var path := "res://data/bosses/%s.sspolicy" % god_id
 	if not FileAccess.file_exists(path):
 		return "Le modèle de %s est absent." % god["name"]
-	var policy := NeuralBoss.new(path, not preview_enabled())
+	var policy := NeuralBoss.new(path, not bool(ProjectSettings.get_setting(PILOT_SETTING, false)))
 	var boss_deck := policy.deck_for(god_id)
 	if not DeckRules.is_deck_valid(boss_deck, god_id):
 		return "Le modèle de %s est incompatible avec cette version du jeu." % god["name"]

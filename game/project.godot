@@ -41,7 +41,8 @@ MenuNavigation="*res://scripts/ui/MenuNavigation.gd"
 
 [beastpact]
 
-extra_content/preview=true
+extra_content/preview=false
+extra_content/allow_pilot_policies=true
 
 [display]
 

@@ -375,16 +375,14 @@ class VectorTacticalEvaluator:
             )
             keep_targets = owners_after == owners[:, None, None, :]
             new_source = ACTION_CELLS[None, :, None, None] == np.arange(BOARD_CELLS)
+            placed_by = np.asarray(observers, dtype=np.int8)[:, None]
+            prior_enemies = (owners != 0) & (owners != placed_by)
             for target in range(BOARD_CELLS):
                 covers_target = AURA_REACH[active_aura, np.arange(BOARD_CELLS), target]
                 marked = ((targets_at_cast >> target) & 1).astype(bool)[:, None, None, :]
-                new_target = (owners[:, target] != 0)[:, None, None, None]
+                new_target = prior_enemies[:, target, None, None, None]
                 covers_target &= (marked & keep_targets) | (new_source & new_target)
-                miasma[..., target] = np.sum(
-                    covers_target & (owners_after != owners_after[..., target, None]),
-                    axis=-1,
-                    dtype=np.int8,
-                )
+                miasma[..., target] = np.sum(covers_target, axis=-1, dtype=np.int8)
         defense_after = self.workspace.view("defense_after", batch)
         np.subtract(raw_after, miasma[..., None], out=defense_after)
         np.maximum(defense_after, 0, out=defense_after)

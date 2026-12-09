@@ -6,7 +6,8 @@ param(
     [string]$Config = 'configs\specialisation_boss.yaml',
     [string]$Dossier = '',
     [string]$Checkpoint = '',
-    [string]$Rapports = ''
+    [string]$Rapports = '',
+    [string]$DecksFixes = ''
 )
 
 $ErrorActionPreference = 'Stop'
@@ -19,6 +20,9 @@ try {
     if (-not $Checkpoint) {
         $Checkpoint = if ($pilot) { 'artifacts\02_self_play\latest.pt' } else { 'runs\02_self_play\self_play_validated.pt' }
     }
+    if ($DecksFixes -and (-not $pilot -or $Rapports)) {
+        throw '-DecksFixes exige le mode Pilote et remplace -Rapports.'
+    }
     if (-not $Rapports) {
         $Rapports = if ($pilot) { 'runs\03_recherche_decks\approfondie\reports' } else { 'runs\03_recherche_decks\officielle\reports' }
     }
@@ -30,7 +34,12 @@ try {
         $rosterArgs = @('--pilot')
         $modeArgs = @('--pilot-ladder')
     }
-    & $python scripts\build_boss_roster.py $Rapports $Checkpoint --output $roster --reuse @rosterArgs
+    $deckSource = $Rapports
+    if ($DecksFixes) {
+        $deckSource = $DecksFixes
+        $rosterArgs += '--fixed-decks'
+    }
+    & $python scripts\build_boss_roster.py $deckSource $Checkpoint --output $roster --reuse @rosterArgs
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     foreach ($god in $Dieux) {
         $latest = Join-Path $output "$god\latest.pt"

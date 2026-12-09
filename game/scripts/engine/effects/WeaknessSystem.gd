@@ -5,7 +5,7 @@ const Board := preload("res://scripts/engine/combat/CombatBoard.gd")
 const Effects := preload("res://scripts/domain/MonsterEffects.gd")
 
 ## La carte qui vient d'être posée affecte les ennemis avant son attaque.
-## Chaque source conserve les cibles adverses présentes lors de sa pose.
+## Chaque source conserve ses cibles initiales, même si elles changent de camp.
 ## Retourne un événement WEAKEN par monstre plus affaibli et WEAKNESS_EXPIRED
 ## par monstre soulagé. La source d'un WEAKEN est de préférence le monstre posé.
 static func update_miasma(state: GameState, source_row: int, source_col: int,
@@ -44,13 +44,8 @@ static func update_miasma(state: GameState, source_row: int, source_col: int,
 			for neighbor_index in active.size():
 				if active[neighbor_index] == 0 or neighbor_index == index:
 					continue
-				var source: Dictionary = state.board[neighbor_index]
-				var caster := Board.monster_at(source)
-				var target_bit := 1 << index
-				if source["owner"] == cell["owner"]:
-					caster.miasma_targets &= ~target_bit
-					continue
-				if not (caster.miasma_targets & target_bit):
+				var caster := Board.monster_at(state.board[neighbor_index])
+				if not (caster.miasma_targets & (1 << index)):
 					continue
 				aura += 1
 				if aura_source < 0 or neighbor_index == source_index:

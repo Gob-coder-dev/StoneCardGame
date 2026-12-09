@@ -45,6 +45,49 @@ def test_adjacent_miasma_only_marks_enemies_present_at_cast():
     assert target.miasma_weakness == 1
 
 
+@pytest.mark.parametrize(
+    ("caster", "row", "col", "direction", "strength"),
+    [
+        ("porte_fievre_n1", 1, 2, "right", 1),
+        ("griffe_septique_n3", 1, 0, "left", 4),
+        ("crache_cendre_n4", 2, 1, "bottom", 4),
+    ],
+)
+def test_miasma_survives_target_capture_and_ends_on_source_capture(caster, row, col, direction, strength):
+    from samstone_rl.batch_engine.catalog import NumericStoneCatalog
+    from samstone_rl.batch_engine.encoding import DirectStateEncoder
+    from samstone_rl.vector_engine.tactical import VectorTacticalEvaluator
+
+    simulator = FastSimulator()
+    state = FastState(simulator.catalog, gods={1: "nerava", 2: "nerava"})
+    simulator.state = state
+    state.hands = {1: [caster], 2: ["avortons_des_caves_n1"]}
+    target_id = "avortons_des_caves_n2"
+    target = BattleStone.from_definition(target_id, simulator.catalog.definition(target_id), 1)
+    defense_side = SIDE_INDEX[{"right": "left", "left": "right", "bottom": "top"}[direction]]
+    target.base[defense_side] = strength
+    index = BOARD_SIZE * row + col
+    state.board[index] = Cell(stone_id=target_id, stone=target, owner=2, placed_by=2)
+    state.next_instance_id = 2
+    state.empty_playable_cells -= 1
+
+    numeric = NumericStoneCatalog.from_catalog(simulator.catalog)
+    mask = DirectStateEncoder(numeric).action_mask(state, 1)
+    vector = VectorTacticalEvaluator(numeric).evaluate([simulator], [1], mask[None, :])
+    assert vector[0, 5] == pytest.approx(simulator.tactical_action_scores(1)[5])
+
+    move = simulator.apply_move(state, 1, 1, caster, 1)
+    assert len(move["captures"]) == 1 and state.board[index].owner == 1
+    assert target.defense(defense_side) == strength - 1
+    state.board[index].owner = 2
+    assert not simulator._update_miasma(state, row, col)
+    assert target.defense(defense_side) == strength - 1
+    state.board[5].owner = 2
+    state.board[5].stone.miasma_targets = 0
+    assert simulator._update_miasma(state, 0, 0)[0]["type"] == "weakness_expired"
+    assert target.defense(defense_side) == strength
+
+
 def test_swarm_capture_keeps_existing_faces_and_retracts_only_lost_donor():
     simulator = FastSimulator()
     state = FastState(simulator.catalog, gods={1: "sylkha", 2: "kharun"})

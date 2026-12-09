@@ -2,10 +2,12 @@ from __future__ import annotations
 
 import hashlib
 import json
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 from typing import Any
 
+from samstone_rl.bridge.godot_process import GodotProcess
+from samstone_rl.decks import DeckCatalog, GodotDeckValidator
 from samstone_rl.utils.certification import require_certified
 from samstone_rl.utils.checkpoints import atomic_text, file_checksum, load_checkpoint
 from samstone_rl.utils.provenance import provenance
@@ -36,6 +38,7 @@ class BossRoster:
     engine_checksum: str
     pilot: bool = False
     schema_version: int = 3
+    fixed_deck_source: str = ""
 
     @classmethod
     def load(cls, path: str | Path) -> BossRoster:
@@ -63,6 +66,7 @@ class BossRoster:
             str(payload["engine_checksum"]),
             payload.get("pilot") is True,
             version,
+            str(payload.get("fixed_deck_source", "")),
         )
         roster.validate()
         return roster
@@ -74,6 +78,8 @@ class BossRoster:
             raise ValueError("checksums catalogue/politique absents")
         if len(self.source_checksums) != len(BOSS_GODS):
             raise ValueError("les six rapports de recherche de decks sont requis")
+        if self.fixed_deck_source and not self.pilot:
+            raise ValueError("la reutilisation des decks fixes est reservee au pilote")
         for item in self.decks:
             if len(item.stone_ids) != 8 or not item.deck_hash:
                 raise ValueError(f"deck invalide pour {item.god_id}")
@@ -100,6 +106,7 @@ class BossRoster:
             "decks": [item.to_dict() for item in self.decks],
             "source_checksums": dict(sorted(self.source_checksums.items())),
             **({"pilot": True} if self.pilot else {}),
+            **({"fixed_deck_source": self.fixed_deck_source} if self.fixed_deck_source else {}),
         }
 
 
@@ -197,6 +204,48 @@ def build_boss_roster(
         engine_checksums.pop(),
         pilot,
     )
+    return _write_roster(roster, output_path, reuse)
+
+
+def build_fixed_boss_roster(
+    source_path: str | Path,
+    self_play_checkpoint: str | Path,
+    output_path: str | Path,
+    *,
+    reuse: bool = False,
+) -> BossRoster:
+    """Keep the original decks for a pilot comparison under the current rules."""
+    source = BossRoster.load(source_path)
+    checkpoint = Path(self_play_checkpoint).resolve()
+    require_pilot_source(load_checkpoint(checkpoint))
+    with GodotProcess() as bridge:
+        catalog = DeckCatalog(bridge.deck_catalog())
+        if catalog.checksum != source.catalog_checksum:
+            raise ValueError("le registre des decks fixes utilise un autre catalogue")
+        candidates = [catalog.candidate(deck.god_id, deck.stone_ids) for deck in source.decks]
+        if any(
+            candidate.deck_hash != deck.deck_hash
+            for candidate, deck in zip(candidates, source.decks, strict=True)
+        ):
+            raise ValueError("empreinte incorrecte dans le registre des decks fixes")
+        GodotDeckValidator(bridge, catalog).require_all_valid(candidates)
+        manifest = bridge.engine_manifest()
+    engine_checksum = hashlib.sha256(
+        json.dumps(manifest, sort_keys=True, separators=(",", ":")).encode()
+    ).hexdigest()
+    roster = replace(
+        source,
+        policy_checksum=file_checksum(checkpoint),
+        self_play_checkpoint=str(checkpoint),
+        engine_checksum=engine_checksum,
+        pilot=True,
+        schema_version=3,
+        fixed_deck_source=file_checksum(source_path),
+    )
+    return _write_roster(roster, output_path, reuse)
+
+
+def _write_roster(roster: BossRoster, output_path: str | Path, reuse: bool) -> BossRoster:
     roster.validate()
     target = Path(output_path).resolve()
     if reuse and target.is_file():
@@ -210,6 +259,7 @@ def build_boss_roster(
                 "source_checksums",
                 "engine_checksum",
                 "pilot",
+                "fixed_deck_source",
             )
         ):
             raise ValueError(

@@ -27,15 +27,15 @@ func _test_weakening() -> void:
 	var equal_target: BattleMonsterModel = equal_duel.get_cell(1, 2)["monster"]
 	_check(equal_result["captures"].size() == 1 and equal_duel.get_cell(1, 2)["owner"] == GameState.PLAYER_HUMAN,
 		"le Miasme fait basculer une égalité en capture dès sa pose")
-	_check(equal_target.miasma_weakness == 0 and equal_target.defense("left") == 1,
-		"la voisine récupère sa force après avoir rejoint le camp du Miasme")
+	_check(equal_target.miasma_weakness == 1 and equal_target.defense("left") == 0,
+		"la voisine garde sa défense affaiblie après la capture")
 
 	var winning_duel := _state_with_hands(["fx_weaken_attack2"], [])
 	_force_instance(winning_duel, 1, 2, "fx_plain", GameState.PLAYER_AI)
 	var winning_result := CombatResolverModel.apply_move(winning_duel, 1, 1, "fx_weaken_attack2", GameState.PLAYER_HUMAN)
 	var captured_neighbor: BattleMonsterModel = winning_duel.get_cell(1, 2)["monster"]
 	_check(winning_result["captures"].size() == 1 and winning_duel.get_cell(1, 2)["owner"] == GameState.PLAYER_HUMAN
-		and captured_neighbor.miasma_weakness == 0, "le Miasme épargne une voisine que le coup vient de capturer")
+		and captured_neighbor.miasma_weakness == 1, "une capture gagnée sans le malus conserve aussi le Miasme")
 
 	_test_adjacent_miasma_targets()
 	_test_axis_auras()
@@ -86,7 +86,7 @@ func _test_adjacent_miasma_targets() -> void:
 	WeaknessSystemModel.update_miasma(cumulative, 1, 2)
 	cumulative.get_cell(1, 2)["owner"] = GameState.PLAYER_AI
 	WeaknessSystemModel.update_miasma(cumulative, 1, 2)
-	_check(wall.miasma_weakness == 0, "la cible libérée reste indemne si elle redevient adverse")
+	_check(wall.miasma_weakness == 1, "le Miasme restant suit la cible lors de deux changements de camp")
 
 
 func _test_axis_auras() -> void:
@@ -121,4 +121,4 @@ func _test_axis_auras() -> void:
 	WeaknessSystemModel.update_miasma(state, 1, 3)
 	state.get_cell(1, 3)["owner"] = GameState.PLAYER_AI
 	WeaknessSystemModel.update_miasma(state, 1, 3)
-	_check(shared.miasma_weakness == 0, "une vague ne se réactive pas quand une cible change à nouveau de camp")
+	_check(shared.miasma_weakness == 1, "le Miasme de colonne reste appliqué à travers les changements de camp")

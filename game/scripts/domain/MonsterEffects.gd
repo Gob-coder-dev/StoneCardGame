@@ -3,7 +3,7 @@
 ## les textes ; ContentValidator signale tout identifiant absent de ALL.
 extends RefCounted
 
-## Déclin : Miasme, aura continue qui affaiblit de 1 les voisines adverses.
+## Déclin : à la pose, le Miasme affaiblit de 1 les voisines adverses présentes.
 const WEAKEN_ADJACENT := "weaken_adjacent"
 ## Déclin : vagues du Miasme sur un axe entier, déclenchées à la pose.
 const WEAKEN_ROW := "weaken_row"

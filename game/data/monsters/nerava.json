@@ -12,7 +12,7 @@
                          "effects":  [
                                          "weaken_adjacent"
                                      ],
-                         "power_text":  "À la pose, les ennemis voisins déjà présents perdent 1 de force par face avant l’attaque. Les cartes posées plus tard restent indemnes.",
+                         "power_text":  "À la pose, les ennemis voisins déjà présents perdent 1 de force par face avant l’attaque. Les cartes posées plus tard restent indemnes. Le malus suit la cible si elle change de camp et disparaît si la source est capturée.",
                          "levels":  [
                                         {
                                             "id":  "porte_fievre_n1",
@@ -66,7 +66,7 @@
                          "effects":  [
                                          "weaken_column"
                                      ],
-                         "power_text":  "À la pose, les ennemis présents sur la même colonne perdent 1 de force par face. Le malus dure tant que la source reste dans son camp et que les cibles restent adverses.",
+                         "power_text":  "À la pose, les ennemis présents sur la même colonne perdent 1 de force par face. Le malus suit la cible si elle change de camp et disparaît si la source est capturée.",
                          "levels":  [
                                         {
                                             "id":  "crache_cendre_n1",
@@ -120,7 +120,7 @@
                          "effects":  [
                                          "weaken_adjacent"
                                      ],
-                         "power_text":  "À la pose, les ennemis voisins déjà présents perdent 1 de force par face avant l’attaque. Les cartes posées plus tard restent indemnes.",
+                         "power_text":  "À la pose, les ennemis voisins déjà présents perdent 1 de force par face avant l’attaque. Les cartes posées plus tard restent indemnes. Le malus suit la cible si elle change de camp et disparaît si la source est capturée.",
                          "levels":  [
                                         {
                                             "id":  "clochelet_malade_n1",
@@ -174,7 +174,7 @@
                          "effects":  [
                                          "weaken_column"
                                      ],
-                         "power_text":  "À la pose, les ennemis présents sur la même colonne perdent 1 de force par face. Le malus dure tant que la source reste dans son camp et que les cibles restent adverses.",
+                         "power_text":  "À la pose, les ennemis présents sur la même colonne perdent 1 de force par face. Le malus suit la cible si elle change de camp et disparaît si la source est capturée.",
                          "levels":  [
                                         {
                                             "id":  "machoire_moisie_n1",
@@ -228,7 +228,7 @@
                          "effects":  [
                                          "weaken_adjacent"
                                      ],
-                         "power_text":  "À la pose, les ennemis voisins déjà présents perdent 1 de force par face avant l’attaque. Les cartes posées plus tard restent indemnes.",
+                         "power_text":  "À la pose, les ennemis voisins déjà présents perdent 1 de force par face avant l’attaque. Les cartes posées plus tard restent indemnes. Le malus suit la cible si elle change de camp et disparaît si la source est capturée.",
                          "levels":  [
                                         {
                                             "id":  "veuve_des_spores_n1",
@@ -272,7 +272,7 @@
                          "effects":  [
                                          "weaken_adjacent"
                                      ],
-                         "power_text":  "À la pose, les ennemis voisins déjà présents perdent 1 de force par face avant l’attaque. Les cartes posées plus tard restent indemnes.",
+                         "power_text":  "À la pose, les ennemis voisins déjà présents perdent 1 de force par face avant l’attaque. Les cartes posées plus tard restent indemnes. Le malus suit la cible si elle change de camp et disparaît si la source est capturée.",
                          "levels":  [
                                         {
                                             "id":  "sonneur_pestifere_n1",
@@ -316,7 +316,7 @@
                          "effects":  [
                                          "weaken_row"
                                      ],
-                         "power_text":  "À la pose, les ennemis présents sur la même rangée perdent 1 de force par face. Le malus dure tant que la source reste dans son camp et que les cibles restent adverses.",
+                         "power_text":  "À la pose, les ennemis présents sur la même rangée perdent 1 de force par face. Le malus suit la cible si elle change de camp et disparaît si la source est capturée.",
                          "levels":  [
                                         {
                                             "id":  "griffe_septique_n1",
@@ -360,7 +360,7 @@
                          "effects":  [
                                          "weaken_row"
                                      ],
-                         "power_text":  "À la pose, les ennemis présents sur la même rangée perdent 1 de force par face. Le malus dure tant que la source reste dans son camp et que les cibles restent adverses.",
+                         "power_text":  "À la pose, les ennemis présents sur la même rangée perdent 1 de force par face. Le malus suit la cible si elle change de camp et disparaît si la source est capturée.",
                          "levels":  [
                                         {
                                             "id":  "ronge_chair_n1",
@@ -404,7 +404,7 @@
                          "effects":  [
                                          "weaken_adjacent"
                                      ],
-                         "power_text":  "À la pose, les ennemis voisins déjà présents perdent 1 de force par face avant l’attaque. Les cartes posées plus tard restent indemnes.",
+                         "power_text":  "À la pose, les ennemis voisins déjà présents perdent 1 de force par face avant l’attaque. Les cartes posées plus tard restent indemnes. Le malus suit la cible si elle change de camp et disparaît si la source est capturée.",
                          "levels":  [
                                         {
                                             "id":  "le_porte_cercueil_n1",
@@ -438,7 +438,7 @@
                          "effects":  [
                                          "weaken_column"
                                      ],
-                         "power_text":  "À la pose, les ennemis présents sur la même colonne perdent 1 de force par face. Le malus dure tant que la source reste dans son camp et que les cibles restent adverses.",
+                         "power_text":  "À la pose, les ennemis présents sur la même colonne perdent 1 de force par face. Le malus suit la cible si elle change de camp et disparaît si la source est capturée.",
                          "levels":  [
                                         {
                                             "id":  "le_precheur_des_fievres_n1",
@@ -472,7 +472,7 @@
                          "effects":  [
                                          "weaken_adjacent"
                                      ],
-                         "power_text":  "À la pose, les ennemis voisins déjà présents perdent 1 de force par face avant l’attaque. Les cartes posées plus tard restent indemnes.",
+                         "power_text":  "À la pose, les ennemis voisins déjà présents perdent 1 de force par face avant l’attaque. Les cartes posées plus tard restent indemnes. Le malus suit la cible si elle change de camp et disparaît si la source est capturée.",
                          "levels":  [
                                         {
                                             "id":  "la_cathedrale_malade_n1",
@@ -496,7 +496,7 @@
                          "effects":  [
                                          "weaken_row"
                                      ],
-                         "power_text":  "À la pose, les ennemis présents sur la même rangée perdent 1 de force par face. Le malus dure tant que la source reste dans son camp et que les cibles restent adverses.",
+                         "power_text":  "À la pose, les ennemis présents sur la même rangée perdent 1 de force par face. Le malus suit la cible si elle change de camp et disparaît si la source est capturée.",
                          "levels":  [
                                         {
                                             "id":  "le_dernier_souffle_n1",
