@@ -17,8 +17,6 @@ const SaveCodec := preload("res://scripts/data/PlayerSaveCodec.gd")
 const StatsRules := preload("res://scripts/domain/ProfileStatsRules.gd")
 const SaveStorage := preload("res://scripts/data/PlayerSaveStorage.gd")
 const InventoryModel := preload("res://scripts/domain/economy/PlayerInventory.gd")
-const ProgressionRules := preload("res://scripts/domain/economy/CardProgressionRules.gd")
-const EconomyConfigModel := preload("res://scripts/data/economy/EconomyConfig.gd")
 
 enum ProfileChange { SUCCESS, INVALID, SAVE_FAILED }
 
@@ -298,14 +296,9 @@ func quests_dict() -> Dictionary:
 	return _quests.duplicate(true)
 
 
-func souls() -> int:
+func souls(family: String = "neutral") -> int:
 	_ensure_inventory()
-	return _inventory.souls
-
-
-func candles() -> int:
-	_ensure_inventory()
-	return _inventory.candles
+	return _inventory.balance(family)
 
 
 func unlocked_god_ids() -> Array:
@@ -322,17 +315,12 @@ func has_unlocked_god(god_id: String) -> bool:
 
 func card_entry(lineage_id: String) -> Dictionary:
 	_ensure_inventory()
-	return _inventory.entry(lineage_id)
+	return {"unlocked_level": _inventory.unlocked_level(lineage_id)}
 
 
 func pending_card_reward_count() -> int:
 	_ensure_inventory()
 	return _inventory.pending_lineage_count()
-
-
-func pending_card_reward_copy_count() -> int:
-	_ensure_inventory()
-	return _inventory.pending_copy_count()
 
 
 func pending_card_rewards_by_god() -> Dictionary:
@@ -345,23 +333,7 @@ func owns_monster(monster_id: String) -> bool:
 	return _inventory.owns_monster(monster_id)
 
 
-## Projection unique consommée par les jauges, tiroirs et fiches. Les vues ne
-## relisent ainsi ni la configuration ni la même entrée d'inventaire deux fois.
-func card_upgrade_state(lineage_id: String) -> Dictionary:
-	_ensure_inventory()
-	var entry := _inventory.entry(lineage_id)
-	var config := EconomyConfigModel.get_config()
-	var requirement := ProgressionRules.requirement(
-		lineage_id, int(entry.get("unlocked_level", 0)), config)
-	return {
-		"entry": entry,
-		"requirement": requirement,
-		"can_upgrade": ProgressionRules.meets_requirement(entry, _inventory.souls, requirement),
-	}
-
-
-## Publie une copie économique seulement après l'écriture de tout le profil.
-## Les services d'achat, de récompense et d'amélioration passent tous ici.
+## Publie la modification économique après l’écriture du profil.
 func commit_inventory(next: PlayerInventory) -> Error:
 	return commit_economy(next)
 

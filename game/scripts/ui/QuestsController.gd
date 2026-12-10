@@ -7,14 +7,6 @@ const QuestServiceModel := preload("res://scripts/application/quests/QuestServic
 const Calendar := preload("res://scripts/domain/quests/QuestCalendar.gd")
 const GodIdentityModel := preload("res://scripts/data/GodIdentity.gd")
 const TouchButtonScript := preload("res://scripts/ui/input/TouchButton.gd")
-const SOUL_ICON := preload("res://assets/ui/soul-placeholder.svg")
-const CANDLE_ICON := preload("res://assets/ui/candle-placeholder.svg")
-const RITUAL_ICONS := {
-	"triangle": preload("res://assets/ui/ritual-triangle.svg"),
-	"pentagram": preload("res://assets/ui/ritual-pentagram.svg"),
-	"heptagram": preload("res://assets/ui/ritual-heptagram.svg"),
-	"demon_heptagram": preload("res://assets/ui/ritual-demon.svg"),
-}
 
 @onready var background: MenuBackground = $Background
 @onready var content: VBoxContainer = $Root/Scroll/Content
@@ -24,6 +16,7 @@ const RITUAL_ICONS := {
 @onready var daily_list: VBoxContainer = $Root/Scroll/Content/DailyPanel/DailyContent/DailyList
 @onready var unique_list: VBoxContainer = $Root/Scroll/Content/UniquePanel/UniqueList
 @onready var status_label: Label = $Root/Status
+@onready var claimed_souls: HFlowContainer = $Root/ClaimedSouls
 
 var _service := QuestServiceModel.new()
 var _read_calendar: Callable = Calendar.current
@@ -238,7 +231,7 @@ func _quest_card(entry: Dictionary) -> PanelContainer:
 	button.disabled = not bool(entry["claimable"])
 	button.mouse_filter = Control.MOUSE_FILTER_IGNORE if button.disabled \
 		else Control.MOUSE_FILTER_PASS
-	button.pressed.connect(_claim.bind(str(entry["id"])))
+	button.pressed.connect(_claim.bind(str(entry["id"]), int(entry["tier_index"])))
 	action.add_child(button)
 	if int(entry["tiers"]) > 1 and not bool(entry["finished"]):
 		action.add_child(_label("Palier %d / %d" % [int(entry["tier_index"]) + 1,
@@ -283,28 +276,20 @@ func _reward_row(entry: Dictionary) -> HFlowContainer:
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_theme_constant_override("h_separation", 18)
 	row.add_theme_constant_override("v_separation", 8)
-	var souls := int(entry.get("souls", 0))
-	if souls > 0:
-		row.add_child(_chip(SOUL_ICON, "%d âmes" % souls, UITheme.COL_ACCENT_LIGHT))
-	var candles := int(entry.get("candles", 0))
-	if candles > 0:
-		row.add_child(_chip(CANDLE_ICON, "%d bougies" % candles, UITheme.COL_WARNING))
-	for raw_card in entry.get("cards", []):
-		if raw_card is Dictionary:
-			row.add_child(_card_chip(raw_card))
-	var ritual: Dictionary = entry.get("ritual", {})
-	if not ritual.is_empty():
-		row.add_child(_ritual_chip(ritual))
+	var souls: Dictionary = entry.get("souls", {})
+	_fill_souls(row, souls)
+	for card in entry.get("cards", []):
+		if card is Dictionary:
+			row.add_child(_card_chip(card))
 	return row
 
 
-func _chip(texture: Texture2D, text: String, color: Color) -> HBoxContainer:
-	var chip := HBoxContainer.new()
-	chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	chip.add_theme_constant_override("separation", 6)
-	chip.add_child(_icon(texture))
-	chip.add_child(_label(text, UITheme.FONT_SMALL - 6, color))
-	return chip
+func _fill_souls(row: Container, souls: Dictionary, earned: bool = false) -> void:
+	for family in PlayerInventory.family_ids():
+		var value := int(souls.get(family, 0))
+		if value > 0:
+			row.add_child(SoulDisplay.amount(family, value, UITheme.FONT_SMALL - 4,
+				"+%s" % UIFormat.integer(value) if earned else ""))
 
 
 func _card_chip(card: Dictionary) -> HBoxContainer:
@@ -344,33 +329,9 @@ func _card_chip(card: Dictionary) -> HBoxContainer:
 		var loaded := CardArtCache.texture(asset)
 		if loaded != null:
 			art.texture = loaded
-	var text := "×%d" % int(card.get("copies", 1))
-	if maxed:
-		text = "+%d âmes" % int(card.get("compensation_souls", 0))
-	chip.add_child(_label(text, UITheme.FONT_SMALL - 6,
-		UITheme.COL_WARNING if maxed or deferred else UITheme.COL_TEXT))
-	return chip
+	var text := "Réservée" if bool(card.get("deferred", false)) else "Carte"
+	chip.add_child(_label(text, UITheme.FONT_SMALL - 7, UITheme.COL_TEXT_DIM))
 
-
-func _ritual_chip(ritual: Dictionary) -> HBoxContainer:
-	var sigil := str(ritual.get("sigil", "triangle"))
-	var color := Color(str(ritual.get("color", "#a62f35"))).lightened(0.35)
-	var chip := HBoxContainer.new()
-	# PASS conserve l'infobulle à la souris tout en laissant le geste remonter
-	# au ScrollContainer sur mobile.
-	chip.mouse_filter = Control.MOUSE_FILTER_PASS
-	chip.add_theme_constant_override("separation", 6)
-	chip.tooltip_text = "Rituel offert : %s" % str(ritual.get("name", "Rituel"))
-	var icon := TextureRect.new()
-	icon.texture = RITUAL_ICONS.get(sigil, RITUAL_ICONS.get("triangle")) as Texture2D
-	icon.modulate = color
-	icon.custom_minimum_size = Vector2(44, 44)
-	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	chip.add_child(icon)
-	chip.add_child(_label(str(ritual.get("name", "Rituel")),
-		UITheme.FONT_SMALL - 8, color))
 	return chip
 
 
@@ -405,16 +366,6 @@ func _label(text: String, font_size: int, color: Color,
 	return label
 
 
-func _icon(texture: Texture2D) -> TextureRect:
-	var rect := TextureRect.new()
-	rect.texture = texture
-	rect.custom_minimum_size = Vector2(34, 34)
-	rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	return rect
-
-
 func _clear(node: Node) -> void:
 	# Détacher avant de libérer permet de reconstruire la liste depuis le signal
 	# du bouton lui-même sans détruire l'émetteur en pleine notification.
@@ -425,42 +376,25 @@ func _clear(node: Node) -> void:
 
 ## ─── Réclamation ─────────────────────────────────────────────────────────────
 
-func _claim(quest_id: String) -> void:
+func _claim(quest_id: String, tier: int) -> void:
 	var date: Dictionary = _read_calendar.call()
 	if int(date["day_index"]) > _displayed_day:
 		_rebuild_for_date(date)
 		return
 	var offset := scroll.scroll_vertical
-	var result := _service.claim(quest_id)
+	var result := _service.claim(quest_id, tier)
 	if not bool(result.get("ok", false)):
 		_build()
 		_show_status(str(result.get("reason", "Récompense indisponible.")), true)
 		await _restore_scroll(offset)
 		return
-	var opening: Dictionary = result.get("opening", {})
-	if not opening.is_empty():
-		if _open_ritual(opening):
-			return
-		_build()
-		_show_status("La présentation du Rituel a échoué, mais les récompenses sont acquises.", true)
-		await _restore_scroll(offset)
-		return
 	_build()
 	_show_status(_reward_message(result))
+	_fill_souls(claimed_souls, result.get("souls", {}), true)
+	claimed_souls.visible = claimed_souls.get_child_count() > 0
 	await _restore_scroll(offset)
 
 
-func _open_ritual(opening: Dictionary) -> bool:
-	if not RitualOpeningContext.begin(opening):
-		return false
-	if GameRoutes.go(get_tree(), Routes.RITUAL_OPENING) == OK:
-		return true
-	RitualOpeningContext.clear()
-	return false
-
-
-## Reconstruire la liste déplace les cartes : on rend au joueur la position de
-## défilement qu'il avait avant de récolter.
 func _restore_scroll(offset: int) -> void:
 	await get_tree().process_frame
 	scroll.scroll_vertical = offset
@@ -468,28 +402,18 @@ func _restore_scroll(offset: int) -> void:
 
 func _reward_message(result: Dictionary) -> String:
 	var parts: Array[String] = []
-	if int(result.get("souls", 0)) > 0:
-		parts.append("%d âmes" % int(result["souls"]))
-	if int(result.get("candles", 0)) > 0:
-		parts.append("%d bougies" % int(result["candles"]))
-	for raw_card in result.get("cards", []):
-		if not raw_card is Dictionary:
-			continue
-		var card: Dictionary = raw_card
-		if bool(card.get("maxed", false)):
-			parts.append("%d âmes (carte maximale)" % int(card.get("compensation_souls", 0)))
-		elif bool(card.get("deferred", false)):
-			parts.append("%d copies de %s (après %s)" % [int(card.get("copies", 0)),
-				str(card.get("name", "")), _god_name(str(card.get("god_id", "")))])
-		else:
-			parts.append("%d copies de %s" % [int(card.get("copies", 0)),
-				str(card.get("name", ""))])
-	if parts.is_empty():
-		return "Récompense déjà versée."
-	return "Récompense reçue : %s." % ", ".join(parts)
+	for card in result.get("cards", []):
+		var card_name := str(card.get("name", "Carte"))
+		parts.append("%s (à récupérer après ouverture de la section %s)" % [
+			card_name, _god_name(str(card.get("god_id", ""))) ] if card.get("deferred", false) else card_name)
+	if not parts.is_empty():
+		return "Récompense reçue · %s" % ", ".join(parts)
+	return "Récompense déjà versée." if result.get("already_paid", false) else "Récompense reçue"
 
 
 func _show_status(message: String, is_error: bool = false) -> void:
+	SoulDisplay.clear(claimed_souls)
+	claimed_souls.hide()
 	status_label.text = message
 	status_label.visible = message != ""
 	status_label.add_theme_color_override("font_color",

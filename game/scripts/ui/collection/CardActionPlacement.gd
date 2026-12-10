@@ -9,14 +9,9 @@ static func resolve(layer: Control, wrapper: Control, card: MonsterCard,
 		use_collection_width: bool) -> Dictionary:
 	if layer == null or wrapper == null or card == null:
 		return {}
-	var progress := wrapper.get_node_or_null("Progress") as Control
-	var has_progress := progress != null and progress.visible
 	var horizontal_anchor: Control = wrapper if use_collection_width else card
-	if not use_collection_width and has_progress:
-		horizontal_anchor = progress
 	var horizontal_rect := control_rect_in(layer, horizontal_anchor)
-	var bottom := control_rect_in(layer, progress).end.y if has_progress \
-		else _card_visual_bottom_in(layer, card)
+	var bottom := _card_visual_bottom_in(layer, card)
 	return {
 		"x": horizontal_rect.position.x,
 		"width": horizontal_rect.size.x,

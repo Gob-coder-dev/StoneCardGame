@@ -14,9 +14,6 @@ const StateModel := preload("res://scripts/domain/quests/QuestState.gd")
 const Rules := preload("res://scripts/domain/quests/QuestRules.gd")
 const Calendar := preload("res://scripts/domain/quests/QuestCalendar.gd")
 const MetricsModel := preload("res://scripts/application/quests/QuestMetrics.gd")
-const RitualServiceModel := preload("res://scripts/application/economy/RitualService.gd")
-const RitualConfigModel := preload("res://scripts/data/economy/RitualConfig.gd")
-const Compensation := preload("res://scripts/domain/economy/CardCompensation.gd")
 const InventoryModel := preload("res://scripts/domain/economy/PlayerInventory.gd")
 const AccessServiceModel := preload("res://scripts/application/progression/ProgressionAccessService.gd")
 
@@ -110,7 +107,7 @@ func record_pvp_result(result: Dictionary, key: String) -> Error:
 	return PlayerData.record_match_with_quests(result, key, next, state.to_dict())
 
 
-func claim(quest_id: String) -> Dictionary:
+func claim(quest_id: String, expected_tier: int = -1) -> Dictionary:
 	var definition := ConfigModel.definition(quest_id)
 	if definition.is_empty():
 		return _fail("Quête inconnue.")
@@ -127,33 +124,28 @@ func claim(quest_id: String) -> Dictionary:
 	var tier := Rules.next_tier(definition, claimed)
 	if tier < 0:
 		return _fail("Cette quête est déjà terminée.")
+	if expected_tier >= 0 and expected_tier != tier:
+		return _fail("Ce palier a déjà changé.")
 	if _value(definition, state, daily) < Rules.threshold(definition, tier):
 		return _fail("Cette quête n'est pas terminée.")
-	var bonus := ConfigModel.candle_reward() if daily \
-		and quest_id == state.daily_carrier else 0
-	var reward := Rules.reward(definition, tier, bonus)
+	var reward := Rules.reward(definition, tier)
 	var next := InventoryModel.from_dict(PlayerData.inventory_dict())
 	var transaction := "%s%s:%d" % [TRANSACTION_PREFIX, quest_id, tier]
 	var already_paid := not daily and next.has_transaction(transaction)
 	var granted: Array = []
-	var opening: Dictionary = {}
 	if not already_paid:
-		next.souls += int(reward["souls"])
-		next.candles += int(reward["candles"])
-		var cards := _grant_cards(next, reward.get("cards", []))
-		if not bool(cards.get("ok", false)):
-			return _fail(str(cards.get("reason", "Récompense de carte impossible.")))
-		granted = cards.get("cards", [])
-		var ritual_id := str(reward.get("ritual", ""))
-		if ritual_id != "":
-			var prepared := RitualServiceModel.grant(ritual_id, next,
-				hash("quest|%s|%d" % [quest_id, tier]))
-			if not bool(prepared.get("ok", false)):
-				return _fail(str(prepared.get("reason", "Rituel indisponible.")))
-			opening = (prepared.get("opening", {}) as Dictionary).duplicate(true)
-			opening["return_to"] = "quests"
-		# daily_claimed et day_index forment ensemble la preuve atomique du paiement.
-		# Les anciennes clés sans date ne doivent jamais bloquer un nouveau jour.
+		if not next.credit(reward["souls"]):
+			return _fail("Récompense d’âmes invalide.")
+		for raw in reward["cards"]:
+			var card := _card_entry(raw, next)
+			var monster := MonsterLoader.variant_id(str(card.get("lineage_id", "")), 1)
+			if card.is_empty() or not access.allows_rarity(str(card["rarity"])) \
+					or MonsterLoader.monster_power_tier(monster) > access.lab_tier:
+				return _fail("Cette carte demande un meilleur laboratoire.")
+			var applied := CardGrant.apply(next, raw)
+			if not bool(applied.get("ok", false)):
+				return applied
+			granted.append(card)
 		if not daily:
 			next.mark_transaction(transaction)
 	state.mark_claimed(quest_id, tier + 1, daily)
@@ -161,9 +153,7 @@ func claim(quest_id: String) -> Dictionary:
 	if error != OK:
 		return _fail("Récompense non enregistrée (%s)." % error_string(error))
 	return {"ok": true, "reason": "", "already_paid": already_paid,
-		"souls": 0 if already_paid else int(reward["souls"]),
-		"candles": 0 if already_paid else int(reward["candles"]),
-		"cards": granted, "opening": opening}
+		"souls": {} if already_paid else reward["souls"], "cards": granted}
 
 
 ## ─── Tri de la liste ─────────────────────────────────────────────────────────
@@ -195,11 +185,7 @@ func _entry(definition: Dictionary, state: StateModel, daily: bool,
 	var display := claimed if not finished else total_tiers - 1
 	var value := _value(definition, state, daily)
 	var claimable_tiers := Rules.claimable_count(definition, claimed, value)
-	var bonus := ConfigModel.candle_reward() if daily \
-		and quest_id == state.daily_carrier else 0
-	var reward := {"souls": 0, "candles": 0, "cards": [], "ritual": ""}
-	if not finished:
-		reward = Rules.reward(definition, display, bonus)
+	var reward := Rules.reward(definition, display if not finished else -1)
 	var cards: Array = []
 	for raw_card in reward.get("cards", []):
 		var card := _card_entry(raw_card, inventory)
@@ -218,10 +204,8 @@ func _entry(definition: Dictionary, state: StateModel, daily: bool,
 		"claimable": claimable_tiers > 0,
 		"finished": finished,
 		"carrier": daily and quest_id == state.daily_carrier,
-		"souls": int(reward["souls"]),
-		"candles": int(reward["candles"]),
+		"souls": reward["souls"],
 		"cards": cards,
-		"ritual": _ritual_entry(str(reward.get("ritual", ""))),
 	}
 
 
@@ -272,56 +256,16 @@ func _commit(state: StateModel, inventory: Variant = null) -> Error:
 func _card_entry(raw: Variant, inventory: PlayerInventory) -> Dictionary:
 	if not raw is Dictionary:
 		return {}
-	var lineage_id := str((raw as Dictionary).get("lineage_id", ""))
-	var copies := maxi(0, int((raw as Dictionary).get("copies", 0)))
-	if lineage_id == "" or copies <= 0:
+	var lineage := str(raw.get("lineage_id", ""))
+	var id := MonsterLoader.variant_id(lineage, 1)
+	if id == "":
 		return {}
-	var monster_id := MonsterLoader.variant_id(lineage_id, 1)
-	if monster_id == "":
-		return {}
-	var monster := MonsterLoader.get_monster(monster_id)
-	var affinity := MonsterLoader.monster_affinity(monster_id)
-	var maxed := inventory.unlocked_level(lineage_id) \
-		>= MonsterLoader.lineage_max_level(lineage_id)
-	return {
-		"lineage_id": lineage_id,
-		"copies": copies,
-		"name": str(monster.get("name", lineage_id)),
-		"asset": str(monster.get("asset", "")),
-		"rarity": str(monster.get("rarity", "common")),
-		"god_id": affinity,
-		"deferred": affinity != "neutral" and not inventory.has_god(affinity),
-		"maxed": maxed,
-		"compensation_souls": Compensation.souls_for(lineage_id, copies) if maxed else 0,
-	}
-
-
-func _ritual_entry(ritual_id: String) -> Dictionary:
-	if ritual_id == "":
-		return {}
-	var definition := RitualConfigModel.definition(ritual_id)
-	if definition.is_empty():
-		return {}
-	return {"id": ritual_id, "name": str(definition.get("name", "Rituel")),
-		"sigil": str(definition.get("sigil", "triangle")),
-		"color": str(definition.get("blood_color", "#a62f35"))}
-
-
-func _grant_cards(inventory: PlayerInventory, raw_cards: Variant) -> Dictionary:
-	var granted: Array = []
-	if not raw_cards is Array:
-		return {"ok": true, "cards": granted}
-	for raw in raw_cards:
-		var result := CardGrant.apply(inventory, raw)
-		if not bool(result.get("ok", false)):
-			return result
-		var reward: Dictionary = result["reward"]
-		var first := MonsterLoader.variant_id(str(reward["lineage_id"]), 1)
-		reward["name"] = str(MonsterLoader.get_monster(first).get("name", ""))
-		granted.append(reward)
-	return {"ok": true, "cards": granted}
+	var monster := MonsterLoader.get_monster(id)
+	var family := MonsterLoader.monster_affinity(id)
+	return {"lineage_id": lineage, "name": str(monster.get("name", lineage)),
+		"asset": str(monster.get("asset", "")), "rarity": MonsterLoader.monster_rarity(id),
+		"god_id": family, "deferred": not inventory.has_section(family)}
 
 
 static func _fail(reason: String) -> Dictionary:
-	return {"ok": false, "reason": reason, "souls": 0, "candles": 0,
-		"cards": [], "opening": {}}
+	return {"ok": false, "reason": reason, "souls": {}, "cards": []}

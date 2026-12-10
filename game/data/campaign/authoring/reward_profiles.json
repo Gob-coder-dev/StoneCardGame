@@ -1,10 +1,55 @@
 {
-  "version": 1,
-  "normal_card_interval": 4,
+  "version": 2,
   "profiles": {
-    "normal_one": {"card_slots": 1, "copies_per_slot": 2, "rarity_preference": "support"},
-    "normal_two": {"card_slots": 2, "copies_per_slot": 1, "rarity_preference": "support"},
-    "mini_boss": {"card_slots": 2, "copies_per_slot": 3, "rarity_preference": "peak"},
-    "boss": {"card_slots": 2, "copies_per_slot": 3, "rarity_preference": "peak"}
-  }
+    "tutorial": [
+      14,
+      0
+    ],
+    "initiation": [
+      10,
+      18
+    ],
+    "early_game": [
+      10,
+      16
+    ],
+    "pre_epic": [
+      14,
+      22
+    ],
+    "epic_intro": [
+      18,
+      30
+    ],
+    "epic_game": [
+      19,
+      32
+    ],
+    "pre_legendary": [
+      21,
+      35
+    ],
+    "legendary_intro": [
+      24,
+      40
+    ],
+    "legendary_game": [
+      26,
+      44
+    ],
+    "late_game": [
+      29,
+      48
+    ],
+    "endgame": [
+      32,
+      52
+    ]
+  },
+  "mini_boss_multiplier": 1.6,
+  "boss_multiplier": 2.0,
+  "marathon": [
+    70,
+    16
+  ]
 }

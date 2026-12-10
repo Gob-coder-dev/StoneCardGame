@@ -1,6 +1,6 @@
 ## Format de sauvegarde et évolution des profils, sans lecture/écriture disque.
 extends RefCounted
-const VERSION := 13
+const VERSION := 14
 const Integer := preload("res://scripts/domain/IntegerValue.gd")
 const StatsRules := preload("res://scripts/domain/ProfileStatsRules.gd")
 const EconomyConfigModel := preload("res://scripts/data/economy/EconomyConfig.gd")
@@ -26,9 +26,17 @@ static func is_complete(raw: Dictionary) -> bool:
 			and raw.get("player_god_id") is String and raw.get("player_name") is String \
 			and inventory is Dictionary and inventory.get("cards") is Dictionary \
 			and inventory.get("unlocked_god_ids") is Array \
-			and Integer.read(inventory.get("souls"), -1, -1) >= 0 \
-			and Integer.read(inventory.get("candles"), -1, -1) >= 0
+			and _valid_balances(inventory.get("souls_by_family"))
 	return raw.get("player_deck") is Array or raw.get("decks_by_god") is Dictionary
+
+static func _valid_balances(raw: Variant) -> bool:
+	if not raw is Dictionary or raw.size() != InventoryModel.family_ids().size():
+		return false
+	for family in InventoryModel.family_ids():
+		if Integer.read(raw.get(family), -1, -1) < 0:
+			return false
+	return true
+
 
 static func encode(decks: Dictionary, selections: Dictionary, god: String,
 		player_name: String, stats: Dictionary, inventory: Dictionary = {},
@@ -96,10 +104,8 @@ static func starter_profile() -> Dictionary:
 	decks[NEUTRAL_DECK_KEY][0] = deck
 	var selections := _empty_selections(decks)
 	var inventory := InventoryModel.new()
-	inventory.souls = maxi(0, int(starter.get("souls", 0)))
-	inventory.candles = maxi(0, int(starter.get("candles", 0)))
 	for monster_id in deck:
-		inventory.add_copies(MonsterLoader.monster_lineage(str(monster_id)), 1)
+		inventory.discover(MonsterLoader.monster_lineage(str(monster_id)))
 	return encode(decks, selections, "", "Joueur", default_stats(), inventory.to_dict())
 
 
@@ -171,7 +177,6 @@ static func _sanitize_neutral(cards: Array) -> Array:
 ## la migration détruise silencieusement une sauvegarde historique.
 static func _legacy_inventory() -> PlayerInventory:
 	var inventory := InventoryModel.new()
-	inventory.first_god_discount_used = true
 	for god in MonsterLoader.get_all_gods():
 		inventory.unlock_god(str(god.get("id", "")))
 	var seen := {}
@@ -183,7 +188,6 @@ static func _legacy_inventory() -> PlayerInventory:
 		seen[lineage_id] = true
 		inventory.cards[lineage_id] = {
 			"unlocked_level": MonsterLoader.lineage_max_level(lineage_id),
-			"copies": 0,
 		}
 	return inventory
 

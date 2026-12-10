@@ -97,7 +97,7 @@ const MUSIC_PATHS := {
 ## Une seule piste par écran. Les clés sont les noms de fichiers de scène.
 const SCENE_MUSIC := {
 	"MainMenu.tscn": MUSIC_MAIN_THEME,
-	"ShopScreen.tscn": MUSIC_MAIN_THEME,
+	"Laboratory.tscn": MUSIC_MAIN_THEME,
 	"CollectionScreen.tscn": MUSIC_MAIN_THEME,
 	"HowToPlay.tscn": MUSIC_MAIN_THEME,
 	"Stats.tscn": MUSIC_MAIN_THEME,
@@ -110,7 +110,6 @@ const SCENE_MUSIC := {
 	"CampaignPreparation.tscn": MUSIC_MAP,
 	"PreBattle.tscn": MUSIC_MAP,
 	"Board.tscn": MUSIC_BATTLE,
-	"RitualOpening.tscn": MUSIC_RITUAL,
 }
 
 

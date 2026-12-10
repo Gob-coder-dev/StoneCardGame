@@ -53,14 +53,9 @@ const BotIdentityModel := preload("res://scripts/data/BotIdentity.gd")
 	$Panel/Margin/Content/Duel/OpponentSide/PortraitSlot/Unknown
 @onready var opponent_name_label: Label = $Panel/Margin/Content/Duel/OpponentSide/Name
 @onready var rewards_panel: PanelContainer = $Panel/Margin/Content/RewardsPanel
-@onready var souls_row: HBoxContainer = \
+@onready var souls_row: HFlowContainer = \
 	$Panel/Margin/Content/RewardsPanel/RewardsBox/RewardIcons/SoulsRow
-@onready var soul_amount: Label = \
-	$Panel/Margin/Content/RewardsPanel/RewardsBox/RewardIcons/SoulsRow/Amount
-@onready var candle_row: HBoxContainer = \
-	$Panel/Margin/Content/RewardsPanel/RewardsBox/RewardIcons/CandleRow
-@onready var candle_amount: Label = \
-	$Panel/Margin/Content/RewardsPanel/RewardsBox/RewardIcons/CandleRow/Amount
+@onready var lab_part: Label = $Panel/Margin/Content/RewardsPanel/RewardsBox/RewardIcons/LabPart
 @onready var cards_title: Label = \
 	$Panel/Margin/Content/RewardsPanel/RewardsBox/CardsTitle
 @onready var reward_cards: HBoxContainer = \
@@ -186,39 +181,36 @@ func _setup_gods(summary: Dictionary) -> void:
 		opponent.get("name", "Adversaire"))).to_upper()
 
 
-## Les récompenses reprennent les visuels de l'écran de victoire : icône d'âme,
-## icône de bougie et mini-cartes. Les cartes ne sont annoncées qu'à la
-## première victoire, sinon elles laisseraient croire à un second gain.
 func _refresh_rewards(summary: Dictionary) -> void:
-	var value: Variant = summary.get("rewards", {})
-	var rewards: Dictionary = value if value is Dictionary else {}
-	var minimum := maxi(0, int(rewards.get("souls_min", 0)))
-	var maximum := maxi(minimum, int(rewards.get("souls_max", minimum)))
-	var candles := maxi(0, int(rewards.get("candles", 0)))
-	var cards: Array = rewards.get("cards", [])
+	var rewards: Dictionary = summary.get("rewards", {})
+	var replay := _state == CampaignUnlockRules.State.COMPLETED
+	var souls: Dictionary = rewards.get("replay" if replay else "first", {})
+	SoulDisplay.clear(souls_row)
+	var neutral := int(souls.get("neutral", 0))
+	var divine := int(souls.get("divine", 0))
+	if neutral > 0:
+		souls_row.add_child(SoulDisplay.amount("neutral", neutral, 30))
+	if divine > 0:
+		var god := str(summary.get("opponent_god_id", ""))
+		if bool(rewards.get("marathon", false)):
+			for family in PlayerInventory.family_ids():
+				if family != "neutral":
+					souls_row.add_child(SoulDisplay.amount(family, divine, 30))
+		elif god != "":
+			souls_row.add_child(SoulDisplay.amount(god, divine, 30))
+		elif bool(summary.get("opponent_god_unknown", false)):
+			souls_row.add_child(SoulDisplay.amount("", divine, 30,
+				"%s · Dieu affronté" % UIFormat.integer(divine)))
+	lab_part.text = str(rewards.get("part", "")) if not replay else ""
+	lab_part.visible = lab_part.text != ""
 	_clear_reward_cards()
-	souls_row.visible = maximum > 0
-	candle_row.visible = candles > 0
-	var show_cards := not cards.is_empty() and _state != 2
-	cards_title.visible = show_cards
-	reward_cards.visible = show_cards
-	rewards_panel.visible = souls_row.visible or candle_row.visible or show_cards
-	if not rewards_panel.visible:
-		return
-	soul_amount.text = ("%s – %s" % [UIFormat.integer(minimum),
-		UIFormat.integer(maximum)]) if maximum != minimum \
-		else ("×%s" % UIFormat.integer(maximum))
-	candle_amount.text = "×%d" % candles
-	if not show_cards:
-		return
-	for card in cards:
-		if not card is Dictionary:
-			continue
-		var monster_id := str((card as Dictionary).get("monster_id", ""))
-		if monster_id == "":
-			continue
-		reward_cards.add_child(_reward_card(monster_id,
-			int((card as Dictionary).get("copies", 1))))
+	if not replay:
+		for id in rewards.get("cards", []):
+			reward_cards.add_child(_reward_card(str(id)))
+	souls_row.visible = souls_row.get_child_count() > 0
+	reward_cards.visible = reward_cards.get_child_count() > 0
+	cards_title.visible = reward_cards.visible
+	rewards_panel.visible = souls_row.visible or reward_cards.visible or lab_part.visible
 
 
 func _clear_reward_cards() -> void:
@@ -227,7 +219,7 @@ func _clear_reward_cards() -> void:
 		child.queue_free()
 
 
-func _reward_card(monster_id: String, copies: int) -> Control:
+func _reward_card(monster_id: String) -> Control:
 	var wrapper := VBoxContainer.new()
 	wrapper.custom_minimum_size.x = 84
 	wrapper.add_theme_constant_override("separation", 2)
@@ -237,12 +229,6 @@ func _reward_card(monster_id: String, copies: int) -> Control:
 	view.set_show_cost(false)
 	view.setup(MonsterLoader.get_monster(monster_id), MonsterCard.OWNER_NONE)
 	wrapper.add_child(view)
-	var quantity := Label.new()
-	quantity.text = "×%d" % copies
-	quantity.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	quantity.add_theme_font_size_override("font_size", 20)
-	quantity.add_theme_color_override("font_color", UITheme.COL_TEXT_DIM)
-	wrapper.add_child(quantity)
 	return wrapper
 
 

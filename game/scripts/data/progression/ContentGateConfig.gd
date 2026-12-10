@@ -31,6 +31,9 @@ static func problems(config: Dictionary = {}) -> Array[String]:
 	if not raw_gates is Array or (raw_gates as Array).is_empty():
 		result.append("Aucun jalon de contenu n'est défini.")
 		return result
+	var last_tier := int(value.get("default_lab_tier", 0))
+	if last_tier != 2:
+		result.append("La puissance initiale du laboratoire doit être de 2.")
 	var seen := {}
 	for raw in raw_gates:
 		if not raw is Dictionary:
@@ -43,6 +46,10 @@ static func problems(config: Dictionary = {}) -> Array[String]:
 		seen[gate_id] = true
 		if str(gate.get("required_campaign_node", "")) == "":
 			result.append("Niveau requis absent pour '%s'." % gate_id)
+		var next_tier := int(gate.get("lab_tier", 0))
+		if next_tier != last_tier + 1 or str(gate.get("lab_part", "")).is_empty():
+			result.append("Pièce ou puissance de laboratoire invalide pour '%s'." % gate_id)
+		last_tier = next_tier
 		_validate_rarities(gate.get("unlocked_rarities", []), gate_id, result)
 	return result
 

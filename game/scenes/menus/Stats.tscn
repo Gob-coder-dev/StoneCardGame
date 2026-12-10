@@ -1,10 +1,9 @@
-[gd_scene load_steps=6 format=3 uid="uid://stats_screen"]
+[gd_scene load_steps=5 format=3 uid="uid://stats_screen"]
 
 [ext_resource type="Script" path="res://scripts/ui/StatsController.gd" id="1_stats"]
 [ext_resource type="Script" path="res://scripts/ui/MenuBackground.gd" id="2_background"]
 [ext_resource type="Script" path="res://scripts/ui/input/TouchScrollContainer.gd" id="3_touch_scroll"]
 [ext_resource type="Script" path="res://scripts/ui/input/TouchButton.gd" id="4_touch_button"]
-[ext_resource type="PackedScene" path="res://scenes/ui/CurrencyBalances.tscn" id="5_currency"]
 
 [node name="Stats" type="Control"]
 layout_mode = 3
@@ -43,8 +42,6 @@ layout_mode = 2
 size_flags_horizontal = 3
 text = "PROFIL"
 vertical_alignment = 1
-
-[node name="CurrencyBalances" parent="Root/Header" instance=ExtResource("5_currency")]
 
 [node name="CloseButton" type="Button" parent="Root/Header"]
 layout_mode = 2

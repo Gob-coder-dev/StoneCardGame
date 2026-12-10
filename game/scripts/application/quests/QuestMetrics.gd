@@ -6,8 +6,7 @@ class_name QuestMetrics
 extends RefCounted
 
 const EVENT_METRICS: Array[String] = [
-	"god_wins", "campaign_wins", "high_diff_wins", "captures", "shop_offers",
-	"copies_gained", "souls_spent", "upgrades", "rituals", "mode_wins_classic",
+	"god_wins", "campaign_wins", "high_diff_wins", "captures", "souls_spent", "upgrades", "mode_wins_classic",
 	"mode_wins_random", "mode_wins_mirror", "mode_wins_draft", "pvp_matches",
 	"boss_wins", "perfect_rounds", "series_ft2_wins", "series_ft3_wins",
 ]

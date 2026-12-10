@@ -173,13 +173,13 @@ func _test_economy_notifications() -> void:
 	player.inventory_changed.connect(func() -> void: changes["inventory"] += 1)
 	player.quests_changed.connect(func() -> void: changes["quests"] += 1)
 	var next := PlayerInventory.from_dict(player.inventory_dict())
-	next.shop_state = {"rotation_id": 2}
+	next.mark_transaction("test:ledger-only")
 	var revision := player.profile_revision()
 	_check(player.commit_economy(next) == OK and player.profile_revision() == revision + 1
 		and changes == {"inventory": 0, "quests": 0},
 		"profil : une rotation est sauvegardée sans notifier deux écrans inchangés")
 	next = PlayerInventory.from_dict(player.inventory_dict())
-	next.souls += 1
+	next.credit({"neutral": 1})
 	_check(player.commit_economy(next, null, {"day_index": 2}) == OK
 		and changes == {"inventory": 1, "quests": 1},
 		"profil : les changements visibles sont émis une fois après la transaction")

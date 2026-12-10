@@ -1275,7 +1275,9 @@ def add_veskar_power_impasse() -> None:
 add_veskar_power_impasse()
 
 # Recompenses declaratives par lignee et nombre de copies.
-assign_rewards(nodes, REWARD_CONFIG, MONSTER_CATALOG, LINEAGE_CATALOG)
+assign_rewards(nodes, REWARD_CONFIG, json.loads(
+    (ROOT / "data" / "economy" / "economy_config.json").read_text(encoding="utf-8")
+)["first_tutorial_cards"])
 
 # ── Contrôles de construction ───────────────────────────────────────────────
 # Les réécritures de mode peuvent changer la nature d'une rencontre après sa
@@ -1423,7 +1425,7 @@ def report() -> None:
 def main() -> None:
     """Publie la campagne uniquement lors d'une exécution explicite du script."""
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    out.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
     report()
 
 

@@ -42,13 +42,9 @@ func _refresh() -> void:
 	primary_button.text = "RETIRER" if _source == Source.DECK else "UTILISER"
 	primary_button.theme_type_variation = &"DangerButton" if _source == Source.DECK else &"PrimaryButton"
 	var lineage_id := MonsterLoader.monster_lineage(_monster_id)
-	var upgrade := PlayerData.card_upgrade_state(lineage_id)
-	var requirement: Dictionary = upgrade.get("requirement", {})
-	upgrade_button.visible = not requirement.is_empty()
-	if upgrade_button.visible:
-		upgrade_button.disabled = not bool(upgrade.get("can_upgrade", false))
-		upgrade_button.set_content("AMÉLIORER", true,
-			int(requirement.get("souls", 0)), UITheme.COL_WARNING)
+	var level := int(PlayerData.card_entry(lineage_id).get("unlocked_level", 0))
+	upgrade_button.visible = level > 0 and level < MonsterLoader.lineage_max_level(lineage_id)
+	upgrade_button.set_content("LABORATOIRE", false, 0, UITheme.COL_WARNING)
 
 
 ## La collection conserve ses dimensions historiques. Seul le deck, dont les

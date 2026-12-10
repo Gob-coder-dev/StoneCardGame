@@ -14,6 +14,7 @@ const UnlockRulesModel := preload("res://scripts/domain/campaign/CampaignUnlockR
 const ValidatorModel := preload("res://scripts/domain/campaign/CampaignValidator.gd")
 const MigrationModel := preload("res://scripts/application/campaign/CampaignSaveMigration.gd")
 const FactoryModel := preload("res://scripts/application/campaign/CampaignEncounterFactory.gd")
+const TestProfile := preload("res://scripts/data/LaboratoryTestProfile.gd")
 const PositionStateModel := preload("res://scripts/application/campaign/CampaignMapPositionState.gd")
 
 var _graph: CampaignGraph = null
@@ -131,11 +132,19 @@ func node(node_id: String) -> CampaignNode:
 
 
 func states() -> Dictionary:
-	return UnlockRulesModel.states(_graph, _progress.completed)
+	var current := UnlockRulesModel.states(_graph, _progress.completed)
+	if laboratory_test_profile():
+		for id in current:
+			if int(current[id]) == UnlockRulesModel.State.LOCKED:
+				current[id] = UnlockRulesModel.State.AVAILABLE
+	return current
 
 
 func state_for(node_id: String) -> int:
-	return UnlockRulesModel.state_for(_graph, node_id, _progress.completed)
+	var state := UnlockRulesModel.state_for(_graph, node_id, _progress.completed)
+	if state == UnlockRulesModel.State.LOCKED and has_node(node_id) and laboratory_test_profile():
+		return UnlockRulesModel.State.AVAILABLE
+	return state
 
 
 func is_completed(node_id: String) -> bool:
@@ -143,7 +152,11 @@ func is_completed(node_id: String) -> bool:
 
 
 func is_available(node_id: String) -> bool:
-	return UnlockRulesModel.is_available(_graph, node_id, _progress.completed)
+	return has_node(node_id) and state_for(node_id) != UnlockRulesModel.State.LOCKED
+
+
+func laboratory_test_profile() -> bool:
+	return _store != null and _store.path() == StoreModel.DEFAULT_PATH and TestProfile.enabled()
 
 
 func focus_node_id() -> String:

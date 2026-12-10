@@ -62,10 +62,6 @@ func _ensure_daily(state: StateModel, today: int) -> bool:
 func _eligible(quest: Dictionary) -> bool:
 	if not _is_accessible(quest):
 		return false
-	if PlayerData.souls() < int(quest.get("min_souls", 0)):
-		return false
-	if PlayerData.candles() < int(quest.get("min_candles", 0)):
-		return false
 	if PlayerData.unlocked_god_ids().size() < int(quest.get("min_gods", 0)):
 		return false
 	return _metrics.value("campaign_nodes") >= int(quest.get("min_nodes", 0))

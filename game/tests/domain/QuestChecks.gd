@@ -71,9 +71,8 @@ func _test_configuration() -> void:
 	var config := Config.get_config()
 	_check(Config.problems(config).is_empty(),
 		"quêtes : le catalogue livré est cohérent (métriques, paliers, récompenses)")
-	_check(Config.daily_count() == 3 and Config.dailies().size() >= 10
-		and Config.candle_reward() == 5,
-		"quêtes : trois quotidiennes sont tirées d'un vivier large, une seule paie cinq bougies")
+	_check(Config.daily_count() == 3 and Config.dailies().size() >= 8,
+		"quêtes : trois quotidiennes sont tirées d'un vivier large")
 	_check(str(Config.definition("daily_pvp").get("metric", "")) == "pvp_matches"
 		and str(Config.definition("family_owned_nerava").get("id", "")) == "",
 		"quêtes : chaque définition reste identifiée par son métrique")
@@ -118,15 +117,15 @@ func _test_draw() -> void:
 
 func _test_tiers() -> void:
 	var definition := {"tiers": [{"threshold": 1, "souls": 60},
-		{"threshold": 5, "souls": 150}, {"threshold": 10, "candles": 2}]}
+		{"threshold": 5, "souls": 150}, {"threshold": 10, "souls_by_family": {"veskar": 2}}]}
 	_check(Rules.claimable_count(definition, 0, 0) == 0
 		and Rules.claimable_count(definition, 0, 5) == 2
 		and Rules.claimable_count(definition, 1, 5) == 1,
 		"quêtes : les paliers atteints sont cumulativement réclamables")
 	_check(Rules.next_tier(definition, 2) == 2 and Rules.next_tier(definition, 3) == -1,
 		"quêtes : une quête terminée ne propose plus de palier")
-	_check(int(Rules.reward(definition, 2, 5)["candles"]) == 7,
-		"quêtes : les bougies du jour s'ajoutent à la récompense du palier")
+	_check(int(Rules.reward(definition, 2)["souls"]["veskar"]) == 2,
+		"quêtes : la récompense spécifie la famille")
 
 
 func _test_state_round_trip() -> void:
@@ -172,7 +171,7 @@ func _test_daily() -> void:
 		"quêtes : trois quotidiennes sont tirées et une seule porte les bougies")
 	var ids := _daily_ids(view)
 	var inventory := InventoryModel.from_dict(PlayerData.inventory_dict())
-	inventory.souls += 500
+	inventory.credit({"neutral": 500})
 	PlayerData.commit_economy(inventory, null, PlayerData.quests_dict())
 	_check(_daily_ids(service.view()) == ids and ids.size() == 3,
 		"quêtes : le tirage du jour reste figé même si l'inventaire change")
@@ -216,7 +215,6 @@ func _test_claim() -> void:
 func _test_recurring_daily_rewards() -> void:
 	PlayerData._apply_profile(Codec.starter_profile())
 	var before := PlayerData.souls()
-	var candles_before := PlayerData.candles()
 	var paid := 0
 	for day in [40, 41]:
 		var state := StateModel.from_dict({})
@@ -227,15 +225,15 @@ func _test_recurring_daily_rewards() -> void:
 		PlayerData.commit_economy(inventory, null, state.to_dict())
 		var service := Service.new(day)
 		var first := service.claim("daily_pvp")
-		paid += int(first.get("souls", 0))
+		paid += int(first.get("souls", {}).get("neutral", 0))
 		_check(bool(first.get("ok", false)) and not bool(first.get("already_paid", true))
-			and int(first.get("souls", 0)) > 0,
+			and int(first.get("souls", {}).get("neutral", 0)) > 0,
 			"quotidiennes : le jour %d verse sa récompense malgré une ancienne clé" % day)
 		PlayerData._apply_profile(Codec.decode(PlayerData.get_profile()))
 		_check(not bool(service.claim("daily_pvp").get("ok", false)),
 			"quotidiennes : recharger le profil ne permet pas un second paiement")
-	_check(PlayerData.souls() == before + paid and PlayerData.candles() == candles_before + 10,
-		"quotidiennes : deux journées paient deux récompenses et deux bonus de bougies")
+	_check(PlayerData.souls() == before + paid,
+		"quotidiennes : deux journées paient deux récompenses")
 	Service.new(40).view()
 	_check(int(PlayerData.quests_dict().get("day_index", -1)) == 41,
 		"quotidiennes : reculer l'horloge ne rouvre pas une journée réclamée")
@@ -255,21 +253,14 @@ func _test_rewards() -> void:
 	PlayerData.commit_economy(InventoryModel.from_dict(PlayerData.inventory_dict()),
 		null, state.to_dict())
 	var service := Service.new()
-	var copies_before := int(PlayerData.card_entry("la_veuve_suspendue").get("copies", 0))
 	var card_claim := service.claim("pvp_cards")
-	_check(bool(card_claim.get("ok", false))
-		and int(PlayerData.card_entry("la_veuve_suspendue").get("copies", 0)) == copies_before + 2,
-		"quêtes : une récompense de carte est versée avec la réclamation")
+	_check(bool(card_claim.get("ok", false)), "une carte exclusive s’obtient en solo")
 	var deferred := service.claim("boss_cards")
-	_check(bool(deferred.get("ok", false)) and int(PlayerData.inventory_dict()
-		.get("pending_card_rewards", {}).get("le_reliquaire_ambulant", 0)) == 2,
-		"quêtes : une carte divine attend son dieu dans le coffre")
-	var ritual := service.claim("ritual_small")
-	var opening: Dictionary = ritual.get("opening", {})
-	_check(bool(ritual.get("ok", false)) and str(opening.get("return_to", "")) == "quests"
-		and not (opening.get("rewards", []) as Array).is_empty()
-		and int(PlayerData.inventory_dict().get("ritual_purchase_counter", 0)) == 1,
-		"quêtes : une récompense de Rituel ouvre une invocation déjà enregistrée")
+	_check(bool(deferred.get("ok", false)) and bool(PlayerData.inventory_dict()
+		.get("pending_card_rewards", {}).get("le_reliquaire_ambulant", false)),
+		"une carte divine attend l’ouverture de sa section")
+	_check(not service.claim("boss_cards", 0).get("ok", false),
+		"le même palier exclusif ne paie qu’une fois")
 
 
 func _test_sorting() -> void:
@@ -295,26 +286,11 @@ func _test_sorting() -> void:
 
 
 func _test_card_tiers() -> void:
-	PlayerData._apply_profile(Codec.starter_profile())
-	var inventory := InventoryModel.from_dict(PlayerData.inventory_dict())
-	inventory.unlock_god("sylkha")
-	var state := StateModel.from_dict({})
-	state.day_index = Calendar.today()
-	state.bump("souls_spent", 5000, false)
-	state.activate("feast_of_souls", 0)
-	PlayerData.commit_economy(inventory, null, state.to_dict())
-	var service := Service.new()
-	var before := int(PlayerData.card_entry("le_tisseur_de_meutes").get("copies", 0))
-	var first := service.claim("feast_of_souls")
-	var second := service.claim("feast_of_souls")
-	var third := service.claim("feast_of_souls")
-	_check(bool(first.get("ok", false)) and bool(second.get("ok", false))
-		and bool(third.get("ok", false))
-		and int(PlayerData.card_entry("le_tisseur_de_meutes").get("copies", 0)) == before + 9,
-		"quêtes : trois paliers de cartes se récoltent cumulativement")
-	var fourth := service.claim("feast_of_souls")
-	_check(not bool(fourth.get("ok", false)),
-		"quêtes : une quête de cartes terminée ne se réclame plus")
+	var definition := Config.definition("feast_of_souls")
+	var count := 0
+	for tier in Rules.tiers(definition):
+		count += (tier.get("cards", []) as Array).size()
+	_check(count == 1, "une lignée exclusive n’est offerte qu’une fois")
 
 
 func _test_badge_projection() -> void:

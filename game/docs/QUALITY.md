@@ -30,7 +30,7 @@ ne composent aucune scène et délèguent entièrement le rendu à `ui/story/`.
   construction de rapport pure si le découpage masquerait les invariants.
 - Un contrôleur de scène coordonne plusieurs composants, mais ne recalcule pas
   leurs règles. Les calculs partagés exposent une projection unique, par exemple
-  `PlayerData.card_upgrade_state()` pour les vues d'amélioration.
+  `EconomyService.card_offer()` pour les vues d'amélioration.
 - La concision n'est pas un objectif isolé : deux lignes opaques ne remplacent
   pas dix lignes qui rendent un protocole ou une transaction vérifiable.
 

@@ -1,13 +1,12 @@
 ## QuestConfig.gd
 ## Catalogue des quêtes. Ajouter une mission ne demande aucune ligne de code :
 ## une entrée dans data/quests/quests.json suffit, et sa cohérence est vérifiée
-## au chargement comme pour l'économie et les Rituels.
+## au chargement avec les jalons et les sources d’acquisition.
 class_name QuestConfig
 extends RefCounted
 
 const PATH := "res://data/quests/quests.json"
 const MetricsModel := preload("res://scripts/application/quests/QuestMetrics.gd")
-const RitualConfigModel := preload("res://scripts/data/economy/RitualConfig.gd")
 const GateConfigModel := preload("res://scripts/data/progression/ContentGateConfig.gd")
 
 static var _cache: Dictionary = {}
@@ -43,9 +42,17 @@ static func daily_count() -> int:
 	return maxi(1, int(_data().get("daily_count", 3)))
 
 
-## Bougies offertes à la quotidienne la plus exigeante du tirage.
-static func candle_reward() -> int:
-	return maxi(0, int(_data().get("candle_reward", 0)))
+static func is_exclusive_lineage(lineage: String) -> bool:
+	return exclusive_quest(lineage) != ""
+
+
+static func exclusive_quest(lineage: String) -> String:
+	for quest in _data().get("unique", []):
+		for tier in quest.get("tiers", []):
+			for card in tier.get("cards", []):
+				if card.get("lineage_id", "") == lineage:
+					return str(quest.get("title", ""))
+	return ""
 
 
 static func definition(quest_id: String) -> Dictionary:
@@ -76,6 +83,7 @@ static func problems(config: Dictionary = {}) -> Array[String]:
 		result.append("Le nombre de quêtes quotidiennes doit être positif.")
 	var seen := {}
 	var gate_ids := {}
+	var exclusive_cards := {}
 	for gate in GateConfigModel.get_config().get("gates", []):
 		if gate is Dictionary:
 			gate_ids[str(gate.get("id", ""))] = true
@@ -132,23 +140,26 @@ static func problems(config: Dictionary = {}) -> Array[String]:
 					var lineage_id := str(card.get("lineage_id", ""))
 					if lineage_id == "" or MonsterLoader.variant_id(lineage_id, 1) == "":
 						result.append("Lignée inconnue pour '%s' : %s." % [quest_id, lineage_id])
-					elif int(card.get("copies", 0)) <= 0:
-						result.append("Copies invalides pour '%s'." % quest_id)
+					elif kind != "unique" or exclusive_cards.has(lineage_id):
+						result.append("Attribution exclusive invalide pour '%s'." % lineage_id)
 					else:
+						exclusive_cards[lineage_id] = true
 						var monster_id := MonsterLoader.variant_id(lineage_id, 1)
 						var rarity := MonsterLoader.monster_rarity(monster_id)
-						if rarity == "epic" and required_gate == "":
-							result.append("Récompense épique sans jalon pour '%s'." % quest_id)
-						elif rarity == "legendary" and required_gate != "legendary_cards":
-							result.append("Récompense légendaire sans jalon pour '%s'." % quest_id)
-				var ritual := str(tier.get("ritual", ""))
-				if ritual != "" and RitualConfigModel.definition(ritual).is_empty():
-					result.append("Rituel inconnu pour '%s' : %s." % [quest_id, ritual])
-				elif ritual == "unique":
-					result.append("Le Rituel unique ne peut pas être offert par une quête.")
-				if int(tier.get("souls", 0)) <= 0 and int(tier.get("candles", 0)) <= 0 \
-						and reward_cards.is_empty() and ritual == "":
-					result.append("Palier sans récompense pour '%s'." % quest_id)
+						var power := MonsterLoader.monster_power_tier(monster_id)
+						if (rarity == "legendary" or power == 4) and required_gate != "legendary_cards":
+							result.append("Jalon légendaire requis pour '%s'." % quest_id)
+						elif (rarity == "epic" or power == 3) and required_gate == "":
+							result.append("Jalon épique requis pour '%s'." % quest_id)
+				var souls: Variant = tier.get("souls_by_family", {})
+				if not souls is Dictionary:
+					result.append("Récompense d’âmes invalide pour '%s'." % quest_id)
+				else:
+					for family in souls:
+						if not PlayerInventory.family_ids().has(family) or int(souls[family]) <= 0:
+							result.append("Solde de récompense invalide pour '%s'." % quest_id)
+					if souls.is_empty() and reward_cards.is_empty():
+						result.append("Palier sans récompense pour '%s'." % quest_id)
 	return result
 
 

@@ -59,24 +59,20 @@
         "forced_first_player": 1
       },
       "rewards": {
-        "souls_min": 11,
-        "souls_max": 17,
+        "neutral_souls": 14,
+        "divine_souls": 0,
         "card_rewards": [
           {
-            "lineage_id": "avortons_des_caves",
-            "copies": 1
+            "lineage_id": "avortons_des_caves"
           },
           {
-            "lineage_id": "mordeur_des_combles",
-            "copies": 1
+            "lineage_id": "mordeur_des_combles"
           },
           {
-            "lineage_id": "mache_mur",
-            "copies": 1
+            "lineage_id": "mache_mur"
           },
           {
-            "lineage_id": "le_sac_a_murmures",
-            "copies": 1
+            "lineage_id": "le_sac_a_murmures"
           }
         ]
       },
@@ -132,8 +128,8 @@
         "blocked_cells": []
       },
       "rewards": {
-        "souls_min": 11,
-        "souls_max": 17,
+        "neutral_souls": 14,
+        "divine_souls": 0,
         "card_rewards": []
       },
       "visual": {
@@ -197,8 +193,8 @@
         ]
       },
       "rewards": {
-        "souls_min": 11,
-        "souls_max": 17,
+        "neutral_souls": 14,
+        "divine_souls": 0,
         "card_rewards": []
       },
       "visual": {
@@ -252,8 +248,8 @@
         "forced_first_player": 1
       },
       "rewards": {
-        "souls_min": 11,
-        "souls_max": 17,
+        "neutral_souls": 14,
+        "divine_souls": 0,
         "card_rewards": []
       },
       "visual": {
@@ -307,8 +303,8 @@
         "forced_first_player": 1
       },
       "rewards": {
-        "souls_min": 11,
-        "souls_max": 17,
+        "neutral_souls": 14,
+        "divine_souls": 0,
         "card_rewards": []
       },
       "visual": {
@@ -362,8 +358,8 @@
         "forced_first_player": 1
       },
       "rewards": {
-        "souls_min": 11,
-        "souls_max": 17,
+        "neutral_souls": 10,
+        "divine_souls": 18,
         "card_rewards": []
       },
       "visual": {
@@ -417,8 +413,8 @@
         "forced_first_player": 1
       },
       "rewards": {
-        "souls_min": 11,
-        "souls_max": 17,
+        "neutral_souls": 10,
+        "divine_souls": 18,
         "card_rewards": []
       },
       "visual": {
@@ -472,8 +468,8 @@
         "forced_first_player": 1
       },
       "rewards": {
-        "souls_min": 12,
-        "souls_max": 18,
+        "neutral_souls": 10,
+        "divine_souls": 18,
         "card_rewards": []
       },
       "visual": {
@@ -527,8 +523,8 @@
         "forced_first_player": 1
       },
       "rewards": {
-        "souls_min": 12,
-        "souls_max": 18,
+        "neutral_souls": 10,
+        "divine_souls": 18,
         "card_rewards": []
       },
       "visual": {
@@ -582,8 +578,8 @@
         "forced_first_player": 1
       },
       "rewards": {
-        "souls_min": 12,
-        "souls_max": 18,
+        "neutral_souls": 10,
+        "divine_souls": 18,
         "card_rewards": []
       },
       "visual": {
@@ -637,8 +633,8 @@
         "forced_first_player": 1
       },
       "rewards": {
-        "souls_min": 12,
-        "souls_max": 18,
+        "neutral_souls": 10,
+        "divine_souls": 18,
         "card_rewards": []
       },
       "visual": {
@@ -691,8 +687,8 @@
         "legacy_opponent_id": "bot_veskar_n2_facile"
       },
       "rewards": {
-        "souls_min": 16,
-        "souls_max": 23,
+        "neutral_souls": 11,
+        "divine_souls": 17,
         "card_rewards": []
       },
       "visual": {
@@ -745,8 +741,8 @@
         "legacy_opponent_id": "bot_nerava_n2_facile"
       },
       "rewards": {
-        "souls_min": 15,
-        "souls_max": 22,
+        "neutral_souls": 11,
+        "divine_souls": 17,
         "card_rewards": []
       },
       "visual": {
@@ -799,8 +795,8 @@
         "legacy_opponent_id": "bot_kharun_n2_facile"
       },
       "rewards": {
-        "souls_min": 15,
-        "souls_max": 22,
+        "neutral_souls": 10,
+        "divine_souls": 16,
         "card_rewards": []
       },
       "visual": {
@@ -853,18 +849,9 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 29,
-        "souls_max": 36,
-        "card_rewards": [
-          {
-            "lineage_id": "griffe_septique",
-            "copies": 3
-          },
-          {
-            "lineage_id": "ronge_chair",
-            "copies": 3
-          }
-        ]
+        "neutral_souls": 19,
+        "divine_souls": 29,
+        "card_rewards": []
       },
       "visual": {
         "scale": 1.0
@@ -916,14 +903,9 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 17,
-        "souls_max": 24,
-        "card_rewards": [
-          {
-            "lineage_id": "bouche_arbalete",
-            "copies": 2
-          }
-        ]
+        "neutral_souls": 11,
+        "divine_souls": 17,
+        "card_rewards": []
       },
       "visual": {
         "scale": 1.0
@@ -975,8 +957,8 @@
         "legacy_opponent_id": "bot_ilyr_n2_facile"
       },
       "rewards": {
-        "souls_min": 16,
-        "souls_max": 23,
+        "neutral_souls": 11,
+        "divine_souls": 17,
         "card_rewards": []
       },
       "visual": {
@@ -1029,8 +1011,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 17,
-        "souls_max": 24,
+        "neutral_souls": 11,
+        "divine_souls": 17,
         "card_rewards": []
       },
       "visual": {
@@ -1083,8 +1065,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 13,
-        "souls_max": 19,
+        "neutral_souls": 11,
+        "divine_souls": 17,
         "card_rewards": []
       },
       "visual": {
@@ -1137,18 +1119,9 @@
         "legacy_opponent_id": "bot_sylkha_n34_moyen"
       },
       "rewards": {
-        "souls_min": 16,
-        "souls_max": 23,
-        "card_rewards": [
-          {
-            "lineage_id": "bourgeon_mordant",
-            "copies": 1
-          },
-          {
-            "lineage_id": "larve_dancrage",
-            "copies": 1
-          }
-        ]
+        "neutral_souls": 11,
+        "divine_souls": 17,
+        "card_rewards": []
       },
       "visual": {
         "scale": 1.0
@@ -1200,8 +1173,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 18,
-        "souls_max": 25,
+        "neutral_souls": 12,
+        "divine_souls": 18,
         "card_rewards": []
       },
       "visual": {
@@ -1254,8 +1227,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 17,
-        "souls_max": 24,
+        "neutral_souls": 11,
+        "divine_souls": 17,
         "card_rewards": []
       },
       "visual": {
@@ -1308,18 +1281,9 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 28,
-        "souls_max": 35,
-        "card_rewards": [
-          {
-            "lineage_id": "chirurgien_dacier",
-            "copies": 3
-          },
-          {
-            "lineage_id": "porte_greffes",
-            "copies": 3
-          }
-        ]
+        "neutral_souls": 19,
+        "divine_souls": 29,
+        "card_rewards": []
       },
       "visual": {
         "scale": 1.0
@@ -1371,8 +1335,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 16,
-        "souls_max": 23,
+        "neutral_souls": 15,
+        "divine_souls": 23,
         "card_rewards": []
       },
       "visual": {
@@ -1425,8 +1389,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 17,
-        "souls_max": 24,
+        "neutral_souls": 15,
+        "divine_souls": 23,
         "card_rewards": []
       },
       "visual": {
@@ -1470,8 +1434,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 17,
-        "souls_max": 24,
+        "neutral_souls": 15,
+        "divine_souls": 23,
         "card_rewards": []
       },
       "visual": {
@@ -1524,8 +1488,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 17,
-        "souls_max": 24,
+        "neutral_souls": 15,
+        "divine_souls": 23,
         "card_rewards": []
       },
       "visual": {
@@ -1578,14 +1542,9 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 17,
-        "souls_max": 24,
-        "card_rewards": [
-          {
-            "lineage_id": "collecteur_de_dents",
-            "copies": 2
-          }
-        ]
+        "neutral_souls": 15,
+        "divine_souls": 23,
+        "card_rewards": []
       },
       "visual": {
         "scale": 1.0
@@ -1637,8 +1596,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 18,
-        "souls_max": 25,
+        "neutral_souls": 16,
+        "divine_souls": 24,
         "card_rewards": []
       },
       "visual": {
@@ -1691,8 +1650,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 18,
-        "souls_max": 25,
+        "neutral_souls": 16,
+        "divine_souls": 24,
         "card_rewards": []
       },
       "visual": {
@@ -1745,8 +1704,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 18,
-        "souls_max": 25,
+        "neutral_souls": 16,
+        "divine_souls": 24,
         "card_rewards": []
       },
       "visual": {
@@ -1799,18 +1758,9 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 19,
-        "souls_max": 26,
-        "card_rewards": [
-          {
-            "lineage_id": "collecteur_de_dents",
-            "copies": 1
-          },
-          {
-            "lineage_id": "depeceur_rampant",
-            "copies": 1
-          }
-        ]
+        "neutral_souls": 16,
+        "divine_souls": 24,
+        "card_rewards": []
       },
       "visual": {
         "scale": 1.0
@@ -1853,18 +1803,9 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 31,
-        "souls_max": 38,
-        "card_rewards": [
-          {
-            "lineage_id": "croupier_manchot",
-            "copies": 3
-          },
-          {
-            "lineage_id": "jumeau_de_cuivre",
-            "copies": 3
-          }
-        ]
+        "neutral_souls": 27,
+        "divine_souls": 40,
+        "card_rewards": []
       },
       "visual": {
         "scale": 1.0
@@ -1916,8 +1857,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 17,
-        "souls_max": 24,
+        "neutral_souls": 15,
+        "divine_souls": 23,
         "card_rewards": []
       },
       "visual": {
@@ -1970,8 +1911,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 17,
-        "souls_max": 24,
+        "neutral_souls": 15,
+        "divine_souls": 23,
         "card_rewards": []
       },
       "visual": {
@@ -2024,8 +1965,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 18,
-        "souls_max": 25,
+        "neutral_souls": 16,
+        "divine_souls": 24,
         "card_rewards": []
       },
       "visual": {
@@ -2078,18 +2019,9 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 32,
-        "souls_max": 39,
-        "card_rewards": [
-          {
-            "lineage_id": "fourmilion_des_nerfs",
-            "copies": 3
-          },
-          {
-            "lineage_id": "mante_des_racines",
-            "copies": 3
-          }
-        ]
+        "neutral_souls": 27,
+        "divine_souls": 40,
+        "card_rewards": []
       },
       "visual": {
         "scale": 1.0
@@ -2141,14 +2073,9 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 18,
-        "souls_max": 25,
-        "card_rewards": [
-          {
-            "lineage_id": "carapace_vide",
-            "copies": 2
-          }
-        ]
+        "neutral_souls": 16,
+        "divine_souls": 24,
+        "card_rewards": []
       },
       "visual": {
         "scale": 1.0
@@ -2200,8 +2127,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 19,
-        "souls_max": 26,
+        "neutral_souls": 16,
+        "divine_souls": 24,
         "card_rewards": []
       },
       "visual": {
@@ -2254,8 +2181,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 19,
-        "souls_max": 26,
+        "neutral_souls": 16,
+        "divine_souls": 24,
         "card_rewards": []
       },
       "visual": {
@@ -2308,8 +2235,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 19,
-        "souls_max": 26,
+        "neutral_souls": 16,
+        "divine_souls": 24,
         "card_rewards": []
       },
       "visual": {
@@ -2362,18 +2289,9 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 19,
-        "souls_max": 26,
-        "card_rewards": [
-          {
-            "lineage_id": "clochelet_malade",
-            "copies": 1
-          },
-          {
-            "lineage_id": "crache_cendre",
-            "copies": 1
-          }
-        ]
+        "neutral_souls": 16,
+        "divine_souls": 24,
+        "card_rewards": []
       },
       "visual": {
         "scale": 1.0
@@ -2425,18 +2343,9 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 30,
-        "souls_max": 37,
-        "card_rewards": [
-          {
-            "lineage_id": "chevalier_sans_visage",
-            "copies": 3
-          },
-          {
-            "lineage_id": "colosse_rivete",
-            "copies": 3
-          }
-        ]
+        "neutral_souls": 26,
+        "divine_souls": 38,
+        "card_rewards": []
       },
       "visual": {
         "scale": 1.0
@@ -2488,8 +2397,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 18,
-        "souls_max": 25,
+        "neutral_souls": 20,
+        "divine_souls": 32,
         "card_rewards": []
       },
       "visual": {
@@ -2542,8 +2451,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 18,
-        "souls_max": 25,
+        "neutral_souls": 20,
+        "divine_souls": 32,
         "card_rewards": []
       },
       "visual": {
@@ -2596,8 +2505,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 19,
-        "souls_max": 26,
+        "neutral_souls": 20,
+        "divine_souls": 32,
         "card_rewards": []
       },
       "visual": {
@@ -2641,14 +2550,9 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 22,
-        "souls_max": 30,
-        "card_rewards": [
-          {
-            "lineage_id": "griffe_septique",
-            "copies": 2
-          }
-        ]
+        "neutral_souls": 20,
+        "divine_souls": 32,
+        "card_rewards": []
       },
       "visual": {
         "scale": 1.0
@@ -2700,8 +2604,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 19,
-        "souls_max": 26,
+        "neutral_souls": 20,
+        "divine_souls": 32,
         "card_rewards": []
       },
       "visual": {
@@ -2754,8 +2658,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 19,
-        "souls_max": 26,
+        "neutral_souls": 20,
+        "divine_souls": 32,
         "card_rewards": []
       },
       "visual": {
@@ -2799,8 +2703,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 22,
-        "souls_max": 30,
+        "neutral_souls": 20,
+        "divine_souls": 32,
         "card_rewards": []
       },
       "visual": {
@@ -2853,18 +2757,9 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 23,
-        "souls_max": 31,
-        "card_rewards": [
-          {
-            "lineage_id": "chirurgien_dacier",
-            "copies": 1
-          },
-          {
-            "lineage_id": "porte_greffes",
-            "copies": 1
-          }
-        ]
+        "neutral_souls": 20,
+        "divine_souls": 32,
+        "card_rewards": []
       },
       "visual": {
         "scale": 1.0
@@ -2907,8 +2802,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 23,
-        "souls_max": 31,
+        "neutral_souls": 21,
+        "divine_souls": 33,
         "card_rewards": []
       },
       "visual": {
@@ -2952,18 +2847,9 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 35,
-        "souls_max": 43,
-        "card_rewards": [
-          {
-            "lineage_id": "le_bastion_fendu",
-            "copies": 3
-          },
-          {
-            "lineage_id": "le_reliquaire_ambulant",
-            "copies": 3
-          }
-        ]
+        "neutral_souls": 34,
+        "divine_souls": 53,
+        "card_rewards": []
       },
       "visual": {
         "scale": 1.0
@@ -3015,8 +2901,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 22,
-        "souls_max": 30,
+        "neutral_souls": 21,
+        "divine_souls": 34,
         "card_rewards": []
       },
       "visual": {
@@ -3060,8 +2946,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 22,
-        "souls_max": 30,
+        "neutral_souls": 21,
+        "divine_souls": 34,
         "card_rewards": []
       },
       "visual": {
@@ -3105,8 +2991,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 22,
-        "souls_max": 30,
+        "neutral_souls": 21,
+        "divine_souls": 34,
         "card_rewards": []
       },
       "visual": {
@@ -3159,8 +3045,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 23,
-        "souls_max": 31,
+        "neutral_souls": 21,
+        "divine_souls": 34,
         "card_rewards": []
       },
       "visual": {
@@ -3204,18 +3090,9 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 36,
-        "souls_max": 44,
-        "card_rewards": [
-          {
-            "lineage_id": "la_nourrice_nouee",
-            "copies": 3
-          },
-          {
-            "lineage_id": "le_tisseur_de_meutes",
-            "copies": 3
-          }
-        ]
+        "neutral_souls": 37,
+        "divine_souls": 58,
+        "card_rewards": []
       },
       "visual": {
         "scale": 1.0
@@ -3267,8 +3144,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 23,
-        "souls_max": 31,
+        "neutral_souls": 22,
+        "divine_souls": 35,
         "card_rewards": []
       },
       "visual": {
@@ -3321,14 +3198,9 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 23,
-        "souls_max": 31,
-        "card_rewards": [
-          {
-            "lineage_id": "dard_de_traverse",
-            "copies": 2
-          }
-        ]
+        "neutral_souls": 22,
+        "divine_souls": 35,
+        "card_rewards": []
       },
       "visual": {
         "scale": 1.0
@@ -3371,8 +3243,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 23,
-        "souls_max": 31,
+        "neutral_souls": 22,
+        "divine_souls": 35,
         "card_rewards": []
       },
       "visual": {
@@ -3425,8 +3297,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 24,
-        "souls_max": 32,
+        "neutral_souls": 22,
+        "divine_souls": 35,
         "card_rewards": []
       },
       "visual": {
@@ -3479,8 +3351,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 24,
-        "souls_max": 32,
+        "neutral_souls": 22,
+        "divine_souls": 35,
         "card_rewards": []
       },
       "visual": {
@@ -3533,8 +3405,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 23,
-        "souls_max": 31,
+        "neutral_souls": 23,
+        "divine_souls": 37,
         "card_rewards": []
       },
       "visual": {
@@ -3587,8 +3459,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 23,
-        "souls_max": 31,
+        "neutral_souls": 24,
+        "divine_souls": 38,
         "card_rewards": []
       },
       "visual": {
@@ -3632,8 +3504,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 23,
-        "souls_max": 31,
+        "neutral_souls": 24,
+        "divine_souls": 38,
         "card_rewards": []
       },
       "visual": {
@@ -3686,8 +3558,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 24,
-        "souls_max": 32,
+        "neutral_souls": 24,
+        "divine_souls": 38,
         "card_rewards": []
       },
       "visual": {
@@ -3731,8 +3603,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 24,
-        "souls_max": 32,
+        "neutral_souls": 24,
+        "divine_souls": 38,
         "card_rewards": []
       },
       "visual": {
@@ -3776,14 +3648,9 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 24,
-        "souls_max": 32,
-        "card_rewards": [
-          {
-            "lineage_id": "fourmilion_des_nerfs",
-            "copies": 2
-          }
-        ]
+        "neutral_souls": 24,
+        "divine_souls": 38,
+        "card_rewards": []
       },
       "visual": {
         "scale": 1.0
@@ -3835,8 +3702,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 25,
-        "souls_max": 33,
+        "neutral_souls": 24,
+        "divine_souls": 38,
         "card_rewards": []
       },
       "visual": {
@@ -3889,8 +3756,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 24,
-        "souls_max": 32,
+        "neutral_souls": 24,
+        "divine_souls": 38,
         "card_rewards": []
       },
       "visual": {
@@ -3943,8 +3810,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 24,
-        "souls_max": 32,
+        "neutral_souls": 24,
+        "divine_souls": 38,
         "card_rewards": []
       },
       "visual": {
@@ -3988,18 +3855,9 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 35,
-        "souls_max": 43,
-        "card_rewards": [
-          {
-            "lineage_id": "la_dame_aux_deux_visages",
-            "copies": 3
-          },
-          {
-            "lineage_id": "la_machine_a_malchance",
-            "copies": 3
-          }
-        ]
+        "neutral_souls": 38,
+        "divine_souls": 61,
+        "card_rewards": []
       },
       "visual": {
         "scale": 1.0
@@ -4051,8 +3909,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 23,
-        "souls_max": 31,
+        "neutral_souls": 27,
+        "divine_souls": 43,
         "card_rewards": []
       },
       "visual": {
@@ -4096,8 +3954,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 24,
-        "souls_max": 32,
+        "neutral_souls": 27,
+        "divine_souls": 43,
         "card_rewards": []
       },
       "visual": {
@@ -4150,8 +4008,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 24,
-        "souls_max": 32,
+        "neutral_souls": 27,
+        "divine_souls": 43,
         "card_rewards": []
       },
       "visual": {
@@ -4195,8 +4053,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 24,
-        "souls_max": 32,
+        "neutral_souls": 27,
+        "divine_souls": 43,
         "card_rewards": []
       },
       "visual": {
@@ -4249,14 +4107,9 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 25,
-        "souls_max": 33,
-        "card_rewards": [
-          {
-            "lineage_id": "la_broyeuse_dempreintes",
-            "copies": 2
-          }
-        ]
+        "neutral_souls": 27,
+        "divine_souls": 43,
+        "card_rewards": []
       },
       "visual": {
         "scale": 1.0
@@ -4299,8 +4152,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 28,
-        "souls_max": 37,
+        "neutral_souls": 27,
+        "divine_souls": 43,
         "card_rewards": []
       },
       "visual": {
@@ -4353,8 +4206,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 28,
-        "souls_max": 37,
+        "neutral_souls": 27,
+        "divine_souls": 43,
         "card_rewards": []
       },
       "visual": {
@@ -4398,8 +4251,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 28,
-        "souls_max": 37,
+        "neutral_souls": 28,
+        "divine_souls": 44,
         "card_rewards": []
       },
       "visual": {
@@ -4443,8 +4296,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 29,
-        "souls_max": 38,
+        "neutral_souls": 28,
+        "divine_souls": 44,
         "card_rewards": []
       },
       "visual": {
@@ -4497,8 +4350,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 29,
-        "souls_max": 38,
+        "neutral_souls": 28,
+        "divine_souls": 44,
         "card_rewards": []
       },
       "visual": {
@@ -4551,8 +4404,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 27,
-        "souls_max": 36,
+        "neutral_souls": 29,
+        "divine_souls": 47,
         "card_rewards": []
       },
       "visual": {
@@ -4596,8 +4449,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 27,
-        "souls_max": 36,
+        "neutral_souls": 29,
+        "divine_souls": 47,
         "card_rewards": []
       },
       "visual": {
@@ -4650,8 +4503,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 28,
-        "souls_max": 37,
+        "neutral_souls": 29,
+        "divine_souls": 47,
         "card_rewards": []
       },
       "visual": {
@@ -4704,8 +4557,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 28,
-        "souls_max": 37,
+        "neutral_souls": 29,
+        "divine_souls": 47,
         "card_rewards": []
       },
       "visual": {
@@ -4758,18 +4611,9 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 41,
-        "souls_max": 50,
-        "card_rewards": [
-          {
-            "lineage_id": "la_croisee_des_regards",
-            "copies": 1
-          },
-          {
-            "lineage_id": "le_traverse_nuit",
-            "copies": 1
-          }
-        ]
+        "neutral_souls": 48,
+        "divine_souls": 77,
+        "card_rewards": []
       },
       "visual": {
         "scale": 1.0
@@ -4812,18 +4656,9 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 41,
-        "souls_max": 50,
-        "card_rewards": [
-          {
-            "lineage_id": "la_croisee_des_regards",
-            "copies": 1
-          },
-          {
-            "lineage_id": "le_traverse_nuit",
-            "copies": 1
-          }
-        ]
+        "neutral_souls": 48,
+        "divine_souls": 77,
+        "card_rewards": []
       },
       "visual": {
         "scale": 1.0
@@ -4875,14 +4710,9 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 28,
-        "souls_max": 37,
-        "card_rewards": [
-          {
-            "lineage_id": "la_dame_aux_deux_visages",
-            "copies": 2
-          }
-        ]
+        "neutral_souls": 29,
+        "divine_souls": 47,
+        "card_rewards": []
       },
       "visual": {
         "scale": 1.0
@@ -4925,8 +4755,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 28,
-        "souls_max": 37,
+        "neutral_souls": 29,
+        "divine_souls": 47,
         "card_rewards": []
       },
       "visual": {
@@ -4970,8 +4800,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 29,
-        "souls_max": 38,
+        "neutral_souls": 30,
+        "divine_souls": 48,
         "card_rewards": []
       },
       "visual": {
@@ -5024,8 +4854,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 29,
-        "souls_max": 38,
+        "neutral_souls": 30,
+        "divine_souls": 48,
         "card_rewards": []
       },
       "visual": {
@@ -5078,8 +4908,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 28,
-        "souls_max": 37,
+        "neutral_souls": 32,
+        "divine_souls": 51,
         "card_rewards": []
       },
       "visual": {
@@ -5132,8 +4962,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 28,
-        "souls_max": 37,
+        "neutral_souls": 33,
+        "divine_souls": 52,
         "card_rewards": []
       },
       "visual": {
@@ -5186,8 +5016,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 29,
-        "souls_max": 38,
+        "neutral_souls": 33,
+        "divine_souls": 52,
         "card_rewards": []
       },
       "visual": {
@@ -5231,8 +5061,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 29,
-        "souls_max": 38,
+        "neutral_souls": 33,
+        "divine_souls": 52,
         "card_rewards": []
       },
       "visual": {
@@ -5285,14 +5115,9 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 29,
-        "souls_max": 38,
-        "card_rewards": [
-          {
-            "lineage_id": "la_dame_aux_deux_visages",
-            "copies": 2
-          }
-        ]
+        "neutral_souls": 33,
+        "divine_souls": 52,
+        "card_rewards": []
       },
       "visual": {
         "scale": 1.0
@@ -5335,8 +5160,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 29,
-        "souls_max": 38,
+        "neutral_souls": 33,
+        "divine_souls": 52,
         "card_rewards": []
       },
       "visual": {
@@ -5389,8 +5214,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 30,
-        "souls_max": 39,
+        "neutral_souls": 33,
+        "divine_souls": 52,
         "card_rewards": []
       },
       "visual": {
@@ -5434,8 +5259,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 29,
-        "souls_max": 38,
+        "neutral_souls": 33,
+        "divine_souls": 52,
         "card_rewards": []
       },
       "visual": {
@@ -5479,18 +5304,9 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 40,
-        "souls_max": 49,
-        "card_rewards": [
-          {
-            "lineage_id": "le_gardien_des_decombres",
-            "copies": 1
-          },
-          {
-            "lineage_id": "le_sarcophage_debout",
-            "copies": 1
-          }
-        ]
+        "neutral_souls": 53,
+        "divine_souls": 83,
+        "card_rewards": []
       },
       "visual": {
         "scale": 1.0
@@ -5533,18 +5349,9 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 41,
-        "souls_max": 50,
-        "card_rewards": [
-          {
-            "lineage_id": "la_cathedrale_malade",
-            "copies": 1
-          },
-          {
-            "lineage_id": "le_dernier_souffle",
-            "copies": 1
-          }
-        ]
+        "neutral_souls": 54,
+        "divine_souls": 85,
+        "card_rewards": []
       },
       "visual": {
         "scale": 1.0
@@ -5596,8 +5403,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 29,
-        "souls_max": 38,
+        "neutral_souls": 33,
+        "divine_souls": 52,
         "card_rewards": []
       },
       "visual": {
@@ -5641,8 +5448,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 29,
-        "souls_max": 38,
+        "neutral_souls": 33,
+        "divine_souls": 52,
         "card_rewards": []
       },
       "visual": {
@@ -5686,8 +5493,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 29,
-        "souls_max": 38,
+        "neutral_souls": 33,
+        "divine_souls": 52,
         "card_rewards": []
       },
       "visual": {
@@ -5740,8 +5547,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 29,
-        "souls_max": 38,
+        "neutral_souls": 33,
+        "divine_souls": 52,
         "card_rewards": []
       },
       "visual": {
@@ -5785,8 +5592,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 30,
-        "souls_max": 39,
+        "neutral_souls": 33,
+        "divine_souls": 52,
         "card_rewards": []
       },
       "visual": {
@@ -5839,14 +5646,9 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 30,
-        "souls_max": 39,
-        "card_rewards": [
-          {
-            "lineage_id": "la_dame_aux_deux_visages",
-            "copies": 2
-          }
-        ]
+        "neutral_souls": 33,
+        "divine_souls": 52,
+        "card_rewards": []
       },
       "visual": {
         "scale": 1.0
@@ -5889,8 +5691,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 30,
-        "souls_max": 39,
+        "neutral_souls": 33,
+        "divine_souls": 52,
         "card_rewards": []
       },
       "visual": {
@@ -5943,8 +5745,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 30,
-        "souls_max": 39,
+        "neutral_souls": 33,
+        "divine_souls": 52,
         "card_rewards": []
       },
       "visual": {
@@ -5997,18 +5799,9 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 42,
-        "souls_max": 51,
-        "card_rewards": [
-          {
-            "lineage_id": "le_gardien_des_decombres",
-            "copies": 1
-          },
-          {
-            "lineage_id": "le_sarcophage_debout",
-            "copies": 1
-          }
-        ]
+        "neutral_souls": 54,
+        "divine_souls": 85,
+        "card_rewards": []
       },
       "visual": {
         "scale": 1.0
@@ -6060,8 +5853,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 30,
-        "souls_max": 39,
+        "neutral_souls": 33,
+        "divine_souls": 52,
         "card_rewards": []
       },
       "visual": {
@@ -6114,8 +5907,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 30,
-        "souls_max": 39,
+        "neutral_souls": 36,
+        "divine_souls": 56,
         "card_rewards": []
       },
       "visual": {
@@ -6168,8 +5961,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 30,
-        "souls_max": 39,
+        "neutral_souls": 36,
+        "divine_souls": 56,
         "card_rewards": []
       },
       "visual": {
@@ -6213,8 +6006,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 30,
-        "souls_max": 39,
+        "neutral_souls": 36,
+        "divine_souls": 56,
         "card_rewards": []
       },
       "visual": {
@@ -6267,8 +6060,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 30,
-        "souls_max": 39,
+        "neutral_souls": 36,
+        "divine_souls": 56,
         "card_rewards": []
       },
       "visual": {
@@ -6312,8 +6105,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 30,
-        "souls_max": 39,
+        "neutral_souls": 36,
+        "divine_souls": 56,
         "card_rewards": []
       },
       "visual": {
@@ -6357,14 +6150,9 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 30,
-        "souls_max": 39,
-        "card_rewards": [
-          {
-            "lineage_id": "la_dame_aux_deux_visages",
-            "copies": 2
-          }
-        ]
+        "neutral_souls": 36,
+        "divine_souls": 56,
+        "card_rewards": []
       },
       "visual": {
         "scale": 1.0
@@ -6407,8 +6195,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 30,
-        "souls_max": 39,
+        "neutral_souls": 36,
+        "divine_souls": 56,
         "card_rewards": []
       },
       "visual": {
@@ -6452,8 +6240,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 30,
-        "souls_max": 39,
+        "neutral_souls": 36,
+        "divine_souls": 56,
         "card_rewards": []
       },
       "visual": {
@@ -6497,8 +6285,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 31,
-        "souls_max": 40,
+        "neutral_souls": 36,
+        "divine_souls": 56,
         "card_rewards": []
       },
       "visual": {
@@ -6551,8 +6339,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 31,
-        "souls_max": 40,
+        "neutral_souls": 36,
+        "divine_souls": 56,
         "card_rewards": []
       },
       "visual": {
@@ -6596,8 +6384,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 31,
-        "souls_max": 40,
+        "neutral_souls": 37,
+        "divine_souls": 57,
         "card_rewards": []
       },
       "visual": {
@@ -6641,8 +6429,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 31,
-        "souls_max": 40,
+        "neutral_souls": 37,
+        "divine_souls": 57,
         "card_rewards": []
       },
       "visual": {
@@ -6695,18 +6483,9 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 31,
-        "souls_max": 40,
-        "card_rewards": [
-          {
-            "lineage_id": "la_nourrice_nouee",
-            "copies": 1
-          },
-          {
-            "lineage_id": "le_tisseur_de_meutes",
-            "copies": 1
-          }
-        ]
+        "neutral_souls": 37,
+        "divine_souls": 57,
+        "card_rewards": []
       },
       "visual": {
         "scale": 1.0
@@ -6758,18 +6537,9 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 42,
-        "souls_max": 51,
-        "card_rewards": [
-          {
-            "lineage_id": "la_machine_aux_mille_depouilles",
-            "copies": 1
-          },
-          {
-            "lineage_id": "le_collecteur_zero",
-            "copies": 1
-          }
-        ]
+        "neutral_souls": 59,
+        "divine_souls": 91,
+        "card_rewards": []
       },
       "visual": {
         "scale": 1.0
@@ -6901,18 +6671,9 @@
         ]
       },
       "rewards": {
-        "souls_min": 50,
-        "souls_max": 59,
-        "card_rewards": [
-          {
-            "lineage_id": "la_machine_aux_mille_depouilles",
-            "copies": 1
-          },
-          {
-            "lineage_id": "le_collecteur_zero",
-            "copies": 1
-          }
-        ]
+        "neutral_souls": 70,
+        "divine_souls": 16,
+        "card_rewards": []
       },
       "visual": {
         "scale": 1.0
@@ -6964,8 +6725,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 31,
-        "souls_max": 40,
+        "neutral_souls": 36,
+        "divine_souls": 56,
         "card_rewards": []
       },
       "visual": {
@@ -7018,8 +6779,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 31,
-        "souls_max": 40,
+        "neutral_souls": 36,
+        "divine_souls": 56,
         "card_rewards": []
       },
       "visual": {
@@ -7072,8 +6833,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 31,
-        "souls_max": 40,
+        "neutral_souls": 37,
+        "divine_souls": 57,
         "card_rewards": []
       },
       "visual": {
@@ -7126,14 +6887,9 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 31,
-        "souls_max": 40,
-        "card_rewards": [
-          {
-            "lineage_id": "la_broyeuse_dempreintes",
-            "copies": 2
-          }
-        ]
+        "neutral_souls": 37,
+        "divine_souls": 57,
+        "card_rewards": []
       },
       "visual": {
         "scale": 1.0
@@ -7185,8 +6941,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 32,
-        "souls_max": 41,
+        "neutral_souls": 37,
+        "divine_souls": 57,
         "card_rewards": []
       },
       "visual": {
@@ -7239,8 +6995,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 30,
-        "souls_max": 39,
+        "neutral_souls": 33,
+        "divine_souls": 52,
         "card_rewards": []
       },
       "visual": {
@@ -7293,18 +7049,9 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 31,
-        "souls_max": 40,
-        "card_rewards": [
-          {
-            "lineage_id": "le_bastion_fendu",
-            "copies": 1
-          },
-          {
-            "lineage_id": "le_reliquaire_ambulant",
-            "copies": 1
-          }
-        ]
+        "neutral_souls": 33,
+        "divine_souls": 52,
+        "card_rewards": []
       },
       "visual": {
         "scale": 1.0
@@ -7356,8 +7103,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 31,
-        "souls_max": 40,
+        "neutral_souls": 33,
+        "divine_souls": 52,
         "card_rewards": []
       },
       "visual": {
@@ -7410,8 +7157,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 31,
-        "souls_max": 40,
+        "neutral_souls": 34,
+        "divine_souls": 53,
         "card_rewards": []
       },
       "visual": {
@@ -7455,8 +7202,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 30,
-        "souls_max": 39,
+        "neutral_souls": 33,
+        "divine_souls": 52,
         "card_rewards": []
       },
       "visual": {
@@ -7500,18 +7247,9 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 30,
-        "souls_max": 39,
-        "card_rewards": [
-          {
-            "lineage_id": "le_porte_cercueil",
-            "copies": 1
-          },
-          {
-            "lineage_id": "le_precheur_des_fievres",
-            "copies": 1
-          }
-        ]
+        "neutral_souls": 33,
+        "divine_souls": 52,
+        "card_rewards": []
       },
       "visual": {
         "scale": 1.0
@@ -7554,8 +7292,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 30,
-        "souls_max": 39,
+        "neutral_souls": 33,
+        "divine_souls": 52,
         "card_rewards": []
       },
       "visual": {
@@ -7599,8 +7337,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 31,
-        "souls_max": 40,
+        "neutral_souls": 33,
+        "divine_souls": 52,
         "card_rewards": []
       },
       "visual": {
@@ -7644,8 +7382,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 30,
-        "souls_max": 39,
+        "neutral_souls": 30,
+        "divine_souls": 48,
         "card_rewards": []
       },
       "visual": {
@@ -7689,8 +7427,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 30,
-        "souls_max": 39,
+        "neutral_souls": 30,
+        "divine_souls": 48,
         "card_rewards": []
       },
       "visual": {
@@ -7734,8 +7472,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 30,
-        "souls_max": 39,
+        "neutral_souls": 30,
+        "divine_souls": 48,
         "card_rewards": []
       },
       "visual": {
@@ -7779,8 +7517,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 30,
-        "souls_max": 39,
+        "neutral_souls": 30,
+        "divine_souls": 48,
         "card_rewards": []
       },
       "visual": {
@@ -7824,8 +7562,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 30,
-        "souls_max": 39,
+        "neutral_souls": 30,
+        "divine_souls": 48,
         "card_rewards": []
       },
       "visual": {
@@ -7869,18 +7607,9 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 30,
-        "souls_max": 39,
-        "card_rewards": [
-          {
-            "lineage_id": "le_guetteur_trifide",
-            "copies": 1
-          },
-          {
-            "lineage_id": "lil_empale",
-            "copies": 1
-          }
-        ]
+        "neutral_souls": 30,
+        "divine_souls": 48,
+        "card_rewards": []
       },
       "visual": {
         "scale": 1.0
@@ -7923,8 +7652,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 30,
-        "souls_max": 39,
+        "neutral_souls": 30,
+        "divine_souls": 48,
         "card_rewards": []
       },
       "visual": {
@@ -7968,8 +7697,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 30,
-        "souls_max": 39,
+        "neutral_souls": 30,
+        "divine_souls": 48,
         "card_rewards": []
       },
       "visual": {
@@ -8013,8 +7742,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 25,
-        "souls_max": 33,
+        "neutral_souls": 22,
+        "divine_souls": 35,
         "card_rewards": []
       },
       "visual": {
@@ -8058,8 +7787,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 25,
-        "souls_max": 33,
+        "neutral_souls": 22,
+        "divine_souls": 35,
         "card_rewards": []
       },
       "visual": {
@@ -8103,8 +7832,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 26,
-        "souls_max": 34,
+        "neutral_souls": 23,
+        "divine_souls": 36,
         "card_rewards": []
       },
       "visual": {
@@ -8148,8 +7877,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 24,
-        "souls_max": 32,
+        "neutral_souls": 21,
+        "divine_souls": 33,
         "card_rewards": []
       },
       "visual": {
@@ -8193,8 +7922,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 24,
-        "souls_max": 32,
+        "neutral_souls": 21,
+        "divine_souls": 33,
         "card_rewards": []
       },
       "visual": {
@@ -8238,8 +7967,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 25,
-        "souls_max": 33,
+        "neutral_souls": 21,
+        "divine_souls": 33,
         "card_rewards": []
       },
       "visual": {
@@ -8292,8 +8021,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 21,
-        "souls_max": 28,
+        "neutral_souls": 17,
+        "divine_souls": 25,
         "card_rewards": []
       },
       "visual": {
@@ -8346,8 +8075,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 21,
-        "souls_max": 28,
+        "neutral_souls": 17,
+        "divine_souls": 25,
         "card_rewards": []
       },
       "visual": {
@@ -8400,8 +8129,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 21,
-        "souls_max": 28,
+        "neutral_souls": 17,
+        "divine_souls": 25,
         "card_rewards": []
       },
       "visual": {
@@ -8445,8 +8174,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 20,
-        "souls_max": 27,
+        "neutral_souls": 16,
+        "divine_souls": 24,
         "card_rewards": []
       },
       "visual": {
@@ -8490,8 +8219,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 20,
-        "souls_max": 27,
+        "neutral_souls": 17,
+        "divine_souls": 25,
         "card_rewards": []
       },
       "visual": {
@@ -8544,8 +8273,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 15,
-        "souls_max": 21,
+        "neutral_souls": 12,
+        "divine_souls": 18,
         "card_rewards": []
       },
       "visual": {
@@ -8598,14 +8327,9 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "souls_min": 18,
-        "souls_max": 25,
-        "card_rewards": [
-          {
-            "lineage_id": "clochelet_malade",
-            "copies": 2
-          }
-        ]
+        "neutral_souls": 12,
+        "divine_souls": 18,
+        "card_rewards": []
       },
       "visual": {
         "scale": 1.0
@@ -8651,8 +8375,8 @@
         }
       },
       "rewards": {
-        "souls_min": 29,
-        "souls_max": 38,
+        "neutral_souls": 28,
+        "divine_souls": 44,
         "card_rewards": []
       },
       "visual": {
@@ -8699,8 +8423,8 @@
         }
       },
       "rewards": {
-        "souls_min": 30,
-        "souls_max": 39,
+        "neutral_souls": 28,
+        "divine_souls": 44,
         "card_rewards": []
       },
       "visual": {
@@ -8748,8 +8472,8 @@
         }
       },
       "rewards": {
-        "souls_min": 30,
-        "souls_max": 39,
+        "neutral_souls": 28,
+        "divine_souls": 44,
         "card_rewards": []
       },
       "visual": {

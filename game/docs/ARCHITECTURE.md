@@ -187,7 +187,6 @@ Les déclencheurs détaillés, les fichiers et les règles d'extension sont dans
 | `data/campaign/authoring/*.json` | `CampaignBalanceConfig` + builder Python | Courbe par chapitre et profils de récompense ; jamais lus par le combat |
 | `data/progression/content_gates.json` | `ContentGateConfig` | Boss obligatoires qui ouvrent les raretés épique et légendaire |
 | `data/economy/economy_config.json` | `EconomyConfig` | Valeurs uniques des âmes, améliorations, rotations, lots et cadeaux de dieux |
-| `data/economy/rituals.json` | `RitualConfig` | Prix en bougies, sceaux, compositions, quantités et chances des quatre Rituels |
 | `CampaignGraph`, `CampaignNode`, `CampaignEdge` | `build`, `node`, `predecessors`, `successors`, `reachable_from`, `has_cycle` | Définition immuable, indexation et requêtes du graphe ; aucune sauvegarde ni interface |
 | `CampaignUnlockRules`, `CampaignProgress` | `states`, `state_for`, `mark_completed`, `record_attempt` | Règle ANY, états et progression sérialisable par identifiant de nœud ; `map_navigation` y reste une donnée de navigation séparée |
 | `CampaignValidator` | `problems` | Validation structurelle, modes, decks fixes et mini-boss, sans dépendance vers la couche application |
@@ -213,10 +212,9 @@ Les déclencheurs détaillés, les fichiers et les règles d'extension sont dans
 | `DraftEngine` | `start`, `choose`, `advance`, `public_state` | Draft parallèle de 60 s, plan de huit paires vérifié, choix privés et complétion indépendante |
 | `MonsterLoader` | `get_monster`, `has_monster`, `has_effect`, `monster_affinity`, `monster_rarity`, `get_neutral_lineages`, `get_god`, `get_npc` | Charge les catalogues, fournit des copies et des lectures sans copie |
 | `ContentValidator` | `find_problems` | Liste les incohérences des catalogues ; `MonsterLoader` les signale au démarrage |
-| `PlayerInventory`, `CardProgressionRules` | `to_dict`, `from_dict`, `upgrade_cost`, `progress` | État économique sérialisable (âmes, bougies, cartes et coffre) et règles pures d’évolution |
-| `EconomyService`, `ShopService` | `grant`, `upgrade_card`, `buy_god`, `state`, `buy_offer` | Transactions atomiques et rotation déterministe de la boutique |
+| `PlayerInventory`, `CardProgressionRules` | `to_dict`, `from_dict`, `balance`, `next_form` | Sept soldes, sections, niveaux acquis, coffre et règles de la prochaine forme |
+| `EconomyService` | `prepare_reward`, `improve_card`, `open_section` | Récompenses de campagne et transactions atomiques du laboratoire |
 | `ContentAccessState`, `ProgressionAccessService` | `allows_rarity`, `state` | Projection immuable des accès depuis la campagne ; aucune duplication dans le profil |
-| `RitualAccessRules` | `resolve` | Composition et disponibilité des Rituels selon les jalons |
 | `RitualRewardGenerator`, `RitualService` | `generate`, `purchase` | Tirage pur, compensation et attribution atomique avant animation |
 | `RitualOpeningContext` | `begin`, `current`, `clear` | Présentation éphémère d’un Rituel, volontairement absente de la sauvegarde |
 | `PlayerData` | `get_active_deck`, `get_deck`, `set_player_deck`, `commit_economy`, `load_save`, `save` | Propriétaire du profil, des banques et de l’inventaire ; une seule écriture atomique |
@@ -238,8 +236,8 @@ remplacement interrompu est récupéré au chargement suivant.
 
 Le format version 13 contient `decks_by_god` (trois tableaux d'identifiants de formes par dieu),
 `selected_deck_by_god` (indices de 0 à 2), `player_god_id`, `player_name` et
-`stats`, ainsi que `inventory` (âmes, bougies, dieux débloqués, copies, niveaux,
-achats de boutique, récompenses divines en attente et curseurs de transaction),
+`stats`, ainsi que `inventory` (soldes par famille, dieux débloqués, niveaux acquis,
+cartes de quête réservées et curseurs de transaction),
 ainsi que `quests` (jour, tirage, compteurs, paliers et activations). Une éventuelle ouverture
 de Rituel issue d'une version 7 est ignorée, car ses récompenses avaient déjà été
 attribuées. La banque `neutral`
@@ -253,8 +251,7 @@ commencent vides. Un chargement seul ne réécrit pas le fichier.
 `EconomyTransaction` prépare les compteurs via `QuestJournal` avant de confier
 l'inventaire et les quêtes à une unique écriture `PlayerData.commit_economy()`.
 Les écrans ne publient plus d'événement d'achat séparé. `CardRewardGrant`
-centralise les copies, le coffre et la compensation des cartes au niveau maximal ;
-la campagne choisit explicitement de conserver les copies plutôt que de compenser.
+accorde une lignée ou la réserve dans le coffre jusqu’à l’ouverture de sa section.
 
 `CampaignResultPersistence` enregistre les statistiques, les gains et le reçu
 `pending_campaign_result` dans la même écriture de profil. Le reçu contient
@@ -652,7 +649,7 @@ de navigation propre à leur écran, mais ne recopient plus les chemins `res://`
 
 ## Navigation des menus
 
-`GameRoutes.MAIN_MENUS` définit l’ordre Boutique, Decks, Accueil, Quêtes,
+`GameRoutes.MAIN_MENUS` définit l’ordre Labo, Decks, Accueil, Quêtes,
 Règles, partagé avec `BottomNav`. L’autoload `MenuNavigation` coordonne les
 glissements et les clics sur la barre. `input/MenuSwipe` reconnaît l’axe du
 geste sans dépendre des scènes. Chaque contrôleur indique si ses fenêtres
@@ -661,7 +658,7 @@ autorisent le glissement avec `menu_swipe_allowed()`.
 `MenuPageCache` prépare les deux voisins pendant les périodes sans geste,
 une page par frame. Les pages cachées sont invisibles et désactivées. Leur
 signature de profil est vérifiée périodiquement et avant leur réutilisation,
-avec la rotation de boutique ou la journée locale des quêtes. Les règles
+avec la puissance du laboratoire ou la journée locale des quêtes. Les règles
 conservent leur onglet et leur défilement tant que le dieu reste identique.
 Une page périmée est reconstruite et le cache est libéré en quittant les menus.
 

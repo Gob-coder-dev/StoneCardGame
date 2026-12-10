@@ -34,12 +34,8 @@ static func increments(kind: String, payload: Dictionary) -> Dictionary:
 			_add(result, "pvp_matches", 1)
 			if _is_perfect(payload):
 				_add(result, "perfect_rounds", 1)
-		"shop_purchase":
-			_add(result, "shop_offers", 1)
-			_add(result, "copies_gained", int(payload.get("copies", 0)))
+		"craft_card", "open_section":
 			_add(result, "souls_spent", int(payload.get("souls", 0)))
-		"ritual_purchase":
-			_add(result, "rituals", 1)
 		"upgrade_purchase":
 			_add(result, "upgrades", 1)
 			_add(result, "souls_spent", int(payload.get("souls", 0)))

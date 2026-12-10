@@ -1,15 +1,19 @@
 {
-  "currency_name": "âmes",
-  "shop_rotation_seconds": 10800,
-  "shop_offer_count": 4,
-  "shop_reset_candles": 1,
+  "section_price": 10,
+  "creation_prices": {
+    "common": 6,
+    "rare": 16,
+    "epic": 35,
+    "legendary": 70
+  },
+  "upgrade_prices": {
+    "1": 12,
+    "2": 24,
+    "3": 65,
+    "4": 140
+  },
   "repeat_reward_multiplier": 0.25,
-  "first_god_price": 100,
-  "other_god_price": 800,
   "starter": {
-    "souls": 0,
-    "candles": 0,
-    "active_god_id": "",
     "deck": [
       "gueule_de_travers_n1",
       "ogre_droitier_n1",
@@ -18,60 +22,10 @@
       "rampant_des_fosses_n1"
     ]
   },
-  "campaign_candles_by_chapter": {
-    "Seuil": 1,
-    "Initiations": 1,
-    "Carrefour": 1,
-    "Le Marais des Serments": 1,
-    "Les Forges Basses": 2,
-    "La Bibliothèque des Os": 2,
-    "Le Marché Nocturne": 2,
-    "Les Serres de Verre": 2,
-    "Les Remparts Muets": 2,
-    "Le Puits des Échos": 2,
-    "La Cour des Masques": 5,
-    "Les Jardins de Cendre": 5,
-    "Cime": 5
-  },
   "first_tutorial_cards": [
     "avortons_des_caves",
     "mordeur_des_combles",
     "mache_mur",
     "le_sac_a_murmures"
-  ],
-  "upgrades": {
-    "common": {
-      "1": {"copies": 50, "souls": 200},
-      "2": {"copies": 100, "souls": 700},
-      "3": {"copies": 200, "souls": 1500}
-    },
-    "rare": {
-      "1": {"copies": 25, "souls": 700},
-      "2": {"copies": 50, "souls": 1500}
-    },
-    "epic": {
-      "1": {"copies": 15, "souls": 1500}
-    },
-    "legendary": {}
-  },
-  "shop": {
-    "common": {"min_quantity": 5, "max_quantity": 15, "souls_per_copy": 5},
-    "rare": {"min_quantity": 3, "max_quantity": 10, "souls_per_copy": 15},
-    "epic": {"min_quantity": 1, "max_quantity": 3, "souls_per_copy": 30},
-    "legendary": {"min_quantity": 1, "max_quantity": 1, "fixed_price": 1000},
-    "slot_rarities": [
-      {"common": 100},
-      {"common": 70, "rare": 30},
-      {"common": 20, "rare": 60, "epic": 20},
-      {"common": 45, "rare": 35, "epic": 18, "legendary": 2}
-    ]
-  },
-  "god_gifts": {
-    "veskar": ["devoracle", "sou_ricanant"],
-    "nerava": ["porte_fievre", "crache_cendre"],
-    "kharun": ["eclat_cuirasse", "heaume_errant"],
-    "ilyr": ["longuepine", "pique_en_haut"],
-    "sylkha": ["nud_vivant", "larve_dancrage"],
-    "enigma": ["collecteur_de_dents", "scie_boiteuse"]
-  }
+  ]
 }

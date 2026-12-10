@@ -8,6 +8,8 @@ const SUITES: Array[String] = [
 	"res://tests/domain/ProfileStatsChecks.gd",
 	"res://tests/ui/MenuChecks.gd",
 	"res://tests/domain/EconomyChecks.gd",
+	"res://tests/domain/QuestChecks.gd",
+	"res://tests/domain/ProgressionAccessChecks.gd",
 	"res://tests/domain/CampaignValidatorChecks.gd",
 	"res://tests/domain/CampaignProgressChecks.gd",
 	"res://tests/domain/CampaignEncounterChecks.gd",

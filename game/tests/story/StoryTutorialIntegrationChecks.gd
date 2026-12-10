@@ -22,6 +22,11 @@ const SWAP_DECK := [
 const SWAP_INCOMING := "le_sac_a_murmures_n1"
 
 
+class LaboratoryCampaign extends CampaignService:
+	func laboratory_test_profile() -> bool:
+		return true
+
+
 func run() -> void:
 	_cleanup()
 	var content := ContentModel.read()
@@ -35,6 +40,7 @@ func run() -> void:
 	StoryService.stop_tutorial()
 	StoryService._memory_states.clear()
 	StoryService.auto_start_tutorials = false
+	_test_laboratory_tutorial_entry(service)
 	await _test_screen_anchors()
 	await _test_journey_crosses_screens()
 	StoryService.auto_start_tutorials = true
@@ -72,6 +78,23 @@ func _close_dialogue_lines(count: int = 8) -> void:
 		StoryLayer._dialogue._typing = false
 		StoryLayer._dialogue._advance()
 		await get_tree().process_frame
+
+
+func _test_laboratory_tutorial_entry(normal_campaign: CampaignService) -> void:
+	var progress := ProgressModel.new()
+	var lab_campaign := LaboratoryCampaign.new(normal_campaign.graph(), progress,
+		StoreModel.new(PATH), [])
+	CampaignContext.set_service_for_tests(lab_campaign)
+	StoryService.auto_start_tutorials = true
+	_check(not StoryService.match_setup_for_node("tuto_01", true).is_empty(),
+		"profil labo : le tutoriel reste disponible tant que le chapitre est inachevé")
+	progress.set_story_state("chapter:first_journey:done", true)
+	CampaignContext.set_service_for_tests(LaboratoryCampaign.new(normal_campaign.graph(),
+		progress, StoreModel.new(PATH), []))
+	_check(StoryService.match_setup_for_node("tuto_01", true).is_empty(),
+		"profil labo : le tutoriel terminé ne reprend pas au prochain lancement")
+	CampaignContext.set_service_for_tests(normal_campaign)
+	StoryService.auto_start_tutorials = false
 
 
 func _test_screen_anchors() -> void:
@@ -257,7 +280,7 @@ func _test_collection_swap() -> void:
 	profile["selected_deck_by_god"]["neutral"] = 0
 	var inventory := InventoryModel.from_dict(profile.get("inventory", {}))
 	for monster_id in deck + [SWAP_INCOMING]:
-		inventory.add_copies(MonsterLoader.monster_lineage(str(monster_id)), 1)
+		inventory.discover(MonsterLoader.monster_lineage(str(monster_id)))
 	profile["inventory"] = inventory.to_dict()
 	PlayerData._apply_profile(profile)
 	_check(PlayerData.owns_monster(SWAP_INCOMING)

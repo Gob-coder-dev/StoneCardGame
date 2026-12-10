@@ -6,7 +6,7 @@ const Routes := preload("res://scripts/ui/GameRoutes.gd")
 const QuestServiceModel := preload("res://scripts/application/quests/QuestService.gd")
 const Calendar := preload("res://scripts/domain/quests/QuestCalendar.gd")
 
-enum Tab { SHOP, CARDS, PLAY, QUESTS, RULES }
+enum Tab { LABORATORY, CARDS, PLAY, QUESTS, RULES }
 
 const QUESTS_TAB := 3
 const RULES_TAB := 4
@@ -18,7 +18,7 @@ var _badge_revision := -1
 var _refreshing_badge := false
 
 @onready var _buttons: Array[Button] = [
-	$Tabs/ShopButton,
+	$Tabs/LaboratoryButton,
 	$Tabs/CardsButton,
 	$Tabs/PlayButton,
 	$Tabs/QuestsButton,
@@ -27,7 +27,7 @@ var _refreshing_badge := false
 
 const SCENES: Array[String] = Routes.MAIN_MENUS
 
-const ICONS: Array[Texture2D] = [preload("res://assets/ui/nav-shop.svg"),
+const ICONS: Array[Texture2D] = [preload("res://assets/ui/nav-laboratory.svg"),
 	preload("res://assets/ui/nav-decks.svg"),
 	preload("res://assets/ui/nav-play.svg"),
 	preload("res://assets/ui/nav-quests.svg"),

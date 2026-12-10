@@ -100,6 +100,13 @@ func texture(path: String) -> Texture2D:
 	return _textures.get(path) as Texture2D
 
 
+## Rapproche une illustration visible de la tête de la file sans bloquer le rendu.
+func promote_pending(path: String) -> void:
+	if _queued.has(path):
+		_queue.erase(path)
+		_queue.push_front(path)
+
+
 func progress_for_god(god_id: String) -> Vector2i:
 	if god_id != _active_god_id:
 		return Vector2i.ZERO

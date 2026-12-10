@@ -14,12 +14,10 @@ var _wanted: Array[String] = []
 var _can_prepare: Callable
 var _active: Control
 var _elapsed := 0.0
-var _shop_rotation_seconds := 1
 
 
 func setup(can_prepare: Callable) -> void:
 	_can_prepare = can_prepare
-	_shop_rotation_seconds = maxi(1, int(EconomyConfig.get_config().get("shop_rotation_seconds", 10800)))
 	get_tree().scene_changed.connect(synchronize)
 	set_process(false)
 
@@ -91,10 +89,10 @@ func _state_key(path: String) -> Array:
 	if path == Routes.HOW_TO_PLAY:
 		return [PlayerData.player_god_id]
 	var period := 0
-	if path == Routes.SHOP:
-		period = floori(Time.get_unix_time_from_system() / _shop_rotation_seconds)
-	elif path == Routes.QUESTS:
+	if path == Routes.QUESTS:
 		period = Calendar.today()
+	if path == Routes.LABORATORY:
+		period = ProgressionAccessService.new().state(true).lab_tier
 	return [PlayerData.profile_revision(), period]
 
 

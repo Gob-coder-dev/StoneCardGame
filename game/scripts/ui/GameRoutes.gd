@@ -7,8 +7,8 @@ class_name GameRoutes
 extends RefCounted
 
 const MAIN_MENU := "res://scenes/menus/MainMenu.tscn"
-const SHOP := "res://scenes/menus/ShopScreen.tscn"
-const RITUAL_OPENING := "res://scenes/menus/RitualOpening.tscn"
+const LABORATORY := "res://scenes/menus/Laboratory.tscn"
+const LABORATORY_INCUBATION := "res://scenes/menus/LaboratoryIncubation.tscn"
 const COLLECTION := "res://scenes/menus/CollectionScreen.tscn"
 const HOW_TO_PLAY := "res://scenes/menus/HowToPlay.tscn"
 const STATS := "res://scenes/menus/Stats.tscn"
@@ -22,7 +22,12 @@ const CAMPAIGN_RESULT := "res://scenes/menus/Result.tscn"
 const PVP_LOBBY := "res://scenes/menus/PvpLobby.tscn"
 const PVP_PREPARATION := "res://scenes/menus/PvpPreparation.tscn"
 const PVP_RESULT := "res://scenes/menus/PvpResult.tscn"
-const MAIN_MENUS: Array[String] = [SHOP, COLLECTION, MAIN_MENU, QUESTS, HOW_TO_PLAY]
+const MAIN_MENUS: Array[String] = [LABORATORY, COLLECTION, MAIN_MENU, QUESTS, HOW_TO_PLAY]
+
+
+static func open_laboratory(tree: SceneTree, family: String, lineage: String = "") -> Error:
+	tree.set_meta("laboratory_target", {"family": family, "lineage": lineage})
+	return go(tree, LABORATORY)
 
 
 static func go(tree: SceneTree, scene_path: String) -> Error:

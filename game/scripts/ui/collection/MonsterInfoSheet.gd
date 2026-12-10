@@ -116,10 +116,7 @@ func _refresh_form(monster_id: String) -> void:
 	if owned:
 		_set_action_state("UTILISER", _deck.has(monster_id), false)
 	elif is_next_level:
-		var upgrade := PlayerData.card_upgrade_state(_lineage)
-		var requirement: Dictionary = upgrade.get("requirement", {})
-		_set_action_state("AMÉLIORER", not bool(upgrade.get("can_upgrade", false)),
-			true, int(requirement.get("souls", 0)))
+		_set_action_state("VOIR AU LABO", false, false)
 	else:
 		_set_action_state("NIVEAU VERROUILLÉ", true, false)
 	error_label.visible = false
@@ -161,8 +158,7 @@ func _on_primary_pressed() -> void:
 		return
 	var shown_level := MonsterLoader.monster_level(_shown_variant)
 	var unlocked_level := int(PlayerData.card_entry(_lineage).get("unlocked_level", 0))
-	if shown_level == unlocked_level + 1 \
-			and bool(PlayerData.card_upgrade_state(_lineage).get("can_upgrade", false)):
+	if shown_level == unlocked_level + 1:
 		upgrade_requested.emit(_lineage)
 
 

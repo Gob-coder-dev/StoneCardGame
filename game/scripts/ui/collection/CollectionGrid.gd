@@ -3,7 +3,6 @@
 ## construites mais masquées, et la grille referme les trous sans recréer de carte.
 extends RefCounted
 signal card_requested(monster_id: String, wrapper: VBoxContainer, source: int)
-const CardProgressView := preload("res://scripts/ui/economy/CardProgressBar.gd")
 ## FAMILY : les cartes du dieu, puis les neutres, chaque groupe du moins cher
 ## au plus cher. Chaque tri départage les
 ## ex aequo par le nom, pour un ordre toujours identique.
@@ -88,7 +87,7 @@ func _populate_collection() -> void:
 		if card.get_monster_id() != str(monster["id"]):
 			card.setup(monster, MonsterCard.OWNER_NONE)
 			card.name = "c_" + str(monster["id"])
-		_update_progress(wrapper, lineage, str(monster["id"]))
+		_update_owned_style(wrapper, lineage, str(monster["id"]))
 		wrapper.visible = DeckRules.lineage_index(_current_deck, lineage) < 0
 		# La section décrit exactement la variante actuellement affichée. Posséder
 		# la N1 ne rend donc pas sa N2 possédée tant que cette évolution est verrouillée.
@@ -164,20 +163,15 @@ func _make_wrapper() -> VBoxContainer:
 	card.focus_mode = Control.FOCUS_ALL
 	card.card_pressed.connect(card_requested.emit.bind(wrapper, CardActionDrawer.Source.COLLECTION))
 	wrapper.add_child(card)
-	var progress := CardProgressView.new()
-	progress.name = "Progress"
-	wrapper.add_child(progress)
 	return wrapper
 
 
-func _update_progress(wrapper: VBoxContainer, lineage_id: String, shown_monster_id: String) -> void:
+func _update_owned_style(wrapper: VBoxContainer, lineage_id: String, shown_monster_id: String) -> void:
 	var card := wrapper.get_child(0) as MonsterCard
-	var progress := wrapper.get_node("Progress") as CardProgressBar
 	var entry := PlayerData.card_entry(lineage_id)
 	var unlocked := int(entry.get("unlocked_level", 0))
 	var shown_owned := unlocked >= MonsterLoader.monster_level(shown_monster_id)
 	card.modulate = Color.WHITE if shown_owned else Color(0.38, 0.38, 0.43, 0.72)
-	progress.setup(lineage_id)
 
 
 ## Comparaison du tri choisi ; le nom départage les égalités.

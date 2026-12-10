@@ -427,10 +427,8 @@ static func _reward_problems(node: CampaignNode, result: Array[String]) -> void:
 		# Compatibilité des fixtures/outils qui construisent encore des graphes
 		# sans économie. Le contenu livré déclare toutes ses récompenses.
 		return
-	var minimum := int(reward.get("souls_min", -1))
-	var maximum := int(reward.get("souls_max", -1))
-	if minimum < 0 or maximum < minimum:
-		result.append("fourchette d'âmes invalide sur '%s'." % node.id)
+	if int(reward.get("neutral_souls", 0)) <= 0 or int(reward.get("divine_souls", -1)) < 0:
+		result.append("Montants d’âmes invalides pour '%s'." % node.id)
 	var cards: Variant = reward.get("card_rewards", [])
 	if not cards is Array:
 		result.append("récompenses de cartes invalides sur '%s'." % node.id)
@@ -438,11 +436,8 @@ static func _reward_problems(node: CampaignNode, result: Array[String]) -> void:
 	for raw_reward in cards:
 		if raw_reward is Dictionary:
 			var lineage_id := str(raw_reward.get("lineage_id", ""))
-			var copies := int(raw_reward.get("copies", 0))
 			if MonsterLoader.lineage_max_level(lineage_id) <= 0:
 				result.append("lignée de récompense inconnue '%s' sur '%s'." % [lineage_id, node.id])
-			if copies <= 0:
-				result.append("nombre de copies invalide sur '%s'." % node.id)
 		elif not MonsterLoader.has_monster(str(raw_reward)):
 			# Compatibilite avec les anciennes fixtures qui declarent une forme N1.
 			result.append("carte de récompense inconnue '%s' sur '%s'." % [raw_reward, node.id])

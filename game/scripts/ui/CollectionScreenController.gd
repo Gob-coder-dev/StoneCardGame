@@ -14,7 +14,6 @@ const DeckPanelView := preload("res://scripts/ui/collection/DeckPanel.gd")
 const CollectionGridView := preload("res://scripts/ui/collection/CollectionGrid.gd")
 const GodSelectorView := preload("res://scripts/ui/collection/GodSelector.gd")
 const NumberedSelector := preload("res://scripts/ui/collection/NumberedSelector.gd")
-const EconomyServiceModel := preload("res://scripts/application/economy/EconomyService.gd")
 const Drawer := preload("res://scripts/ui/collection/CollectionDrawer.gd")
 const DeckActions := preload("res://scripts/application/CollectionDeckActions.gd")
 ## Ancre du bouton que le tutoriel peut mettre en surbrillance dans le tiroir.
@@ -104,12 +103,12 @@ func _ready() -> void:
 	_level_selector.refresh(_preview_level)
 	level_button.pressed.connect(_toggle_level_menu)
 	info_sheet.use_requested.connect(_request_use)
-	info_sheet.upgrade_requested.connect(_upgrade_card)
+	info_sheet.upgrade_requested.connect(_open_card_in_laboratory)
 	_setup_sort()
 	sort_button.pressed.connect(_toggle_sort_menu)
 	replacement_panel.replacement_requested.connect(_on_replacement_requested)
 	pending_rewards_button.pressed.connect(_open_pending_rewards)
-	pending_rewards_vault.shop_requested.connect(_open_shop_from_vault)
+	pending_rewards_vault.laboratory_requested.connect(_open_laboratory_from_vault)
 	clear_deck_button.pressed.connect(_request_clear_deck)
 	confirm_popup.confirmed.connect(_clear_deck)
 	if not PlayerData.inventory_changed.is_connected(_on_inventory_changed):
@@ -434,8 +433,8 @@ func _open_pending_rewards() -> void:
 	pending_rewards_vault.open()
 
 
-func _open_shop_from_vault() -> void:
-	Routes.go(get_tree(), Routes.SHOP)
+func _open_laboratory_from_vault() -> void:
+	Routes.open_laboratory(get_tree(), "")
 
 
 func _refresh_pending_rewards() -> void:
@@ -526,7 +525,7 @@ func _open_card_actions(monster_id: String, wrapper: VBoxContainer, source: int)
 	var drawer := _drawer.open(monster_id, wrapper, card_source)
 	drawer.info_requested.connect(_on_info_requested)
 	drawer.primary_requested.connect(_on_primary_requested)
-	drawer.upgrade_requested.connect(_open_upgrade_preview)
+	drawer.upgrade_requested.connect(_open_card_in_laboratory)
 	StoryService.register_anchor(GUIDED_DRAWER_ANCHOR, drawer.primary_button)
 	StoryService.register_anchor("collection.action.info", drawer.info_button)
 	StoryService.notify_event("collection_card_opened", {"monster_id": monster_id, "source": source})
@@ -561,17 +560,8 @@ func _on_info_requested(monster_id: String) -> void:
 	info_sheet.open_for(monster_id, _current_deck, opener)
 
 
-## Le tiroir conduit vers l'aperçu grisé du prochain niveau. La transaction
-## reste exclusivement déclenchée depuis la fiche détaillée.
-func _open_upgrade_preview(lineage_id: String) -> void:
-	var unlocked_level := int(PlayerData.card_entry(lineage_id).get("unlocked_level", 0))
-	var next_id := MonsterLoader.variant_id(lineage_id, unlocked_level + 1)
-	if next_id == "":
-		_show_error("Cette carte est déjà au niveau maximal.")
-		return
-	var opener := _drawer.card
-	_drawer.close()
-	info_sheet.open_for(next_id, _current_deck, opener)
+func _open_card_in_laboratory(lineage: String) -> void:
+	Routes.open_laboratory(get_tree(), PlayerInventory.affinity_of(lineage), lineage)
 
 
 func _on_primary_requested(monster_id: String, source: CardActionDrawer.Source) -> void:
@@ -653,18 +643,6 @@ func _commit_operation(operation: Dictionary) -> bool:
 func _prepare_card_art() -> void:
 	if not get_meta("menu_preview", false):
 		CardArtCache.activate_god(PlayerData.player_god_id, _preview_level, _current_deck)
-
-
-func _upgrade_card(lineage_id: String) -> void:
-	var result := EconomyServiceModel.new().upgrade_card(lineage_id)
-	if not bool(result.get("ok", false)):
-		_show_error(str(result.get("reason", "Amélioration impossible.")))
-		return
-	_drawer.close()
-	_clear_status()
-	_populate_collection()
-	_refresh_deck()
-	info_sheet.refresh_inventory_state()
 
 
 func _show_error(message: String) -> void:

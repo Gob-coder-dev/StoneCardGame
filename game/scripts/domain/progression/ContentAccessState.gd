@@ -4,16 +4,18 @@ class_name ContentAccessState
 extends RefCounted
 
 var revision: int = 0
+var lab_tier: int = 2
 var unlocked_gates: Dictionary = {}
 var unlocked_rarities: Dictionary = {}
 
 
 static func build(gates: Dictionary, allowed_rarities: Dictionary,
-		value_revision: int) -> ContentAccessState:
+		value_revision: int, value_lab_tier: int = 2) -> ContentAccessState:
 	var state := ContentAccessState.new()
 	state.unlocked_gates = gates.duplicate()
 	state.unlocked_rarities = allowed_rarities.duplicate()
 	state.revision = maxi(0, value_revision)
+	state.lab_tier = value_lab_tier
 	return state
 
 
@@ -38,6 +40,7 @@ func to_dict() -> Dictionary:
 	gates.sort()
 	return {
 		"revision": revision,
+		"lab_tier": lab_tier,
 		"unlocked_gates": gates,
 		"unlocked_rarities": rarities(),
 	}

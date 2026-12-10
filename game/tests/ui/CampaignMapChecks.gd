@@ -198,15 +198,12 @@ func _test_dialog(page: Control) -> void:
 		and page.dialog.power_hint.text == "Cartes de base.",
 		"fiche : le mode de jeu et la puissance des cartes sont expliqués")
 	_check(page.dialog.rewards_panel.visible
-		and page.dialog.soul_amount.text == "11 – 17"
-		and page.dialog.souls_row.get_node("Icon").texture != null
-		and page.dialog.candle_row.visible
-		and page.dialog.candle_amount.text == "×1"
-		and page.dialog.candle_row.get_node("Icon").texture != null
+		and page.dialog.souls_row.get_child(0).get_node("Amount").text == "14"
+		and page.dialog.souls_row.get_child(0).get_node("Icon").texture == SoulDisplay.icon("neutral")
 		and not page.dialog.cards_title.visible
 		and page.dialog.reward_cards.get_child_count() == 0
 		and not page.dialog.technical_panel.visible,
-		"fiche : les récompenses utilisent les icônes d'âmes et de bougies")
+		"fiche : la fiche affiche les âmes neutres annoncées")
 	page.dialog.close()
 	page._on_node_activated("tuto_01")
 	await get_tree().process_frame
@@ -217,8 +214,12 @@ func _test_dialog(page: Control) -> void:
 	await get_tree().process_frame
 	_check(page.dialog.cards_title.visible
 		and page.dialog.reward_cards.get_child_count() == 1
-		and page.dialog.candle_amount.text == "×2",
+		and page.dialog.souls_row.get_child(0).get_node("Amount").text == "10",
 		"fiche : les cartes de première victoire montrent leur miniature")
+	_check(page.dialog.souls_row.get_child_count() == 2
+		and page.dialog.souls_row.get_child(1).get_node("Icon").texture == SoulDisplay.icon("kharun")
+		and SoulDisplay.icon("kharun") != SoulDisplay.icon("neutral"),
+		"fiche : les deux monnaies affichent des emblèmes distincts")
 	page.dialog.open(_reward_probe(), 2)
 	await get_tree().process_frame
 	_check(not page.dialog.cards_title.visible
@@ -239,9 +240,9 @@ func _reward_probe() -> Dictionary:
 		"stars": 3,
 		"stars_word": "Moyen",
 		"stars_hint": "L'adversaire joue correctement.",
-		"rewards": {"souls_min": 10, "souls_max": 10, "candles": 2,
-			"cards": [{"monster_id": "gueule_de_travers_n1",
-				"name": "Gueule de travers", "copies": 2}]},
+		"opponent_god_id": "kharun",
+		"rewards": {"first": {"neutral": 10, "divine": 6}, "replay": {"neutral": 3, "divine": 2},
+			"cards": ["gueule_de_travers_n1"]},
 		"technical_lines": [],
 	}
 

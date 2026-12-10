@@ -45,8 +45,7 @@ var _tutorial: TutorialDirector = null
 var _events: Array[Dictionary] = []
 var _wait_generation := 0
 var _screen_path: String = ""
-## Les tests d'interface démarrent sans onboarding ; le jeu réel le laisse à
-## true. Ce n'est pas une option de contenu : le chapitre reste le même.
+## Les suites d'interface peuvent suspendre les démarrages automatiques.
 var auto_start_tutorials: bool = true
 
 

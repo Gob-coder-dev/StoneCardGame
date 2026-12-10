@@ -2,20 +2,20 @@
 class_name PendingRewardsVault
 extends Control
 
-signal shop_requested
+signal laboratory_requested
 
 const Presenter := preload("res://scripts/ui/collection/PendingRewardsPresenter.gd")
 const CardLayout := preload("res://scripts/ui/collection/CardGridLayout.gd")
 
 @onready var groups_container: VBoxContainer = $Margin/Panel/Content/Scroll/Groups
 @onready var empty_label: Label = $Margin/Panel/Content/Scroll/Groups/Empty
-@onready var shop_button: Button = $Margin/Panel/Content/Actions/ShopButton
+@onready var laboratory_button: Button = $Margin/Panel/Content/Actions/LaboratoryButton
 @onready var close_button: Button = $Margin/Panel/Content/Actions/CloseButton
 
 
 func _ready() -> void:
 	close_button.pressed.connect(close)
-	shop_button.pressed.connect(shop_requested.emit)
+	laboratory_button.pressed.connect(laboratory_requested.emit)
 	visibility_changed.connect(_on_visibility_changed)
 	visible = false
 
@@ -36,7 +36,7 @@ func rebuild() -> void:
 			child.queue_free()
 	var groups := Presenter.groups()
 	empty_label.visible = groups.is_empty()
-	shop_button.visible = not groups.is_empty()
+	laboratory_button.visible = not groups.is_empty()
 	for group in groups:
 		groups_container.add_child(_make_god_section(group))
 
@@ -89,7 +89,7 @@ func _make_reward_card(reward: Dictionary) -> VBoxContainer:
 	wrapper.add_child(card)
 	var quantity := Label.new()
 	quantity.name = "Quantity"
-	quantity.text = "×%d" % int(reward.get("copies", 0))
+	quantity.text = "Réservée"
 	quantity.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	quantity.add_theme_font_size_override("font_size", 28)
 	quantity.add_theme_color_override("font_color", UITheme.COL_WARNING)

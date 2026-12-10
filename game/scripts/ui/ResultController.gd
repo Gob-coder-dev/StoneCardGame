@@ -33,10 +33,7 @@ const VICTORY_DIALOGUE_BEAT := 0.65
 @onready var score_label: Label = $VBoxCenter/ResultCard/Content/ScoreLabel
 @onready var reward_divider: ColorRect = $VBoxCenter/ResultCard/Content/RewardDivider
 @onready var rewards: VBoxContainer = $VBoxCenter/ResultCard/Content/Rewards
-@onready var reward_soul_row: HBoxContainer = $VBoxCenter/ResultCard/Content/Rewards/SoulRow
-@onready var reward_soul_amount: Label = $VBoxCenter/ResultCard/Content/Rewards/SoulRow/Amount
-@onready var reward_candle_row: HBoxContainer = $VBoxCenter/ResultCard/Content/Rewards/CandleRow
-@onready var reward_candle_amount: Label = $VBoxCenter/ResultCard/Content/Rewards/CandleRow/Amount
+@onready var reward_soul_row: HFlowContainer = $VBoxCenter/ResultCard/Content/Rewards/SoulRow
 @onready var reward_cards: HBoxContainer = $VBoxCenter/ResultCard/Content/Rewards/Cards
 @onready var background: MenuBackground = $Background
 @onready var next_btn: Button = $VBoxCenter/NextButton
@@ -221,20 +218,20 @@ func _refresh_reward() -> void:
 			or BattleContext.last_reward.is_empty():
 		return
 	var reward := BattleContext.last_reward
-	var souls := int(reward.get("souls", 0))
-	var candles := int(reward.get("candles", 0))
-	reward_soul_row.visible = souls > 0
-	reward_soul_amount.text = "×%s" % UIFormat.integer(souls)
-	reward_candle_row.visible = candles > 0
-	reward_candle_amount.text = "×%s" % UIFormat.integer(candles)
+	var souls: Dictionary = reward.get("souls", {})
+	SoulDisplay.clear(reward_soul_row)
+	for family in PlayerInventory.family_ids():
+		var amount := int(souls.get(family, 0))
+		if amount > 0:
+			reward_soul_row.add_child(SoulDisplay.amount(family, amount, 33))
+	var has_souls := reward_soul_row.get_child_count() > 0
+	reward_soul_row.visible = has_souls
 	for card_reward in reward.get("cards", []):
-		_add_reward_card(card_reward, false)
-	for card_reward in reward.get("deferred_cards", []):
-		_add_reward_card(card_reward, true)
+		_add_reward_card(card_reward, bool(card_reward.get("deferred", false)))
 	for unlock in reward.get("unlocks", []):
 		if unlock is Dictionary:
 			_add_unlock_message(unlock)
-	if souls <= 0 and candles <= 0 and reward_cards.get_child_count() == 0:
+	if not has_souls and reward_cards.get_child_count() == 0:
 		return
 	reward_divider.visible = true
 	rewards.visible = true
@@ -258,11 +255,6 @@ func _add_reward_card(card_reward: Dictionary, deferred: bool) -> void:
 	if deferred:
 		card.modulate = Color(0.72, 0.72, 0.78, 1.0)
 	wrapper.add_child(card)
-	var quantity := Label.new()
-	quantity.text = "×%d" % int(card_reward.get("copies", 1))
-	quantity.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	quantity.add_theme_font_size_override("font_size", 24)
-	wrapper.add_child(quantity)
 	if deferred:
 		var god_id := str(card_reward.get("god_id", MonsterLoader.monster_affinity(monster_id)))
 		var god_name := str(MonsterLoader.get_god(god_id).get("name", god_id))

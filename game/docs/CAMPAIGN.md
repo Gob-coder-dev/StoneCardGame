@@ -196,7 +196,7 @@ Le fichier est la source de vérité du contenu livré. Il est produit par
           "rampant_des_fosses_n1",
           "gueule_de_travers_n1",
           "ecorche_angle_n1",
-          {"lineage_id": "le_sac_a_murmures", "copies": 1}
+          {"lineage_id": "le_sac_a_murmures"}
         ],
         "max_power_tier": 1,
         "ai_profile": {"precision": 0.0, "anticipation": false},
@@ -211,12 +211,12 @@ Le fichier est la source de vérité du contenu livré. Il est produit par
         "forced_first_player": 1
       },
       "rewards": {
-        "souls_min": 11,
-        "souls_max": 17,
+        "neutral_souls": 14,
+        "divine_souls": 0,
         "card_rewards": [
-          {"lineage_id": "avortons_des_caves", "copies": 1},
-          {"lineage_id": "mordeur_des_combles", "copies": 1},
-          {"lineage_id": "mache_mur", "copies": 1},
+          {"lineage_id": "avortons_des_caves"},
+          {"lineage_id": "mordeur_des_combles"},
+          {"lineage_id": "mache_mur"},
           "le_sac_a_murmures_n1"
         ]
       },
@@ -309,20 +309,13 @@ valeurs par défaut restent un plateau 4 × 4 et huit cartes par camp.
 
 ### Récompenses
 
-Chaque nœud livré possède une fourchette `souls_min` / `souls_max`. Les cartes
-de `card_rewards` sont des couples `lineage_id` / `copies`, fixes et accordés
-une seule fois ; les âmes d’une
-revanche victorieuse sont réduites à 25 %. Les récompenses d'un niveau se
-déclenchent à la victoire du duel simple, de la série ou du marathon. Le détail de
-la progression économique est décrit dans [ECONOMY.md](ECONOMY.md). La table
-`campaign_candles_by_chapter` accorde en plus 1, 2 ou 5 bougies à toute victoire
-finale selon le chapitre, y compris lors d’une revanche.
-
-Les boss et mini-boss donnent deux lignées différentes. Les rencontres
-ordinaires en distribuent ponctuellement une x2 ou deux x1. La rareté suit la
-phase de campagne : communes sur l'apprentissage, rares avant le premier
-jalon, épiques après celui-ci, puis légendaires après le second. Une récompense
-légendaire reste à une copie puisqu'elle n'a aucun niveau supérieur.
+Les nœuds définissent un montant d’âmes neutres et un montant d’âmes du dieu
+affronté. Les profils de récompense augmentent avec l’avancement et la
+difficulté. Les mini-boss et boss donnent une prime. Une revanche victorieuse
+rapporte 25 % des gains de première victoire. Le premier tutoriel donne les
+cartes nécessaires au deck de départ. Le duel simple, la série et le marathon
+versent leurs récompenses à leur victoire finale. Le détail de la progression
+économique est décrit dans [ECONOMY.md](ECONOMY.md).
 
 ### Graine
 
@@ -472,15 +465,15 @@ route choisie ou un état réseau. Elle conserve uniquement les identifiants des
 nœuds terminés, les tentatives, le dernier nœud consulté, les états de tutoriel
 et l'archive de migration.
 
-Deux mini-boss obligatoires commandent aussi l'accès global aux raretés :
+Deux mini-boss obligatoires commandent aussi l’accès aux raretés et à la puissance du labo :
 
-- `r04_gate`, La Porte des Fontes, ouvre les cartes épiques. Aucun niveau
+- `r04_gate`, La Porte des Fontes, ouvre les cartes épiques et la puissance 3 du labo. Aucun niveau
   antérieur ne dépasse le palier 2 ;
-- `r07_gate`, La Cloche de Sève, ouvre les cartes légendaires. Aucun niveau
+- `r07_gate`, La Cloche de Sève, ouvre les cartes légendaires et la puissance 4 du labo. Aucun niveau
   antérieur ne dépasse le palier 3.
 
 Ces jalons sont dérivés des nœuds terminés : aucune seconde copie de l'état
-n'est ajoutée au profil. La boutique, les Rituels et les quêtes lisent tous la
+n'est ajoutée au profil. Le laboratoire et les quêtes lisent tous la
 même projection `ContentAccessState`.
 
 ## Présentation du menu Règles

@@ -15,15 +15,24 @@ func _init(campaign_service: Variant = null) -> void:
 
 
 func state(preview: bool = false) -> ContentAccessState:
+	var config := Config.get_config()
 	if preview and _campaign_service == null:
-		return Rules.resolve(Config.get_config(), CampaignContext.preview_completed_nodes())
+		var preview_completed: Dictionary = CampaignContext.preview_completed_nodes()
+		if preload("res://scripts/data/LaboratoryTestProfile.gd").enabled():
+			_open_test_gates(config, preview_completed)
+		return Rules.resolve(config, preview_completed)
 	var completed := {}
-	var service: Variant = _campaign_service
-	if service == null:
-		service = CampaignContext.get_service()
-	if service != null and service.has_method("is_ready") and service.is_ready():
+	var service: Variant = _campaign_service if _campaign_service != null else CampaignContext.get_service()
+	if service is CampaignService and service.is_ready():
 		completed = service.completed_nodes()
-	return Rules.resolve(Config.get_config(), completed)
+		if service.laboratory_test_profile():
+			_open_test_gates(config, completed)
+	return Rules.resolve(config, completed)
+
+
+static func _open_test_gates(config: Dictionary, completed: Dictionary) -> void:
+	for gate in config.get("gates", []):
+		completed[str(gate["required_campaign_node"])] = true
 
 
 func is_gate_unlocked(gate_id: String) -> bool:

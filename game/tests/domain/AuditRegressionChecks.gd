@@ -56,13 +56,12 @@ func _test_malformed_profile() -> void:
 	var raw := Codec.starter_profile()
 	raw["stats"] = {"games_played": [], "wins": "corrompu", "losses": -8,
 		"total_captures": INF, "per_npc": {"bad": [], "ok": {"games": 3.0, "wins": {}}}}
-	raw["inventory"]["souls"] = {}
-	raw["inventory"]["candles"] = "invalide"
+	raw["inventory"]["souls_by_family"]["neutral"] = "invalide"
 	var profile := Codec.decode(raw)
 	var stats: Dictionary = profile["stats"]
 	_check(stats["games_played"] == 0 and stats["wins"] == 0 and stats["losses"] == 0
 		and stats["total_captures"] == 0 and not stats.has("per_npc")
-		and profile["inventory"]["souls"] == 0,
+		and profile["inventory"]["souls_by_family"]["neutral"] == 0,
 		"sauvegarde : les types et nombres non finis sont nettoyés avant les calculs")
 
 
@@ -121,28 +120,27 @@ func _test_atomic_upgrade() -> void:
 	PlayerData._apply_profile(Codec.starter_profile())
 	var inventory := Inventory.from_dict(PlayerData.inventory_dict())
 	var lineage := MonsterLoader.monster_lineage(str(PlayerData.get_active_deck()[0]))
-	inventory.souls = 10000
-	inventory.cards[lineage]["copies"] = 1000
+	inventory.souls["neutral"] = 10000
 	PlayerData.commit_inventory(inventory)
 	var before := PlayerData.get_profile()
 	var path: String = PlayerData._save_path
 	PlayerData._save_path = "user://absent-audit-folder/profile.json"
 	_expect_log("PlayerData: profil non enregistré")
-	var failed := Economy.new().upgrade_card(lineage)
+	var failed := Economy.new().improve_card(lineage, 1)
 	PlayerData._save_path = path
 	_check(not bool(failed.get("ok", false)) and PlayerData.get_profile() == before,
 		"achat : une panne ne consomme ni monnaie ni copies et ne compte aucune quête")
-	var result := Economy.new().upgrade_card(lineage)
+	var result := Economy.new().improve_card(lineage, 1)
 	var counters: Dictionary = PlayerData.quests_dict().get("counters", {})
 	_check(bool(result.get("ok", false)) and int(counters.get("upgrades", 0)) == 1
-		and int(counters.get("souls_spent", 0)) == int(result.get("spent_souls", -1)),
+		and int(counters.get("souls_spent", 0)) == int(result.get("price", -1)),
 		"achat : l'amélioration et ses compteurs sont écrits dans la même transaction")
 
 
 func _test_invalid_deck_rollback() -> void:
 	var before := PlayerData.get_profile()
 	var inventory := Inventory.from_dict(PlayerData.inventory_dict())
-	inventory.souls += 100
+	inventory.credit({"neutral": 100})
 	var error := PlayerData.commit_economy(inventory, ["unknown_card"], {"counters": {"upgrades": 999}})
 	_check(error == ERR_INVALID_DATA and PlayerData.get_profile() == before,
 		"transaction : un deck invalide restaure aussi l'état des quêtes")
@@ -209,7 +207,7 @@ func _test_result_restart(checkpoint: String) -> void:
 	service = null
 	PlayerData.load_save()
 	var pending: Dictionary = PlayerData.pending_campaign_result()
-	_check(int(pending.get("reward", {}).get("souls", 0)) == awarded_souls,
+	_check(int(pending.get("reward", {}).get("souls", {}).get("neutral", 0)) == awarded_souls,
 		"reprise après %s : le profil relu contient le montant exact" % checkpoint)
 	var reloaded := Service.create_default(PATH, {"unused": true})
 	CampaignContext.set_service_for_tests(reloaded)
@@ -219,7 +217,6 @@ func _test_result_restart(checkpoint: String) -> void:
 		and int(PlayerData.stats["games_played"]) == 1
 		and PlayerData.souls() == starter_souls + awarded_souls
 		and paid_after["cards"] == paid_inventory["cards"]
-		and paid_after["candles"] == paid_inventory["candles"]
 		and int(PlayerData.quests_dict().get("counters", {}).get("captures", 0)) == 3,
 		"reprise après %s : niveau, gains et compteurs appliqués une seule fois" % checkpoint)
 	PlayerData.load_save()

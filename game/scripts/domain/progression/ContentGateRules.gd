@@ -11,6 +11,7 @@ static func resolve(config: Dictionary, completed: Dictionary) -> ContentAccessS
 		rarities[str(value)] = true
 	var gates := {}
 	var revision := 0
+	var lab_tier := int(config.get("default_lab_tier", 2))
 	for raw in config.get("gates", []):
 		if not raw is Dictionary:
 			continue
@@ -22,9 +23,10 @@ static func resolve(config: Dictionary, completed: Dictionary) -> ContentAccessS
 		if gate_id != "":
 			gates[gate_id] = true
 			revision += 1
+		lab_tier = maxi(lab_tier, int(gate_definition.get("lab_tier", lab_tier)))
 		for rarity in gate_definition.get("unlocked_rarities", []):
 			rarities[str(rarity)] = true
-	return AccessState.build(gates, rarities, revision)
+	return AccessState.build(gates, rarities, revision, lab_tier)
 
 
 static func gate(config: Dictionary, gate_id: String) -> Dictionary:

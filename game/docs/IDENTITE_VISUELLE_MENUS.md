@@ -39,7 +39,7 @@ godot --headless --path game --script res://tools/BakeInterfaceTheme.gd
 ## Fonds et illustrations
 
 `MenuBackground.gd` dessine un fond de pierre sombre avec quelques formes
-néon simples. Le bestiaire, la campagne, la boutique, le profil et les règles
+néon simples. Le bestiaire, la campagne, le laboratoire, le profil et les règles
 partagent le même décor : deux filets verticaux qui vont d'un bord à l'autre de
 l'écran et traversent toute la hauteur. Dessinés dans l'espace écran, hors de la
 zone d'artwork, ils restent pleine hauteur sur les téléphones 20:9 et passent
@@ -52,7 +52,7 @@ dieu affiché : le dieu actif sur l'accueil, dans le bestiaire et sur la carte d
 campagne, le dieu sélectionné dans les rencontres, puis les deux dieux en duel,
 sur le plateau et au résultat. Les deux identités sans dieu ont leur propre
 palette fixe, reprise de leur illustration : Sans dieu marie un violet sombre
-et un marron, Pr.Stone un gris et un rouge clair. La boutique, le profil et les
+et un marron, Pr.Stone un gris et un rouge clair. Le laboratoire, le profil et les
 règles reprennent cette identité : la palette du dieu actif, ou celle de Sans
 dieu quand aucun dieu n'est équipé. Les deux accents secondaires d'un dieu
 décalent
@@ -120,7 +120,7 @@ Les six portraits sont fournis dans `assets/gods/`. Le champ `asset` de
   défile sans activer. La fiche présente un face-à-face des deux dieux (ou « ? »
   quand le mode généré ne fixe pas l'adversaire), le mode de jeu et la puissance
   des cartes — chacun avec une phrase concrète —, la difficulté de l'IA en
-  étoiles, puis les récompenses en icônes (âmes, bougies et mini-cartes de
+  étoiles, puis les récompenses en icônes (âmes par famille, pièces du labo et mini-cartes de
   première victoire) et l'action de lancement.
   Les détails techniques (deck, format, plateau) restent masqués tant qu'ils
   correspondent aux valeurs par défaut, sauf pour un boss ou un mini-boss. Le
@@ -176,7 +176,7 @@ Les six portraits sont fournis dans `assets/gods/`. Le champ `asset` de
   partie : l'action principale attend que les deux téléphones la demandent.
   Même règle avant le premier coup : après le pile ou face, `COMMENCER` attend
   l'accord des deux appareils.
-- Navigation : quatre onglets — Boutique, Decks, Accueil et Règles — avec icônes
+- Navigation : cinq onglets — Labo, Decks, Accueil, Quêtes et Règles — avec icônes
   SVG au-dessus des libellés. Les
   enfants décoratifs ignorent la souris et le tactile ; les boutons d'origine
   conservent les connexions et la gestion des glissements.

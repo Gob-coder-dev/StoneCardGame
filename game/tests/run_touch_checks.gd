@@ -71,9 +71,7 @@ func _run() -> void:
 	await _check_evolution_inputs()
 	await _check_button_inputs()
 	await _check_main_menu()
-	await _check_shop_and_quest_scroll()
-	await _check_ritual_input()
-	await _check_reduced_ritual()
+	await _check_laboratory_and_quest_scroll()
 	await _check_pvp_lobby()
 	await _check_pvp_draft_touch()
 	await _check_other_menus()
@@ -152,7 +150,7 @@ func _check_pending_vault_scroll() -> void:
 	for god in ["nerava", "ilyr", "kharun"]:
 		PlayerData._inventory.unlocked_gods.erase(god)
 		for monster in MonsterLoader.get_lineages_for_god(god):
-			PlayerData._inventory.defer_copies(MonsterLoader.monster_lineage(str(monster["id"])), 1)
+			PlayerData._inventory.pending_card_rewards[MonsterLoader.monster_lineage(str(monster["id"]))] = true
 	var page := await _open_scene("res://scenes/menus/CollectionScreen.tscn")
 	var vault: PendingRewardsVault = page.pending_rewards_vault
 	vault.open()
@@ -546,49 +544,102 @@ func _check_main_menu() -> void:
 	await _remove(menu)
 
 
-func _check_shop_and_quest_scroll() -> void:
+func _check_laboratory_and_quest_scroll() -> void:
 	# La fixture historique possède toutes les formes au maximum. Préparer un
 	# inventaire achetable sans modifier les decks utilisés par les autres tests.
 	var previous_profile := PlayerData.get_profile()
 	var starter := preload("res://scripts/data/PlayerSaveCodec.gd").starter_profile()
 	PlayerData._apply_profile(starter)
-	var shop := await _open_scene("res://scenes/menus/ShopScreen.tscn")
-	var shop_scroll: ScrollContainer = shop.get_node("Content/Scroll")
-	var offers: Control = shop.get_node("Content/Scroll/Page/Offers")
-	_check(offers.get_child_count() > 0, "boutique : la fixture propose des offres achetables")
-	if offers.get_child_count() == 0:
-		await _remove(shop)
-		PlayerData._apply_profile(previous_profile)
-		return
-	var offer: Control = offers.get_child(0)
-	var offer_box: Control = offer.get_child(0)
-	var offer_card: Control = offer_box.get_child(0)
-	var buy_button: Button = offer_box.get_child(offer_box.get_child_count() - 1)
-	var souls_before := PlayerData.souls()
-	shop_scroll.ensure_control_visible(offer_card)
+	var lab := await _open_scene(GameRoutes.LABORATORY)
+	var lab_scroll: ScrollContainer = lab.get_node("Content/Scroll")
+	var sections := lab.get_node("Content/Scroll/Page")
+	var tabs := lab.get_node("Content/Families")
+	_check(tabs.get_child_count() == 7 and lab._family == "neutral" and sections.has_node("Cards"),
+		"labo : la première visite ouvre les neutres sous les sept familles")
+	await _tap(_center(tabs.get_child(1)))
 	await _settle()
-	var before := shop_scroll.scroll_vertical
-	await _swipe(_center(offer_card), Vector2(0, -240))
-	_check(shop_scroll.scroll_vertical > before + 60
-		and not shop.purchase_modal.visible and PlayerData.souls() == souls_before,
-		"boutique : glisser depuis l'illustration d'une offre fait défiler sans acheter")
-	await _reset_scroll(shop_scroll)
-	shop_scroll.ensure_control_visible(buy_button)
+	var locked_tank: Control = lab._preview.get_child(1)
+	var purchase_section: Button = lab._preview.get_child(2)
+	_check(lab._family == "veskar" and locked_tank.get_child(locked_tank.get_child_count() - 1).text == "Laboratoire indisponible"
+		and purchase_section.text == "Acheter" and purchase_section.disabled
+		and purchase_section.get_child(0).get_child(0).get_node("Icon").texture == SoulDisplay.icon("veskar"),
+		"labo : une famille fermée montre la cuve grisée et le prix")
+	var preferences := ConfigFile.new()
+	_check(preferences.load("user://laboratory_view.cfg") == OK
+		and preferences.get_value("laboratory", "family", "") == "veskar",
+		"labo : la dernière famille est mémorisée dans les préférences")
+	await _tap(_center(tabs.get_child(0)))
 	await _settle()
-	before = shop_scroll.scroll_vertical
-	await _swipe(_center(buy_button), Vector2(0, -240))
-	_check(shop_scroll.scroll_vertical > before + 60
-		and is_instance_valid(buy_button) and buy_button.text != "ACHETÉ"
-		and PlayerData.souls() == souls_before,
-		"boutique : glisser depuis le prix annule l'achat et conserve l'inertie")
-	var ritual: Control = shop.get_node("Content/Scroll/Page/Rituals").get_child(0)
-	shop_scroll.ensure_control_visible(ritual)
+	var cards: GridContainer = sections.get_node("Cards")
+	var selection: String = lab._lineage
+	var tile := cards.get_child(0) as Button
+	lab_scroll.ensure_control_visible(tile)
 	await _settle()
-	before = shop_scroll.scroll_vertical
-	await _swipe(_center(ritual), Vector2(0, -240))
-	_check(shop_scroll.scroll_vertical > before + 60 and not shop.purchase_modal.visible,
-		"boutique : glisser depuis un Rituel ne l'ouvre pas")
-	await _remove(shop)
+	await _swipe(_center(tile), Vector2(0, -180))
+	_check(lab._lineage == selection, "labo : faire défiler une tuile ne change pas la carte dans la cuve")
+	var inventory := PlayerInventory.from_dict(PlayerData.inventory_dict())
+	inventory.credit({"neutral": 100})
+	_check(PlayerData.commit_inventory(inventory) == OK, "labo : préparer un solde d’essai")
+	lab.menu_page_activated()
+	lab._select_card("gueule_de_travers")
+	await _settle()
+	var tank: Control = lab._preview.get_child(1)
+	var comparison: HBoxContainer = lab._preview.get_child(2)
+	_check(tank._card.get_monster_id() == "gueule_de_travers_n1" and comparison.get_child_count() == 2,
+		"labo : la sélection met la carte dans la cuve et affiche l’avant et l’après")
+	var next_scene := [""]
+	lab.scene_changer = func(path: String) -> void: next_scene[0] = path
+	var before_purchase := PlayerData.souls()
+	var improve: Button = lab._preview.get_child(lab._preview.get_child_count() - 1)
+	lab_scroll.ensure_control_visible(improve)
+	await _settle()
+	await _tap(_center(improve))
+	_check(next_scene[0] == GameRoutes.LABORATORY_INCUBATION
+		and PlayerData.owns_monster("gueule_de_travers_n2")
+		and PlayerData.souls() == before_purchase - 24,
+		"labo : le débit précède l’ouverture de la scène d’incubation")
+	improve.pressed.emit()
+	_check(PlayerData.souls() == before_purchase - 24, "labo : un double appui ne redébite rien")
+	await _remove(lab)
+	var incubation := await _open_scene(GameRoutes.LABORATORY_INCUBATION)
+	incubation.scene_changer = func(path: String) -> void: next_scene[0] = path
+	await _tap(_center(incubation.tank))
+	_check(not incubation.return_button.visible and not incubation.skip_hint.visible,
+		"labo : la première révélation ne se passe pas au toucher")
+	incubation._tween.custom_step(5.5)
+	_check(not incubation.return_button.visible, "labo : la révélation dure au moins six secondes")
+	incubation._tween.custom_step(2.0)
+	_check(incubation.return_button.visible and incubation.status.text == "Niveau 2 acquis",
+		"labo : la révélation complète montre la forme acquise")
+	await _tap(_center(incubation.return_button))
+	_check(next_scene[0] == GameRoutes.LABORATORY, "labo : le résultat ramène au laboratoire")
+	await _remove(incubation)
+	lab = await _open_scene(GameRoutes.LABORATORY)
+	_check(lab._family == "neutral" and lab._lineage == "gueule_de_travers",
+		"labo : la famille et la carte sont restaurées au retour")
+	var reduced := Accessibility.reduced_motion
+	Accessibility.reduced_motion = true
+	lab.scene_changer = func(path: String) -> void: next_scene[0] = path
+	lab._select_card("avortons_des_caves")
+	lab._improve(0)
+	await _remove(lab)
+	incubation = await _open_scene(GameRoutes.LABORATORY_INCUBATION)
+	_check(not incubation.return_button.visible and not incubation.skip_hint.visible
+		and incubation.tank._animating, "labo : le mouvement réduit conserve la seconde révélation")
+	incubation._tween.custom_step(8.0)
+	_check(incubation.return_button.visible and incubation.status.text == "Niveau 1 acquis",
+		"labo : la seconde révélation se termine normalement")
+	await _remove(incubation)
+	Accessibility.reduced_motion = reduced
+	get_tree().set_meta("laboratory_incubation", {
+		"target": "avortons_des_caves_n1", "previous": "", "catalogue": {"family": "neutral"}})
+	incubation = await _open_scene(GameRoutes.LABORATORY_INCUBATION)
+	_check(incubation.skip_hint.visible and not incubation.return_button.visible,
+		"labo : après deux révélations complètes, un appui peut passer la scène")
+	await _tap(_center(incubation.tank))
+	_check(incubation.return_button.visible and incubation.status.text == "Niveau 1 acquis",
+		"labo : toucher la cuve passe directement au résultat")
+	await _remove(incubation)
 
 	var quests := await _open_scene("res://scenes/menus/Quests.tscn")
 	var quest_scroll: ScrollContainer = quests.get_node("Root/Scroll")
@@ -600,7 +651,7 @@ func _check_shop_and_quest_scroll() -> void:
 	var quest_souls_before := PlayerData.souls()
 	quest_scroll.ensure_control_visible(quest_title)
 	await _settle()
-	before = quest_scroll.scroll_vertical
+	var before := quest_scroll.scroll_vertical
 	await _swipe(_center(quest_title), Vector2(0, -240))
 	_check(quest_scroll.scroll_vertical > before + 60
 		and PlayerData.souls() == quest_souls_before,
@@ -954,71 +1005,6 @@ func _drag_touch(start: Vector2, finish: Vector2) -> void:
 		await get_tree().process_frame
 	_release(finish)
 	await _settle()
-
-
-func _check_ritual_input() -> void:
-	RitualOpeningContext.begin({"ritual_id": "small", "ritual_name": "Petit rituel",
-		"rewards": [{"type": "souls", "amount": 12}, {"type": "souls", "amount": 5}]})
-	var page := await _open_scene("res://scenes/menus/RitualOpening.tscn")
-	var action: Label = page.sigil_button.get_node("Action")
-	_check(action.is_visible_in_tree() and action.text == "ACTIVER LE SCEAU"
-		and page.sigil_button.accessibility_name == "Activer le sceau"
-		and root.gui_get_focus_owner() == page.sigil_button,
-		"rituel : le sceau porte sa commande visible, son nom accessible et le focus")
-	await _tap(_center(page.title_label))
-	_check(not page.flames.visible and page.sigil_button.visible and not page.sigil_button.disabled,
-		"rituel : toucher le titre ne lance pas l’invocation")
-	await _tap(_center(action))
-	_check(page.flames.visible and page.sigil_button.disabled,
-		"rituel : toucher le libellé active le sceau une seule fois")
-	await get_tree().create_timer(0.58).timeout
-	_check(page.reward_button.visible and page.reward_button.disabled,
-		"rituel : la carte reste inactive pendant l’embrasement")
-	await _key(KEY_SPACE)
-	await get_tree().create_timer(0.75).timeout
-	_check(page.reward_action.text == "RÉVÉLER LA RÉCOMPENSE"
-		and root.gui_get_focus_owner() == page.reward_button,
-		"rituel : le focus atteint la carte scellée après la transition")
-	await _key(KEY_ENTER)
-	await get_tree().create_timer(0.50).timeout
-	_check(page.reward_button.accessibility_name == "Récompense suivante"
-		and root.gui_get_focus_owner() == page.reward_button,
-		"rituel : Entrée révèle la récompense et rend le focus à l’action suivante")
-	await _joy(JOY_BUTTON_A)
-	await get_tree().create_timer(0.88).timeout
-	_check(page._index == 1 and page.reward_action.text == "RÉVÉLER LA RÉCOMPENSE"
-		and root.gui_get_focus_owner() == page.reward_button,
-		"rituel : la manette passe à la récompense suivante et le focus revient sur la carte scellée")
-	await _tap(_center(page.reward_action))
-	await get_tree().create_timer(0.50).timeout
-	_check(page.reward_action.text == "VOIR LE RÉCAPITULATIF",
-		"rituel : toucher la dernière carte révèle l’action de récapitulatif")
-	await _joy(JOY_BUTTON_A)
-	await get_tree().create_timer(0.38).timeout
-	_check(page.summary.visible and root.gui_get_focus_owner() == page.finish_button,
-		"rituel : la manette ouvre le récapitulatif et sélectionne Terminer")
-	await _remove(page)
-	RitualOpeningContext.clear()
-
-
-func _check_reduced_ritual() -> void:
-	var previous := Accessibility.reduced_motion
-	Accessibility.reduced_motion = true
-	RitualOpeningContext.begin({"ritual_id": "small", "ritual_name": "Petit rituel",
-		"rewards": [{"type": "souls", "amount": 10}]})
-	var page := await _open_scene("res://scenes/menus/RitualOpening.tscn")
-	await _key(KEY_ENTER)
-	await get_tree().create_timer(0.22).timeout
-	_check(not page.flames.visible and page.reward_button.visible
-		and root.gui_get_focus_owner() == page.reward_button,
-		"mouvement réduit : le sceau ouvre la récompense sans embrasement")
-	await _joy(JOY_BUTTON_A)
-	await _key(KEY_ENTER)
-	_check(page.summary.visible and root.gui_get_focus_owner() == page.finish_button,
-		"mouvement réduit : la récompense et le récapitulatif restent accessibles")
-	await _remove(page)
-	RitualOpeningContext.clear()
-	Accessibility.reduced_motion = previous
 
 
 func _open_scene(path: String) -> Control:

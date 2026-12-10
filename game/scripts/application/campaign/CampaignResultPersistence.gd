@@ -63,7 +63,8 @@ func _persist_campaign() -> Error:
 func _stage_result(key: String) -> Error:
 	var prepared: Dictionary
 	if bool(_result.get("campaign_victory", false)):
-		prepared = Reward.prepare_victory(_service, _node_id, _first_victory, _attempt)
+		prepared = Reward.prepare_victory(_service, _node_id, _first_victory, _attempt,
+			str(_result.get("opponent_god_id", "")))
 		if not prepared["ok"]:
 			return int(prepared.get("error", ERR_INVALID_DATA)) as Error
 	else:
@@ -132,5 +133,6 @@ func _content_unlocks() -> Array:
 	for raw in Gates.get_config().get("gates", []):
 		if raw is Dictionary and str(raw.get("required_campaign_node", "")) == _node_id:
 			result.append({"id": str(raw.get("id", "")), "label": str(raw.get("label", "")),
-				"message": str(raw.get("unlock_message", ""))})
+				"message": str(raw.get("unlock_message", "")),
+				"part": str(raw.get("lab_part", "")), "lab_tier": int(raw.get("lab_tier", 0))})
 	return result

@@ -8,7 +8,6 @@ const BotIdentityModel := preload("res://scripts/data/BotIdentity.gd")
 const GameModeRulesModel := preload("res://scripts/domain/GameModeRules.gd")
 const SeriesRulesModel := preload("res://scripts/domain/SeriesRules.gd")
 const CardPowerTierRulesModel := preload("res://scripts/domain/CardPowerTierRules.gd")
-const EconomyConfigModel := preload("res://scripts/data/economy/EconomyConfig.gd")
 
 ## Traduction courte des étoiles, pour que la difficulté de l'IA ne se confonde
 ## pas avec la puissance des cartes.
@@ -164,37 +163,23 @@ static func ai_stars(node: CampaignNode) -> int:
 	return clampi(stars, 1, 5)
 
 
-## Récompenses lisibles avant le combat : fourchette d'âmes, bougies du
-## chapitre et cartes de première victoire. Une lignée inconnue est ignorée
-## plutôt que d'afficher un identifiant brut.
+## Aperçu des deux versements possibles et de la pièce de première victoire.
 static func reward_summary(node: CampaignNode) -> Dictionary:
-	var result := {"souls_min": 0, "souls_max": 0, "candles": 0, "cards": []}
 	if node == null:
-		return result
-	var reward := node.reward_definition()
-	var minimum := maxi(0, int(reward.get("souls_min", 0)))
-	result["souls_min"] = minimum
-	result["souls_max"] = maxi(minimum, int(reward.get("souls_max", minimum)))
-	if not reward.is_empty():
-		result["candles"] = EconomyConfigModel.campaign_candles(node.chapter)
-	var cards: Array = []
-	var raw_cards: Variant = reward.get("card_rewards", [])
-	if raw_cards is Array:
-		for raw in raw_cards:
-			if not raw is Dictionary:
-				continue
-			var lineage_id := str((raw as Dictionary).get("lineage_id", ""))
-			var copies := int((raw as Dictionary).get("copies", 0))
-			var monster_id := MonsterLoader.variant_id(lineage_id, 1)
-			if monster_id == "" or copies <= 0:
-				continue
-			cards.append({
-				"monster_id": monster_id,
-				"name": str(MonsterLoader.get_monster(monster_id).get("name", lineage_id)),
-				"copies": copies,
-			})
-	result["cards"] = cards
-	return result
+		return {}
+	var cards: Array[String] = []
+	for raw in node.reward_definition().get("card_rewards", []):
+		var id := MonsterLoader.variant_id(str(raw["lineage_id"]), 1)
+		if id != "":
+			cards.append(id)
+	var part := ""
+	for gate in ContentGateConfig.get_config().get("gates", []):
+		if gate.get("required_campaign_node", "") == node.id:
+			part = str(gate.get("lab_part", ""))
+			break
+	return {"first": CampaignRewardService.amounts(node, true),
+		"replay": CampaignRewardService.amounts(node, false), "cards": cards,
+		"part": part, "marathon": node.is_marathon()}
 
 
 ## La fiche masque les valeurs par défaut (FT1, plateau 4 × 4, deck fixe de

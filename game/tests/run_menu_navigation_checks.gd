@@ -5,7 +5,7 @@ extends Node
 const Fixture := preload("res://tests/support/PlayerProfileFixture.gd")
 const Routes := preload("res://scripts/ui/GameRoutes.gd")
 const Log := preload("res://tests/support/TestLog.gd")
-const PAGES := [Routes.SHOP, Routes.COLLECTION, Routes.MAIN_MENU, Routes.QUESTS, Routes.HOW_TO_PLAY]
+const PAGES := [Routes.LABORATORY, Routes.COLLECTION, Routes.MAIN_MENU, Routes.QUESTS, Routes.HOW_TO_PLAY]
 
 var _checks := 0
 var _failures: Array[String] = []
@@ -124,14 +124,14 @@ func _blocked_gestures() -> void:
 			"une fenêtre ouverte garde le geste dans le menu Decks")
 		modal.hide()
 	await _open(0)
-	_page.refresh_popup.open("TEST")
+	_page._busy = true
 	var origin := _point(0.5, 0.4)
 	await _drag(origin, origin + Vector2(-450, 0))
 	_touch(origin + Vector2(-450, 0), false)
 	await _settled()
 	_check(get_tree().current_scene == _page and MenuNavigation._incoming == null,
-		"une confirmation de boutique bloque la navigation tactile")
-	_page.refresh_popup.dismiss()
+		"une transaction du laboratoire bloque la navigation tactile")
+	_page._busy = false
 
 
 func _card_gestures() -> void:
@@ -193,13 +193,13 @@ func _resize_and_exit() -> void:
 
 func _navbar() -> void:
 	await _open(4)
-	var button: Control = _page.get_node("BottomNav/Tabs/ShopButton")
+	var button: Control = _page.get_node("BottomNav/Tabs/LaboratoryButton")
 	var point := button.get_global_rect().get_center()
 	_touch(point, true)
 	_touch(point, false)
 	await _settled()
 	_page = get_tree().current_scene
-	_check(_page.scene_file_path == Routes.SHOP, "le clic Règles vers Boutique ouvre la destination choisie")
+	_check(_page.scene_file_path == Routes.LABORATORY, "le clic Règles vers Labo ouvre la destination choisie")
 
 
 func _traverse() -> void:

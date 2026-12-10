@@ -105,12 +105,12 @@ vertical_alignment = 1
 layout_mode = 2
 theme_override_constants/separation = 16
 
-[node name="ShopButton" type="Button" parent="Margin/Panel/Content/Actions"]
+[node name="LaboratoryButton" type="Button" parent="Margin/Panel/Content/Actions"]
 layout_mode = 2
 size_flags_horizontal = 3
 custom_minimum_size = Vector2(0, 96)
 theme_override_font_sizes/font_size = 29
-text = "ALLER À LA BOUTIQUE"
+text = "OUVRIR LE LABORATOIRE"
 script = ExtResource("2_touch")
 
 [node name="CloseButton" type="Button" parent="Margin/Panel/Content/Actions"]

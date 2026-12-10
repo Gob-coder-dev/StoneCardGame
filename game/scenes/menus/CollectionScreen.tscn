@@ -1,4 +1,4 @@
-[gd_scene load_steps=14 format=3 uid="uid://collection_screen"]
+[gd_scene load_steps=13 format=3 uid="uid://collection_screen"]
 
 [ext_resource type="Script" path="res://scripts/ui/CollectionScreenController.gd" id="1_controller"]
 [ext_resource type="Script" path="res://scripts/ui/MenuBackground.gd" id="2_background"]
@@ -8,7 +8,6 @@
 [ext_resource type="Script" path="res://scripts/ui/input/TouchScrollContainer.gd" id="6_touch_scroll"]
 [ext_resource type="Script" path="res://scripts/ui/input/TouchButton.gd" id="7_touch_button"]
 [ext_resource type="Script" path="res://scripts/ui/GodPortrait.gd" id="8_god_portrait"]
-[ext_resource type="PackedScene" path="res://scenes/ui/CurrencyBalances.tscn" id="9_currency"]
 [ext_resource type="PackedScene" path="res://scenes/ui/PendingRewardsVault.tscn" id="10_vault"]
 [ext_resource type="Texture2D" path="res://assets/ui/vault.svg" id="11_vault_icon"]
 [ext_resource type="PackedScene" path="res://scenes/ui/ConfirmPopup.tscn" id="12_confirm_popup"]
@@ -62,8 +61,6 @@ layout_mode = 2
 size_flags_horizontal = 3
 text = "BESTIAIRE"
 vertical_alignment = 1
-
-[node name="CurrencyBalances" parent="Content/Header" instance=ExtResource("9_currency")]
 
 [node name="StatusLabel" type="Label" parent="Content"]
 visible = false
