@@ -13,6 +13,7 @@ const META_SILENT := "audio_silent"
 
 ## Effets sonores.
 const SFX_BUTTON := "button"
+const SFX_EXTRA_CONTENT_CHARGE := "extra_content_charge"
 const SFX_BUTTON_2 := "button_2"
 const SFX_MONSTER_PLACE_LOCAL := "monster_place_local"
 const SFX_MONSTER_PLACE_REMOTE := "monster_place_remote"
@@ -50,6 +51,7 @@ const JINGLES := [
 
 const SFX_PATHS := {
 	SFX_BUTTON: "res://data/audio/sfx/ui/button.mp3",
+	SFX_EXTRA_CONTENT_CHARGE: "res://data/audio/sfx/ui/explosion_charging.wav",
 	SFX_BUTTON_2: "res://data/audio/sfx/ui/button_2.mp3",
 	SFX_MONSTER_PLACE_LOCAL: "res://data/audio/sfx/combat/monster_place_1.wav",
 	SFX_MONSTER_PLACE_REMOTE: "res://data/audio/sfx/combat/monster_place_2.wav",

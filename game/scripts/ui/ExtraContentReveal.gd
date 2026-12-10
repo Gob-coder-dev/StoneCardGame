@@ -39,6 +39,7 @@ func _ready() -> void:
 
 
 func play(summary: Control, lift: float, reduced: bool) -> void:
+	Audio.play_sfx(AudioCatalog.SFX_EXTRA_CONTENT_CHARGE)
 	button.modulate.a = 0.0
 	button.disabled = true
 	var resting_z := z_index
