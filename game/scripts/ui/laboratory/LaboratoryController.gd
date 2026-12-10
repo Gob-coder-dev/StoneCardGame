@@ -337,18 +337,11 @@ func _improve(level: int) -> void:
 	if _busy:
 		return
 	_busy = true
-	var lineage := _lineage
-	var result := _economy.improve_card(lineage, level)
-	if not bool(result.get("ok", false)):
-		_busy = false
-		_render(scroll.scroll_vertical)
-		_preview.add_child(_label(str(result.get("reason", "Action indisponible.")), 25))
-		return
 	var tree := get_tree()
 	tree.set_meta("laboratory_incubation", {
-		"previous": MonsterLoader.variant_id(lineage, level),
-		"target": str(result["monster_id"]),
-		"catalogue": {"family": _family, "lineage": lineage, "filter": _filter, "offset": scroll.scroll_vertical},
+		"lineage": _lineage,
+		"level": level,
+		"catalogue": {"family": _family, "lineage": _lineage, "filter": _filter, "offset": scroll.scroll_vertical},
 	})
 	if GameRoutes.go_with_override(tree, scene_changer, GameRoutes.LABORATORY_INCUBATION) != OK:
 		tree.remove_meta("laboratory_incubation")

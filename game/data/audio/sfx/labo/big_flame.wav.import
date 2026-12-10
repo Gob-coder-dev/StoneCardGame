@@ -3,12 +3,12 @@
 importer="wav"
 type="AudioStreamWAV"
 uid="uid://dfahhdpha8fwj"
-path="res://.godot/imported/big_flame.wav-163ce89e26f6d6040c0169dbd76ca745.sample"
+path="res://.godot/imported/big_flame.wav-1913f355d9516aaa1311a7d478520320.sample"
 
 [deps]
 
-source_file="res://data/audio/sfx/ritual/big_flame.wav"
-dest_files=["res://.godot/imported/big_flame.wav-163ce89e26f6d6040c0169dbd76ca745.sample"]
+source_file="res://data/audio/sfx/labo/big_flame.wav"
+dest_files=["res://.godot/imported/big_flame.wav-1913f355d9516aaa1311a7d478520320.sample"]
 
 [params]
 

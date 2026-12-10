@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://dqiymaypspx1o"
-path="res://.godot/imported/reveal.wav-3d620e1617a191daebff75d4c490fc69.sample"
+uid="uid://dlc1v53i2dde4"
+path="res://.godot/imported/bubble.wav-7429f74610184e1755bde691e7d8429e.sample"
 
 [deps]
 
-source_file="res://data/audio/sfx/ritual/reveal.wav"
-dest_files=["res://.godot/imported/reveal.wav-3d620e1617a191daebff75d4c490fc69.sample"]
+source_file="res://data/audio/sfx/labo/bubble.wav"
+dest_files=["res://.godot/imported/bubble.wav-7429f74610184e1755bde691e7d8429e.sample"]
 
 [params]
 

@@ -1,8 +1,10 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/laboratory/LaboratoryIncubation.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/ui/laboratory/LaboratoryTank.gd" id="2"]
 [ext_resource type="Script" path="res://scripts/ui/input/TouchButton.gd" id="3"]
+
+[ext_resource type="AudioStream" path="res://data/audio/sfx/labo/water.mp3" id="4"]
 
 [node name="LaboratoryIncubation" type="Control"]
 layout_mode = 3
@@ -13,6 +15,10 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1")
 
+[node name="Water" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("4")
+bus = &"SFX"
+
 [node name="Backdrop" type="ColorRect" parent="."]
 layout_mode = 1
 anchors_preset = 15
@@ -21,7 +27,18 @@ anchor_bottom = 1.0
 mouse_filter = 2
 color = Color(0.081, 0.079, 0.107, 1)
 
-[node name="Content" type="VBoxContainer" parent="." groups=["safe_area_top", "safe_area_bottom", "safe_area_left", "safe_area_right"]]
+[node name="Tank" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("2")
+full_screen_stage = true
+
+[node name="Content" type="Control" parent="." groups=["safe_area_top", "safe_area_bottom", "safe_area_left", "safe_area_right"]]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -32,53 +49,71 @@ offset_right = -28.0
 offset_bottom = -42.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 20
+mouse_filter = 2
 
-[node name="Bar" type="HBoxContainer" parent="Content"]
+[node name="Header" type="VBoxContainer" parent="Content"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Bar" type="HBoxContainer" parent="Content/Header"]
 layout_mode = 2
+mouse_filter = 2
 
-[node name="Title" type="Label" parent="Content/Bar"]
+[node name="Title" type="Label" parent="Content/Header/Bar"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 30
 text = "INCUBATION"
 
-[node name="SkipHint" type="Label" parent="Content/Bar"]
+[node name="SkipHint" type="Label" parent="Content/Header/Bar"]
 visible = false
 layout_mode = 2
 theme_override_font_sizes/font_size = 27
 text = "Touchez pour passer"
 mouse_filter = 2
 
-[node name="Monster" type="Label" parent="Content"]
+[node name="Monster" type="Label" parent="Content/Header"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 56
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="Tank" type="Control" parent="Content"]
-custom_minimum_size = Vector2(0, 340)
-layout_mode = 2
-size_flags_vertical = 3
-mouse_filter = 2
-script = ExtResource("2")
-
 [node name="Footer" type="VBoxContainer" parent="Content"]
-custom_minimum_size = Vector2(0, 180)
-layout_mode = 2
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
 alignment = 2
-theme_override_constants/separation = 14
+theme_override_constants/separation = 12
 
 [node name="Status" type="Label" parent="Content/Footer"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 36
-horizontal_alignment = 1
-
-[node name="Return" type="Button" parent="Content/Footer"]
 visible = false
-custom_minimum_size = Vector2(0, 100)
 layout_mode = 2
+theme_override_font_sizes/font_size = 32
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Confirm" type="Button" parent="Content/Footer"]
+custom_minimum_size = Vector2(428, 92)
+layout_mode = 2
+size_flags_horizontal = 4
 theme_type_variation = &"PrimaryButton"
 theme_override_font_sizes/font_size = 34
+script = ExtResource("3")
+
+[node name="Return" type="Button" parent="Content/Footer"]
+custom_minimum_size = Vector2(326, 72)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_type_variation = &"PrimaryButton"
+theme_override_font_sizes/font_size = 28
 text = "Retour au laboratoire"
 script = ExtResource("3")

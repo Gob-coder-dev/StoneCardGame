@@ -56,7 +56,7 @@ static func configure_price(button: Button, family: String, verb: String, price:
 	var slot := CenterContainer.new()
 	slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	button.add_child(slot)
-	slot.set_anchors_preset(Control.PRESET_RIGHT_WIDE)
+	slot.set_anchors_and_offsets_preset(Control.PRESET_RIGHT_WIDE)
 	slot.offset_left = -192
 	slot.offset_right = -12
 	var cost := amount(family, price, 31)

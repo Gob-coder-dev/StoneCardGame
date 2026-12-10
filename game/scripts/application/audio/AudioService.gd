@@ -251,7 +251,13 @@ func current_music_id() -> String:
 
 
 func play_music(id: String) -> void:
-	if _quitting or id == "":
+	if _quitting:
+		return
+	if id.is_empty():
+		_stop_jingle()
+		_music_player.stop()
+		_music_player.stream = null
+		_music_id = ""
 		return
 	var path := Catalog.music_path(id)
 	if path == "":

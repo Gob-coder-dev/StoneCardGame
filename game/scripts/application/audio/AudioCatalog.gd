@@ -14,7 +14,6 @@ const META_SILENT := "audio_silent"
 ## Effets sonores.
 const SFX_BUTTON := "button"
 const SFX_BUTTON_2 := "button_2"
-const SFX_PURCHASE := "purchase"
 const SFX_MONSTER_PLACE_LOCAL := "monster_place_local"
 const SFX_MONSTER_PLACE_REMOTE := "monster_place_remote"
 const SFX_ATTACK := "attack"
@@ -30,10 +29,9 @@ const SFX_COIN_FLIP := "coin_flip"
 const SFX_COIN_FLIP_START_BATTLE := "coin_flip_start_battle"
 const SFX_COIN_FLIP_VALIDATE := "coin_flip_validate"
 const SFX_COIN_FLIP_WRONG := "coin_flip_wrong"
+const SFX_LAB_BUBBLE := "lab_bubble"
 const SFX_BIG_FLAME := "big_flame"
-const SFX_LITTLE_FLAME := "little_flame"
 const SFX_REVEAL := "reveal"
-const SFX_WOOSH := "woosh"
 const SFX_ROUND_WON := "round_won"
 const SFX_ROUND_DEFEAT := "round_defeat"
 const SFX_VICTORY := "victory"
@@ -53,7 +51,6 @@ const JINGLES := [
 const SFX_PATHS := {
 	SFX_BUTTON: "res://data/audio/sfx/ui/button.mp3",
 	SFX_BUTTON_2: "res://data/audio/sfx/ui/button_2.mp3",
-	SFX_PURCHASE: "res://data/audio/sfx/economy/purchase.wav",
 	SFX_MONSTER_PLACE_LOCAL: "res://data/audio/sfx/combat/monster_place_1.wav",
 	SFX_MONSTER_PLACE_REMOTE: "res://data/audio/sfx/combat/monster_place_2.wav",
 	SFX_ATTACK: "res://data/audio/sfx/combat/attack.wav",
@@ -69,10 +66,9 @@ const SFX_PATHS := {
 	SFX_COIN_FLIP_START_BATTLE: "res://data/audio/sfx/coin_flip/coin_flip_start_battle.wav",
 	SFX_COIN_FLIP_VALIDATE: "res://data/audio/sfx/coin_flip/coin_flip_validate.mp3",
 	SFX_COIN_FLIP_WRONG: "res://data/audio/sfx/coin_flip/coin_flip_wrong.wav",
-	SFX_BIG_FLAME: "res://data/audio/sfx/ritual/big_flame.wav",
-	SFX_LITTLE_FLAME: "res://data/audio/sfx/ritual/little_flame.wav",
-	SFX_REVEAL: "res://data/audio/sfx/ritual/reveal.wav",
-	SFX_WOOSH: "res://data/audio/sfx/ritual/woosh.mp3",
+	SFX_LAB_BUBBLE: "res://data/audio/sfx/labo/bubble.wav",
+	SFX_BIG_FLAME: "res://data/audio/sfx/labo/big_flame.wav",
+	SFX_REVEAL: "res://data/audio/sfx/labo/reveal.wav",
 	SFX_ROUND_WON: "res://data/audio/sfx/result/round_won.mp3",
 	SFX_ROUND_DEFEAT: "res://data/audio/sfx/result/round_defeat.mp3",
 	SFX_VICTORY: "res://data/audio/sfx/result/victory.mp3",
@@ -84,20 +80,19 @@ const SFX_PATHS := {
 const MUSIC_MAIN_THEME := "main_theme"
 const MUSIC_MAP := "map"
 const MUSIC_BATTLE := "battle"
-const MUSIC_RITUAL := "ritual"
 const DEFAULT_MUSIC := MUSIC_MAIN_THEME
 
 const MUSIC_PATHS := {
 	MUSIC_MAIN_THEME: "res://data/audio/music/main_theme.ogg",
 	MUSIC_MAP: "res://data/audio/music/map.ogg",
 	MUSIC_BATTLE: "res://data/audio/music/battle.ogg",
-	MUSIC_RITUAL: "res://data/audio/music/ritual.wav",
 }
 
 ## Une seule piste par écran. Les clés sont les noms de fichiers de scène.
 const SCENE_MUSIC := {
 	"MainMenu.tscn": MUSIC_MAIN_THEME,
 	"Laboratory.tscn": MUSIC_MAIN_THEME,
+	"LaboratoryIncubation.tscn": "",
 	"CollectionScreen.tscn": MUSIC_MAIN_THEME,
 	"HowToPlay.tscn": MUSIC_MAIN_THEME,
 	"Stats.tscn": MUSIC_MAIN_THEME,

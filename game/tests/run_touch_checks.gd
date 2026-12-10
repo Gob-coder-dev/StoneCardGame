@@ -589,23 +589,48 @@ func _check_laboratory_and_quest_scroll() -> void:
 		"labo : la sélection met la carte dans la cuve et affiche l’avant et l’après")
 	var next_scene := [""]
 	lab.scene_changer = func(path: String) -> void: next_scene[0] = path
+	_check(tank._underwater.get_index() < tank._card.get_index(),
+		"labo : les bulles restent derrière la carte")
 	var before_purchase := PlayerData.souls()
 	var improve: Button = lab._preview.get_child(lab._preview.get_child_count() - 1)
 	lab_scroll.ensure_control_visible(improve)
 	await _settle()
 	await _tap(_center(improve))
 	_check(next_scene[0] == GameRoutes.LABORATORY_INCUBATION
-		and PlayerData.owns_monster("gueule_de_travers_n2")
-		and PlayerData.souls() == before_purchase - 24,
-		"labo : le débit précède l’ouverture de la scène d’incubation")
+		and not PlayerData.owns_monster("gueule_de_travers_n2")
+		and PlayerData.souls() == before_purchase,
+		"labo : ouvrir la cuve ne dépense aucune âme")
 	improve.pressed.emit()
-	_check(PlayerData.souls() == before_purchase - 24, "labo : un double appui ne redébite rien")
+	_check(PlayerData.souls() == before_purchase, "labo : un double appui dans le catalogue ne débite rien")
 	await _remove(lab)
 	var incubation := await _open_scene(GameRoutes.LABORATORY_INCUBATION)
 	incubation.scene_changer = func(path: String) -> void: next_scene[0] = path
+	_check(incubation.confirm_button.text == "Améliorer" and incubation._tween == null
+		and incubation.water.playing and incubation.water.stream.loop
+		and AudioCatalog.music_for_scene(GameRoutes.LABORATORY_INCUBATION).is_empty()
+		and incubation.tank._card.get_monster_id() == "gueule_de_travers_n1",
+		"labo : la cuve présente la carte avant confirmation avec l’eau seule")
+	_check(incubation.tank.size.is_equal_approx(incubation.size)
+		and incubation.confirm_button.size.x < incubation.size.x * 0.60
+		and incubation.return_button.size.x < incubation.size.x * 0.60,
+		"labo : la cuve occupe la scène entière et les commandes restent compactes")
+	var price_slot := incubation.confirm_button.get_child(0) as Control
+	_check(is_equal_approx(_center(price_slot).y, _center(incubation.confirm_button).y),
+		"labo : le prix est centré dans le bouton de confirmation")
+	var preview_window: Rect2 = incubation.tank._window
+	await _tap(_center(incubation.tank))
+	_check(incubation._tween == null, "labo : toucher la cuve ne confirme pas l’achat")
+	await _tap(_center(incubation.confirm_button))
+	_check(incubation.tank._window == preview_window,
+		"labo : lancer la métamorphose ne déplace ni ne redimensionne la cuve")
+	incubation.confirm_button.pressed.emit()
+	_check(PlayerData.owns_monster("gueule_de_travers_n2") and PlayerData.souls() == before_purchase - 24,
+		"labo : la confirmation n’enregistre qu’un seul débit")
 	await _tap(_center(incubation.tank))
 	_check(not incubation.return_button.visible and not incubation.skip_hint.visible,
 		"labo : la première révélation ne se passe pas au toucher")
+	_check(incubation.tank._evolving and not incubation.tank._contour.is_empty(),
+		"labo : la mue suit le contour de la forme précédente")
 	incubation._tween.custom_step(5.5)
 	_check(not incubation.return_button.visible, "labo : la révélation dure au moins six secondes")
 	incubation._tween.custom_step(2.0)
@@ -619,25 +644,64 @@ func _check_laboratory_and_quest_scroll() -> void:
 		"labo : la famille et la carte sont restaurées au retour")
 	var reduced := Accessibility.reduced_motion
 	Accessibility.reduced_motion = true
+	var preview_tank: Control = lab._preview.get_child(1)
+	var preview_bubble = preview_tank._bubbles.back()
+	var idle_start: float = preview_bubble.y
+	var flow_start: float = preview_tank._flow_time
+	preview_tank._process(0.1)
+	var idle_travel: float = (idle_start - preview_bubble.y) / preview_bubble.lift
+	_check(preview_tank.is_processing() and idle_travel > 0.0 and preview_tank._flow_time > flow_start,
+		"labo : le liquide et les bulles du catalogue bougent en mouvement réduit")
 	lab.scene_changer = func(path: String) -> void: next_scene[0] = path
 	lab._select_card("avortons_des_caves")
 	lab._improve(0)
 	await _remove(lab)
 	incubation = await _open_scene(GameRoutes.LABORATORY_INCUBATION)
+	_check(incubation.confirm_button.text == "Créer" and not PlayerData.owns_monster("avortons_des_caves_n1"),
+		"labo : la création attend sa confirmation")
+	await _tap(_center(incubation.confirm_button))
 	_check(not incubation.return_button.visible and not incubation.skip_hint.visible
 		and incubation.tank._animating, "labo : le mouvement réduit conserve la seconde révélation")
+	var original_progress: float = incubation.tank._elapsed
+	incubation.tank.advance(0.10)
+	var burst_bubble = incubation.tank._bubbles.back()
+	var burst_start: float = burst_bubble.y
+	incubation.tank._process(0.1)
+	var burst_travel: float = (burst_start - burst_bubble.y) / burst_bubble.lift
+	_check(incubation.tank._pressure > 0.9 and burst_travel > idle_travel * 4.0,
+		"labo : la mise en pression accélère nettement les bulles")
+	incubation.tank.advance(0.67)
+	_check(incubation.tank._rupture > 0.9 and incubation.tank._pressure > 0.9,
+		"labo : la métamorphose déclenche un deuxième pic")
+	incubation.tank.advance(0.81)
+	_check(is_equal_approx(incubation.tank._shock, 0.5),
+		"labo : une onde accompagne la révélation")
+	incubation.tank.advance(0.94)
+	_check(incubation.tank._pressure == 0.0, "labo : la pression retombe avant le résultat")
+	incubation.tank.advance(original_progress)
 	incubation._tween.custom_step(8.0)
 	_check(incubation.return_button.visible and incubation.status.text == "Niveau 1 acquis",
 		"labo : la seconde révélation se termine normalement")
 	await _remove(incubation)
 	Accessibility.reduced_motion = reduced
 	get_tree().set_meta("laboratory_incubation", {
-		"target": "avortons_des_caves_n1", "previous": "", "catalogue": {"family": "neutral"}})
+		"lineage": "avortons_des_caves", "level": 1, "catalogue": {"family": "neutral"}})
 	incubation = await _open_scene(GameRoutes.LABORATORY_INCUBATION)
+	var pending_request: Dictionary = incubation._request.duplicate(true)
+	var cancel_balance := PlayerData.souls()
+	incubation.scene_changer = func(path: String) -> void: next_scene[0] = path
+	incubation._back()
+	_check(next_scene[0] == GameRoutes.LABORATORY and PlayerData.souls() == cancel_balance
+		and not PlayerData.owns_monster("avortons_des_caves_n2"),
+		"labo : revenir avant confirmation ne modifie pas la carte ni le solde")
+	await _remove(incubation)
+	get_tree().set_meta("laboratory_incubation", pending_request)
+	incubation = await _open_scene(GameRoutes.LABORATORY_INCUBATION)
+	await _tap(_center(incubation.confirm_button))
 	_check(incubation.skip_hint.visible and not incubation.return_button.visible,
 		"labo : après deux révélations complètes, un appui peut passer la scène")
 	await _tap(_center(incubation.tank))
-	_check(incubation.return_button.visible and incubation.status.text == "Niveau 1 acquis",
+	_check(incubation.return_button.visible and incubation.status.text == "Niveau 2 acquis",
 		"labo : toucher la cuve passe directement au résultat")
 	await _remove(incubation)
 

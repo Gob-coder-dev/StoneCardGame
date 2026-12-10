@@ -2,45 +2,38 @@
 
 ## Vue d'ensemble
 
-- **4 musiques** : `main_theme`, `map`, `battle`, `ritual`.
-- **26 effets sonores affectés** à un déclencheur du jeu.
+- **3 musiques** : `main_theme`, `map` et `battle`.
+- Les effets et l’ambiance du laboratoire suivent le volume des bruitages.
 - **1 fichier en réserve** : conservé dans `sources/alternates/`, non branché.
 - **Aucun effet sonore manquant** dans la banque actuelle.
-- **Tous les sons affectés sont branchés** via l'autoload `Audio` ; les écrans
-  n'appellent jamais `AudioServer` directement.
+- Les effets passent par l’autoload `Audio`. La scène d’incubation possède le lecteur de son ambiance.
 
-Les chemins ci-dessous sont les chemins Godot définitifs et sont recopiés une
-seule fois, dans `AudioCatalog.gd`. Les noms de fichiers sont conservés tels
-quels : un renommage doit être répercuté dans le catalogue.
+Le catalogue `AudioCatalog.gd` référence les effets et musiques.
 
-## Les quatre musiques
+## Les trois musiques
 
 | Fichier | Usage | Boucle |
 | --- | --- | :-: |
-| `res://data/audio/music/main_theme.ogg` | Menus : accueil, boutique, decks/collection, quêtes, règles, statistiques, salon PVP, résultats | oui |
+| `res://data/audio/music/main_theme.ogg` | Menus : accueil, laboratoire, decks/collection, quêtes, règles, statistiques, salon PVP, résultats | oui |
 | `res://data/audio/music/map.ogg` | Campagne : carte, préparation, avant-combat | oui |
 | `res://data/audio/music/battle.ogg` | Plateau de combat, en campagne comme en PVP | oui |
-| `res://data/audio/music/ritual.wav` | Écran de Rituel uniquement | oui |
 
-Il n'y a pas d'autre musique : pas de piste par dieu, par chapitre, par mode PVP
-ni par écran de résultat. `ritual.wav` est le seul fichier non-OGG ; il pourra
-être converti plus tard, sans changer son rôle.
+La cuve du laboratoire joue uniquement son ambiance et ses bruitages.
 
 ## Arborescence
 
 ```text
 data/audio/
 ├── README.md
-├── music/                  les 4 musiques, à plat
+├── music/                  les 3 musiques, à plat
 ├── sources/
 │   ├── Witchcraft_wav/     WAV d'origine Witchcraft, non chargés par le jeu
 │   └── alternates/         sons non affectés ou variantes en réserve
 └── sfx/
     ├── ui/                 sélection et validation d'interface
-    ├── economy/            validation d'achat
     ├── combat/             pose, attaque, capture et pouvoirs
     ├── coin_flip/          pile ou face de partie et pouvoirs Aléators
-    ├── ritual/             flammes, révélation et sortie de carte de Rituel
+    ├── labo/               ambiance de la cuve, bulles, flamme et révélation
     └── result/             manche, partie, série et égalité
 ```
 
@@ -56,12 +49,6 @@ réel. Les `.gitkeep` inutiles ont également été retirés.
 | --- | --- |
 | `res://data/audio/sfx/ui/button.mp3` | **Toutes les sélections du joueur.** Dès qu'il touche quelque chose : bouton, carte, case du plateau, onglet, nœud de campagne, choix de dieu ou de deck, ouverture/fermeture de panneau. |
 | `res://data/audio/sfx/ui/button_2.mp3` | **Validation d'une action qui n'est pas un achat.** Confirmation d'amélioration de carte, validation de deck, récolte de quête, lancement de combat, etc. Les boutons qui se répètent pour confirmer utilisent ce son. |
-
-### `sfx/economy/` — 1 fichier
-
-| Fichier | Déclencheur |
-| --- | --- |
-| `res://data/audio/sfx/economy/purchase.wav` | **Validation d'un achat.** Tous les boutons qui confirment une dépense : offre de boutique, déblocage de dieu, achat de Rituel. |
 
 ### `sfx/combat/` — 11 fichiers
 
@@ -88,14 +75,14 @@ réel. Les `.gitkeep` inutiles ont également été retirés.
 | `res://data/audio/sfx/coin_flip/coin_flip_validate.mp3` | **Pile ou face favorable.** Issue positive du pouvoir d'un Aléator : les faces sont échangées. |
 | `res://data/audio/sfx/coin_flip/coin_flip_wrong.wav` | **Pile ou face défavorable.** Issue négative : les faces restent inchangées. |
 
-### `sfx/ritual/` — 4 fichiers
+### `sfx/labo/`
 
-| Fichier | Déclencheur |
+| Fichier | Usage |
 | --- | --- |
-| `res://data/audio/sfx/ritual/big_flame.wav` | **Grande flamme du début de Rituel.** Au moment où le joueur touche le sceau et déclenche l'embrasement plein écran. |
-| `res://data/audio/sfx/ritual/little_flame.wav` | **Petites flammes au milieu du Rituel.** Entre deux récompenses, quand une flamme secondaire accompagne le passage à la carte suivante. |
-| `res://data/audio/sfx/ritual/reveal.wav` | **Révélation de la carte de Rituel.** Quand la carte de récompense apparaît, au retournement de la face scellée. |
-| `res://data/audio/sfx/ritual/woosh.mp3` | **Sortie de carte de Rituel.** Au moment où la carte de récompense quitte l'écran pour passer à la suivante. |
+| `water.mp3` | Ambiance en boucle dans la scène d’incubation. |
+| `bubble.wav` | Première montée en pression après confirmation. |
+| `big_flame.wav` | Métamorphose pendant la création ou l’amélioration. |
+| `reveal.wav` | Apparition de la forme acquise. |
 
 ### `sfx/result/` — 5 fichiers
 
@@ -136,7 +123,7 @@ Ces précisions évitent d'inventer des sons qui n'ont aucun déclencheur réel.
   la manche.
 - **Pas de son dédié pour chaque écran.** `button` couvre toutes les sélections,
   y compris la sélection d'une carte en pleine partie. `button_2` couvre les
-  validations et `purchase` les achats. Il n'y a pas de son séparé pour le
+  validations. Il n'y a pas de son séparé pour le
   retour, les onglets, l'ouverture d'un panneau ou une erreur.
 - **Pas de son par dieu, chapitre ou mode.** Les pouvoirs qui ont un son sont
   ceux listés plus haut : Flétris, lames aléatoires, Essaim, Assimilateurs et
@@ -147,7 +134,7 @@ Ces précisions évitent d'inventer des sons qui n'ont aucun déclencheur réel.
 La banque est hétérogène. Godot l'importe sans problème, mais une normalisation
 sera nécessaire si on veut un comportement parfaitement homogène :
 
-- la plupart des WAV de combat et de Rituel sont en **44,1 kHz / 16 bits / stéréo** ;
+- la plupart des WAV de combat et du laboratoire sont en **44,1 kHz / 16 bits / stéréo** ;
 - `random_blade.wav` est en **48 kHz / 16 bits / stéréo** ;
 - `monster_place_1.wav` et `monster_place_2.wav` sont en **96 kHz / 24 bits / mono** ;
 - `coin_flip.wav` est en **48 kHz / 24 bits / stéréo** ;
@@ -202,7 +189,7 @@ dans `user://audio_settings.cfg`, hors de la sauvegarde de progression.
   musique s'arrête et la nouvelle démarre au début, sans fondu ni
   chevauchement. Deux scènes qui partagent la même musique ne la redémarrent
   pas.
-- Les quatre musiques bouclent. Le bouclage est activé à l'import (OGG
+- Les trois musiques bouclent. Le bouclage est activé à l'import (OGG
   `loop=true` ; WAV en mode `Forward` avec une fin de boucle explicite en
   échantillons) et le service le réaffirme au chargement. Pour un WAV, l'import
   utilise `edit/loop_mode=2` : l'énumération de l'importeur commence à
@@ -212,10 +199,9 @@ dans `user://audio_settings.cfg`, hors de la sauvegarde de progression.
 
 | Musique | Scènes |
 | --- | --- |
-| `main_theme` | `MainMenu`, `ShopScreen`, `CollectionScreen`, `HowToPlay`, `Stats`, `Quests`, `PvpLobby`, `PvpPreparation`, `Result`, `PvpResult` |
+| `main_theme` | `MainMenu`, `Laboratory`, `CollectionScreen`, `HowToPlay`, `Stats`, `Quests`, `PvpLobby`, `PvpPreparation`, `Result`, `PvpResult` |
 | `map` | `EncounterSelect`, `EncounterPath`, `CampaignMap`, `CampaignPreparation`, `PreBattle` |
 | `battle` | `Board` |
-| `ritual` | `RitualOpening` |
 
 ### Jingles de résultat
 
@@ -236,8 +222,7 @@ Tout `BaseButton` ajouté à l'arbre reçoit automatiquement `button` sur
 `pressed`, y compris les boutons créés à la volée par les contrôleurs. Deux
 métadonnées permettent de déroger à ce défaut :
 
-- `Audio.set_button_sfx(bouton, AudioCatalog.SFX_BUTTON_2)` pour une validation
-  ou `SFX_PURCHASE` pour une dépense ;
+- `Audio.set_button_sfx(bouton, AudioCatalog.SFX_BUTTON_2)` pour une validation.
 - `Audio.set_button_silent(bouton)` quand le geste déclenche déjà son propre son.
 
 ## Points d'accroche branchés
@@ -245,8 +230,7 @@ métadonnées permettent de déroger à ce défaut :
 | Son | Code réel |
 | --- | --- |
 | `button` | Branchement automatique des `BaseButton`. Appels explicites pour les gestes qui ne sont pas des boutons : `BoardController._on_card_selected`, `_on_card_drag_started`, `CollectionScreenController._open_card_actions`, `LoadoutCardGrid._on_card_pressed`, `DialogueOverlay._advance`. Une case du plateau ne joue que le son de pose, jamais le clic générique. |
-| `button_2` | `UpgradePriceButton`, `CardActionDrawer.primary_button`, `PreBattleController.start_button`, `CampaignPreparationController.confirm_button`, `PvpPreparationController.confirm_button`, `PvpLobbyController.ready_button`, récolte de quête, `CampaignLevelDialog.launch_button` / `replay_button`, `EncounterPathController.fight_button`, `RitualOpeningController.finish_button`. |
-| `purchase` | `ShopPurchaseModal.confirm_button` et les boutons d'offre directe de `ShopScreenController`. |
+| `button_2` | `UpgradePriceButton`, `CardActionDrawer.primary_button`, `PreBattleController.start_button`, `CampaignPreparationController.confirm_button`, `PvpPreparationController.confirm_button`, `PvpLobbyController.ready_button`, récolte de quête, `CampaignLevelDialog.launch_button` / `replay_button`, `EncounterPathController.fight_button`. |
 | `monster_place_1` / `monster_place_2` | `BoardController._on_monster_placed`, en comparant `owner` au camp local. |
 | `attack` | `BoardAnimationController.animate_attacks`, au départ de l'animation. |
 | `attack_miss` | `BoardAnimationController._on_attack_hit` quand `success == false`. |
@@ -258,10 +242,6 @@ métadonnées permettent de déroger à ce défaut :
 | `coin_flip_validate` / `coin_flip_wrong` | `CoinFlipAnimation._update_preview`, à `COIN_REVEAL` : `flipped == true` pour `validate`, `false` pour `wrong`. |
 | `swarm` | `BoardAnimationController.animate_swarm`, événement `SWARM_CHANGE`. |
 | `pillage` | `BoardAnimationController.animate_effects`, événement `SHIELD_THEFT`. |
-| `big_flame` | `RitualOpeningController._on_sigil_pressed`, avec `flames.ignite_full()`. |
-| `little_flame` | `RitualOpeningController._advance`, avec `flames.ignite_minor()`. |
-| `reveal` | `RitualOpeningController._reveal_current`, pendant le retournement. |
-| `woosh` | `RitualOpeningController._advance`, pendant la sortie de carte. |
 | `coin_flip_start_battle` | `PreBattleController._animate_coin_flip`. |
 | `round_won` / `round_defeat` | `ResultController._play_result_sound` et `PvpResultController._play_result_sound` quand la série continue, via `Audio.play_jingle`. |
 | `victory` / `defeat` / `draw` | Mêmes méthodes quand la partie ou la série est terminée, ou en FT1, via `Audio.play_jingle`. |
@@ -289,7 +269,7 @@ métadonnées permettent de déroger à ce défaut :
 - [x] Les bus `Music` et `SFX` existent dans `default_bus_layout.tres`.
 - [x] L'`AudioService` et le pool de SFX sont branchés.
 - [x] Chaque point d'accroche ci-dessus est branché dans le code.
-- [x] Les quatre musiques bouclent et changent avec la scène.
+- [x] Les trois musiques bouclent et changent avec la scène.
 - [x] Les suites `GodSystemChecks` et `TouchInputChecks` passent avec l'audio.
 - [ ] La normalisation des formats est faite si elle est retenue.
 - [ ] Le fichier en réserve `attack_miss.mp3` est tranché : intégré, remplacé ou supprimé.
