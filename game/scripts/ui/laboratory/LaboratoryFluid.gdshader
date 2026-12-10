@@ -40,6 +40,11 @@ void fragment() {
 		+ wall * 0.10 + pulse * 0.23 + caustics * (0.12 + pressure * 0.11) + eddies * (0.12 + pressure * 0.13);
 	vec3 liquid = tint.rgb * luminance + vec3(0.027, 0.031, 0.044);
 	vec3 reflection = mix(tint.rgb, vec3(0.85, 0.94, 1.0), 0.50);
-	COLOR = vec4(mix(liquid, reflection, meniscus * 0.68 + bounce * 0.18),
-		max(volume * 0.96, meniscus * 0.87));
+	// The liquid follows the fixed chamfer of the glass, even during the shockwave.
+	vec2 glass_edge = min(UV, 1.0 - UV);
+	float bevel = glass_edge.x / 0.12 + glass_edge.y / 0.082 - 1.0;
+	float mask = smoothstep(-fwidth(bevel), fwidth(bevel), bevel);
+	float specular = exp(-abs(glass_edge.x - 0.024) * 145.0) * smoothstep(0.09, 0.25, glass_edge.y);
+	COLOR = vec4(mix(liquid, reflection, meniscus * 0.68 + bounce * 0.18 + specular * 0.22),
+		max(volume * 0.96, meniscus * 0.87) * mask);
 }

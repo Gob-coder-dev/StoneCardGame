@@ -3,9 +3,11 @@ extends Control
 
 const CreatureShader := preload("res://scripts/ui/laboratory/IncubationReveal.gdshader")
 const FluidShader := preload("res://scripts/ui/laboratory/LaboratoryFluid.gdshader")
-const CHAMBER := Color("#12161e")
-const METAL := Color("#252530")
-const EDGE := Color("#464653")
+const CHAMBER := Color("#15151f")
+const SHADOW := Color("#0c0c14")
+const METAL := Color("#302c37")
+const EDGE := Color("#595260")
+const BRASS := Color("#9a7a5a")
 const MAX_BUBBLES := 76
 
 
@@ -29,6 +31,7 @@ var _subject_material := ShaderMaterial.new()
 var _fluid := ColorRect.new()
 var _fluid_material := ShaderMaterial.new()
 var _underwater := Control.new()
+var _hardware := Control.new()
 var _accent := Color("#b09ed1")
 var _square := Rect2()
 var _window := Rect2()
@@ -77,6 +80,10 @@ func _ready() -> void:
 		card.set_show_cost(false)
 		add_child(card)
 		card.hide()
+	_hardware.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hardware.draw.connect(_draw_hardware)
+	add_child(_hardware)
+	_hardware.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	resized.connect(_layout)
 	visibility_changed.connect(_refresh_processing)
 	CardArtCache.texture_ready.connect(_on_texture_ready)
@@ -180,6 +187,7 @@ func advance(progress: float) -> void:
 	_subject_material.set_shader_parameter("phase", progress)
 	_subject_material.set_shader_parameter("shear", shear)
 	_underwater.queue_redraw()
+	_hardware.queue_redraw()
 
 
 func _on_texture_ready(path: String, texture: Texture2D) -> void:
@@ -204,10 +212,10 @@ func _layout() -> void:
 		extent = minf(size.x * 1.24, size.y * 0.67)
 		stage_center.y = size.y * 0.48
 	_square = Rect2(stage_center - Vector2.ONE * extent * 0.5, Vector2.ONE * extent)
-	_window = _box(0.222, 0.124, 0.556, 0.727)
+	_window = _box(0.207, 0.163, 0.586, 0.671)
 	var center := _window.get_center()
 	for card in [_card, _origin_card]:
-		card.size = Vector2.ONE * extent * 0.59
+		card.size = Vector2.ONE * extent * 0.58
 		card.pivot_offset = card.size * 0.5
 		card.position = center - card.pivot_offset
 	_fluid.position = _window.position
@@ -217,26 +225,133 @@ func _layout() -> void:
 		texture.size = _window.size * Vector2(0.78, 0.62)
 	queue_redraw()
 	_underwater.queue_redraw()
+	_hardware.queue_redraw()
 
 
 func _draw() -> void:
 	if _square.size.x <= 0.0:
 		return
-	var edge_tint := _accent.darkened(0.55)
-	if not full_screen_stage:
-		_plate(Rect2(Vector2(1, 1), size - Vector2(2, 2)), CHAMBER, EDGE, 16, 2)
-	_plate(_window.grow(_square.size.x * 0.028), METAL, EDGE, 29, 4)
-	_plate(_window, Color("#101221"), edge_tint, 19, 3)
-	_plate(_box(0.184, 0.054, 0.632, 0.098), METAL, EDGE, 13, 3)
-	_plate(_box(0.172, 0.826, 0.656, 0.101), METAL, EDGE, 13, 3)
-	for index in range(5):
-		var socket := _box(0.405 + index * 0.043, 0.864, 0.021, 0.016)
-		draw_rect(socket, _accent.darkened(0.45 if index % 2 == 0 else 0.65))
-	for bolt_offset: Vector2 in [Vector2(0.23, 0.101), Vector2(0.77, 0.101), Vector2(0.23, 0.879), Vector2(0.77, 0.879)]:
-		var bolt := _square.position + bolt_offset * _square.size
-		draw_circle(bolt, 6.0, Color("#11121a"), true, -1.0, true)
-		draw_line(bolt - Vector2(3.0, 0.0), bolt + Vector2(3.0, 0.0), EDGE.lightened(0.25), 2.0, true)
+	_draw_alcove()
+	var extent := _square.size.x
+	var gasket := _window.grow(extent * 0.025)
+	var glass_corner := _window.size * Vector2(0.12, 0.082)
+	var gasket_corner := glass_corner + Vector2.ONE * extent * 0.008
+	draw_colored_polygon(_chamfer(gasket.grow(extent * 0.018), gasket_corner), SHADOW)
+	draw_colored_polygon(_chamfer(gasket, gasket_corner), _accent.darkened(0.67))
+	draw_colored_polygon(_chamfer(_window.grow(extent * 0.008), glass_corner), Color("#1c1924"))
+	draw_colored_polygon(_chamfer(_window, glass_corner), Color("#11131c"))
 
+	# The lid and plinth carry most of the weight of the silhouette.
+	_draw_metal(_box(0.151, 0.063, 0.698, 0.104), 0.031, METAL)
+	_draw_metal(_box(0.271, 0.041, 0.458, 0.058), 0.022, Color("#24212c"))
+	_draw_metal(_box(0.244, 0.130, 0.512, 0.031), 0.011, Color("#1a1924"))
+	draw_rect(_box(0.403, 0.142, 0.194, 0.006), _accent.darkened(0.37))
+	_draw_metal(_box(0.150, 0.829, 0.700, 0.102), 0.025, METAL)
+	_draw_metal(_box(0.124, 0.911, 0.752, 0.045), 0.015, Color("#25212c"))
+	for side in [0.178, 0.742]:
+		_draw_metal(_box(side, 0.939, 0.08, 0.033), 0.009, Color("#26212b"))
+	for side in [0.25, 0.69]:
+		for index in range(3):
+			var vent := _box(side + index * 0.024, 0.870, 0.014, 0.032)
+			draw_rect(vent, SHADOW)
+			draw_rect(Rect2(vent.position, Vector2(vent.size.x, extent * 0.005)), EDGE.darkened(0.20))
+	for relative: Vector2 in [Vector2(0.22, 0.111), Vector2(0.78, 0.111),
+			Vector2(0.195, 0.881), Vector2(0.805, 0.881)]:
+		var bolt := _square.position + relative * _square.size
+		var radius := extent * 0.012
+		draw_circle(bolt, radius * 1.28, SHADOW, true, -1.0, true)
+		draw_circle(bolt, radius, BRASS.darkened(0.33), true, -1.0, true)
+		draw_line(bolt + Vector2(-0.49, 0.3) * radius, bolt + Vector2(0.49, -0.3) * radius,
+			SHADOW, maxf(1.0, radius * 0.26), true)
+
+
+func _draw_alcove() -> void:
+	var extent := _square.size.x
+	var wall := Rect2(Vector2(1, 1), size - Vector2(2, 2))
+	if not full_screen_stage:
+		draw_style_box(UITheme.panel_style(CHAMBER, EDGE.darkened(0.24), 2, 16), wall)
+	var floor_top := _square.position.y + extent * 0.897
+	draw_rect(Rect2(Vector2(2, floor_top), Vector2(maxf(size.x - 4.0, 0.0),
+		maxf(size.y - floor_top - 2.0, 0.0))), Color("#101019"))
+
+	# Large silhouettes keep the wall readable behind the glass on narrow screens.
+	var recess := _box(0.054, 0.022, 0.892, 0.891)
+	draw_colored_polygon(_chamfer(recess, Vector2.ONE * extent * 0.109), Color("#211d29"))
+	draw_colored_polygon(_chamfer(recess.grow(-extent * 0.030),
+		Vector2.ONE * extent * 0.094), Color("#100f19"))
+	var wash := _box(0.188, 0.102, 0.624, 0.807)
+	draw_colored_polygon(_chamfer(wash, Vector2.ONE * extent * 0.083), Color(_accent.darkened(0.78), 0.53))
+	for side in [0.108, 0.834]:
+		var rib := _box(side, 0.199, 0.058, 0.665)
+		var bevel := Vector2.ONE * extent * 0.022
+		draw_colored_polygon(_chamfer(rib, bevel), Color("#28232e"))
+		draw_colored_polygon(_chamfer(rib.grow(-extent * 0.011), bevel * 0.72), Color("#1a1722"))
+	var footprint := _box(0.068, 0.932, 0.864, 0.061)
+	draw_colored_polygon(_chamfer(footprint, Vector2(extent * 0.055, footprint.size.y * 0.47)),
+		Color(0.022, 0.022, 0.040, 0.77))
+
+
+func _draw_metal(bounds: Rect2, cut: float, fill: Color) -> void:
+	var extent := _square.size.x
+	var bevel := Vector2.ONE * extent * cut
+	draw_colored_polygon(_chamfer(bounds, bevel), SHADOW)
+	var lip := bounds.grow(-extent * 0.004)
+	draw_colored_polygon(_chamfer(lip, bevel), EDGE)
+	draw_colored_polygon(_chamfer(lip.grow(-extent * 0.004), bevel * 0.82), fill)
+	var ledge := lip.position + Vector2(bevel.x, extent * 0.011)
+	draw_line(ledge, Vector2(lip.end.x - bevel.x, ledge.y),
+		Color(fill.lightened(0.36), 0.59), maxf(1.0, extent * 0.004), true)
+
+
+func _draw_hardware() -> void:
+	var extent := _square.size.x
+	if extent <= 0.0:
+		return
+	var settled := _latch_amount()
+	var travel := settled * (0.66 if _gentle else 1.0)
+	var signal_tint := _accent.lerp(Color("#e89a5c"), smoothstep(0.61, 0.98, _pressure))
+	var latch_size := Vector2.ONE * extent * 0.079
+	for side: float in [-1.0, 1.0]:
+		var pivot := _box(0.5 + side * 0.322, 0.142, 0.0, 0.0).position
+		var center := pivot + Vector2(-side * 0.032 * travel, 0.044 * travel) * extent
+		var shell := _chamfer(Rect2(center - latch_size * 0.5, latch_size),
+			Vector2.ONE * extent * 0.014)
+		_hardware.draw_colored_polygon(shell, SHADOW)
+		var face := _chamfer(Rect2(center - latch_size * 0.41, latch_size * 0.82),
+			Vector2.ONE * extent * 0.011)
+		_hardware.draw_colored_polygon(face, BRASS.darkened(0.50))
+		var pin := center - Vector2(0.0, extent * 0.012)
+		_hardware.draw_circle(pin, extent * 0.011, SHADOW, true, -1.0, true)
+		var light := Rect2(center + Vector2(-0.022, 0.012) * extent, Vector2(0.044, 0.009) * extent)
+		_hardware.draw_rect(light, Color(signal_tint.lightened(0.26), lerpf(0.36, 0.90, settled)))
+	_draw_gauge(_box(0.50, 0.889, 0.0, 0.0).position, extent * 0.051, signal_tint)
+
+
+func _latch_amount() -> float:
+	if not _animating:
+		return 0.0
+	return smoothstep(0.0, 0.056, _elapsed) * (1.0 - smoothstep(0.91, 1.0, _elapsed))
+
+
+func _draw_gauge(center: Vector2, radius: float, warning: Color) -> void:
+	var first := PI * 0.82
+	var last := PI * 2.18
+	var tremor := 0.0 if _gentle else sin(_elapsed * 92.0) * _rupture * 0.075
+	var reading := clampf(0.12 + _pressure * 0.79 + tremor, 0.06, 0.98)
+	_hardware.draw_circle(center, radius * 1.12, SHADOW, true, -1.0, true)
+	_hardware.draw_circle(center, radius, BRASS.darkened(0.25), true, -1.0, true)
+	_hardware.draw_circle(center, radius * 0.86, Color("#1a1620"), true, -1.0, true)
+	_hardware.draw_arc(center, radius * 0.69, lerpf(first, last, 0.74), last, 13,
+		Color("#c06648"), maxf(1.0, radius * 0.11), true)
+	for index in range(7):
+		var angle := lerpf(first, last, float(index) / 6.0)
+		var tick := Vector2.from_angle(angle) * radius
+		_hardware.draw_line(center + tick * 0.58, center + tick * 0.72, BRASS.lightened(0.48),
+			maxf(1.0, radius * 0.053), true)
+	var needle := Vector2.from_angle(lerpf(first, last, reading)) * radius * 0.59
+	_hardware.draw_line(center - needle * 0.19, center + needle, warning.lightened(0.44),
+		maxf(1.65, radius * 0.09), true)
+	_hardware.draw_circle(center, radius * 0.12, BRASS.lightened(0.44), true, -1.0, true)
 
 func _spawn_bubble(x: float, y: float) -> void:
 	var bubble := Bubble.new()
@@ -369,5 +484,13 @@ func _box(x: float, y: float, w: float, h: float) -> Rect2:
 	return Rect2(_square.position + Vector2(x, y) * _square.size, Vector2(w, h) * _square.size)
 
 
-func _plate(bounds: Rect2, fill: Color, rim: Color, corner: int, stroke: int) -> void:
-	draw_style_box(UITheme.panel_style(fill, rim, stroke, corner), bounds)
+static func _chamfer(bounds: Rect2, corner: Vector2) -> PackedVector2Array:
+	var cut := corner.min(bounds.size * 0.48)
+	var top_left := bounds.position
+	var bottom_right := bounds.end
+	return PackedVector2Array([
+		top_left + Vector2(cut.x, 0.0), Vector2(bottom_right.x - cut.x, top_left.y),
+		Vector2(bottom_right.x, top_left.y + cut.y), bottom_right - Vector2(0.0, cut.y),
+		bottom_right - Vector2(cut.x, 0.0), Vector2(top_left.x + cut.x, bottom_right.y),
+		Vector2(top_left.x, bottom_right.y - cut.y), top_left + Vector2(0.0, cut.y),
+	])

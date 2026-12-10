@@ -8,9 +8,9 @@ const TankView := preload("res://scripts/ui/laboratory/LaboratoryTank.gd")
 const Preferences := preload("res://scripts/ui/laboratory/LaboratoryPreferences.gd")
 
 @onready var scroll: ScrollContainer = $Content/Scroll
-@onready var page: VBoxContainer = $Content/Scroll/Page
+@onready var page: VBoxContainer = $Content/Scroll/ReadingMargin/Page
 @onready var power: Label = $Content/Header/Power
-@onready var families: HBoxContainer = $Content/Families
+@onready var families: VBoxContainer = $Content/Families
 
 var scene_changer: Callable
 var _economy := EconomyService.new()
@@ -44,7 +44,7 @@ func menu_page_activated() -> void:
 			_family = family
 			_remember_family()
 		_lineage = str(request.get("lineage", ""))
-		_filter = clampi(int(request.get("filter", 0)), 0, 3)
+		_filter = clampi(int(request.get("filter", 0)), 0, 2)
 		offset = maxi(0, int(request.get("offset", 0)))
 		_prepare_art()
 	_render(offset)
@@ -63,7 +63,8 @@ func _render(offset: int = 0) -> void:
 	_inventory = PlayerInventory.from_dict(PlayerData.inventory_dict())
 	_access = ProgressionAccessService.new().state(bool(get_meta("menu_preview", false)))
 	_prices = Config.get_config()
-	if PlayerInventory.affinity_of(_lineage) != _family:
+	if MonsterLoader.variant_id(_lineage, 1).is_empty() \
+			or PlayerInventory.affinity_of(_lineage) != _family or _is_hidden_quest(_lineage):
 		_lineage = _first_lineage()
 	_clear(families)
 	_clear(page)
@@ -72,8 +73,9 @@ func _render(offset: int = 0) -> void:
 	power.text = "Puissance  %d / 3" % clampi(_access.lab_tier - 1, 1, 3)
 	_draw_families()
 	_preview = VBoxContainer.new()
-	_preview.add_theme_constant_override("separation", 13)
+	_preview.add_theme_constant_override("separation", 15)
 	page.add_child(_preview)
+	page.add_child(_divider())
 	_draw_catalogue()
 	_prioritize_first_cards()
 	_draw_preview()
@@ -81,34 +83,59 @@ func _render(offset: int = 0) -> void:
 
 
 func _draw_families() -> void:
-	for family in PlayerInventory.family_ids():
-		var tab := _button("", 114)
-		tab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		tab.tooltip_text = _family_name(family)
-		var accent := _accent_for(family)
-		var selected := family == _family
-		tab.add_theme_stylebox_override("normal", UITheme.panel_style(
-			accent.darkened(0.82) if selected else Color("#211f26"),
-			accent if selected else Color("#38333e"), 2, 10))
-		tab.add_theme_stylebox_override("hover", UITheme.panel_style(
-			accent.darkened(0.77), accent.darkened(0.25), 2, 10))
-		var portrait := GodPortrait.new()
-		portrait.setup(Identity.player("" if family == "neutral" else family))
-		portrait.modulate = Color.WHITE if _inventory.has_section(family) else Color(0.63, 0.63, 0.65)
-		tab.add_child(portrait)
-		portrait.set_anchors_preset(Control.PRESET_CENTER_TOP)
-		portrait.offset_left = -37
-		portrait.offset_right = 37
-		portrait.offset_top = 7
-		portrait.offset_bottom = 81
-		var caption := _label(_family_name(family), 19)
-		caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		tab.add_child(caption)
-		caption.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-		caption.offset_top = -27
-		tab.pressed.connect(_select_section.bind(family))
-		families.add_child(tab)
+	var ids := PlayerInventory.family_ids()
+	for row_ids in [ids.slice(0, 4), ids.slice(4)]:
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 10)
+		families.add_child(row)
+		if row_ids.size() < 4:
+			_add_family_spacer(row)
+		for family: String in row_ids:
+			row.add_child(_family_tab(family))
+		if row_ids.size() < 4:
+			_add_family_spacer(row)
 
+
+static func _add_family_spacer(row: HBoxContainer) -> void:
+	var spacer := Control.new()
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	spacer.size_flags_stretch_ratio = 0.5
+	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(spacer)
+
+
+func _family_tab(family: String) -> Button:
+	var tab := _button("", 112)
+	tab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tab.accessibility_name = _family_name(family)
+	tab.tooltip_text = tab.accessibility_name
+	var accent := _accent_for(family)
+	var selected := family == _family
+	tab.add_theme_stylebox_override("normal", UITheme.panel_style(
+		accent.darkened(0.76) if selected else Color("#211f26"),
+		accent if selected else Color("#38333e"), 3 if selected else 2, 11))
+	tab.add_theme_stylebox_override("hover", UITheme.panel_style(
+		accent.darkened(0.70), accent.darkened(0.25), 2, 11))
+	var content := HBoxContainer.new()
+	content.alignment = BoxContainer.ALIGNMENT_CENTER
+	content.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	content.add_theme_constant_override("separation", 9)
+	tab.add_child(content)
+	content.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+	var portrait := GodPortrait.new()
+	portrait.setup(Identity.player("" if family == "neutral" else family))
+	portrait.custom_minimum_size = Vector2(83, 83)
+	portrait.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	portrait.modulate = Color.WHITE if _inventory.has_section(family) else Color(0.66, 0.65, 0.69)
+	content.add_child(portrait)
+	var caption := _label(_family_name(family), 26)
+	caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	if selected:
+		caption.add_theme_color_override("font_color", accent.lightened(0.55))
+	content.add_child(caption)
+	tab.pressed.connect(_select_section.bind(family))
+	return tab
 
 func _draw_preview() -> void:
 	_clear(_preview)
@@ -116,7 +143,9 @@ func _draw_preview() -> void:
 	var tint := _accent_for(_family)
 	var balance := _inventory.balance(_family)
 	var identity := HBoxContainer.new()
-	var name_label := _label(_family_name(_family), 39)
+	identity.name = "Identity"
+	var name_label := _label(_family_name(_family), 52)
+	name_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	name_label.add_theme_color_override("font_color", tint.lightened(0.48))
 	identity.add_child(name_label)
@@ -127,7 +156,7 @@ func _draw_preview() -> void:
 	wallet_style.content_margin_top = 4
 	wallet_style.content_margin_bottom = 4
 	wallet.add_theme_stylebox_override("panel", wallet_style)
-	wallet.add_child(SoulDisplay.amount(_family, balance, 37))
+	wallet.add_child(SoulDisplay.amount(_family, balance, 49))
 	identity.add_child(wallet)
 	_preview.add_child(identity)
 
@@ -135,6 +164,7 @@ func _draw_preview() -> void:
 	var current_id := MonsterLoader.variant_id(_lineage, maxi(1, level))
 	var current := MonsterLoader.get_monster(current_id)
 	var tank := TankView.new()
+	tank.name = "Tank"
 	tank.custom_minimum_size = Vector2(0, 489)
 	_preview.add_child(tank)
 	tank.show_card(current if available else {}, tint if available else Color("#757580"))
@@ -156,6 +186,7 @@ func _draw_preview() -> void:
 		plaque.offset_bottom = 45
 		var section_cost := int(_prices.get("section_price", 0))
 		var buy := _primary("Acheter", tint)
+		buy.name = "Purchase"
 		buy.disabled = balance < section_cost
 		SoulDisplay.configure_price(buy, _family, "Acheter", section_cost)
 		buy.pressed.connect(_buy_section)
@@ -164,33 +195,36 @@ func _draw_preview() -> void:
 			_preview.add_child(_label("Il manque %s âmes." % UIFormat.integer(section_cost - balance), 25))
 		return
 
+	if current.is_empty():
+		return
 	var offer := _economy.card_offer(_lineage, _inventory, _access, _prices)
 	var target_id := str(offer.get("monster_id", ""))
 	var target := MonsterLoader.get_monster(target_id)
 	if level > 0 and not target.is_empty():
 		_draw_comparison(current, target, tint)
 	var reason := str(offer.get("reason", ""))
-	var quest := "" if level > 0 else QuestConfig.exclusive_quest(_lineage)
-	if quest != "":
-		reason = "À obtenir en quête · %s" % quest
 	if reason.begins_with("Labo de puissance"):
 		var required := maxi(int(offer.get("tier", 1)),
 			3 if offer.get("rarity") == "epic" else 4 if offer.get("rarity") == "legendary" else 1)
 		reason = "Puissance %d / 3 requise" % clampi(required - 1, 1, 3)
 	var price := int(offer.get("price", 0))
-	if price > 0 and quest == "":
+	if price > 0:
 		var verb := "Créer" if level == 0 else "Améliorer"
 		var action := _primary(verb, tint)
+		action.name = "Action"
 		action.disabled = not bool(offer.get("ok", false))
 		SoulDisplay.configure_price(action, _family, verb, price)
 		action.pressed.connect(_improve.bind(level))
 		_preview.add_child(action)
-	if reason != "":
-		_preview.add_child(_label(reason, 25))
+	if reason != "" and not _has_max_level(_lineage, level):
+		var message := _label(reason, 25)
+		message.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_preview.add_child(message)
 
 
 func _draw_comparison(before: Dictionary, after: Dictionary, tint: Color) -> void:
 	var row := HBoxContainer.new()
+	row.name = "Comparison"
 	row.add_theme_constant_override("separation", 10)
 	_preview.add_child(row)
 	for after_form in [false, true]:
@@ -220,10 +254,11 @@ func _draw_comparison(before: Dictionary, after: Dictionary, tint: Color) -> voi
 func _draw_catalogue() -> void:
 	var available := _inventory.has_section(_family)
 	var filters := HBoxContainer.new()
+	filters.name = "Filters"
 	page.add_child(filters)
 	filters.add_theme_constant_override("separation", 8)
-	for index in range(4):
-		var filter := _button(["Toutes", "À créer", "Possédées", "Quêtes"][index], 69)
+	for index in range(3):
+		var filter := _button(["Toutes", "À créer", "Possédées"][index], 69)
 		filter.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		filter.disabled = not available or index == _filter
 		filter.pressed.connect(_select_filter.bind(index))
@@ -234,44 +269,64 @@ func _draw_catalogue() -> void:
 	grid.add_theme_constant_override("h_separation", 12)
 	grid.add_theme_constant_override("v_separation", 12)
 	page.add_child(grid)
+
+	var maxed: Array[String] = []
 	for definition in MonsterLoader.get_all_monsters():
 		var id := str(definition["id"])
 		if MonsterLoader.monster_level(id) != 1 or MonsterLoader.monster_affinity(id) != _family:
 			continue
 		var lineage := MonsterLoader.monster_lineage(id)
 		var level := _inventory.unlocked_level(lineage)
-		var exclusive := QuestConfig.is_exclusive_lineage(lineage)
-		if (_filter == 1 and (level > 0 or exclusive)) or (_filter == 2 and level == 0) \
-				or (_filter == 3 and not exclusive):
+		if _is_hidden_quest(lineage) or (_filter == 1 and level > 0) or (_filter == 2 and level == 0):
 			continue
-		var tile := _button("", 278)
-		tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		tile.disabled = not available
-		tile.modulate = Color.WHITE if available else Color(0.49, 0.48, 0.53)
-		tile.tooltip_text = str(definition.get("name", ""))
-		var card := MonsterCard.new()
-		card.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		card.set_show_cost(false)
-		card.setup(MonsterLoader.get_monster(MonsterLoader.variant_id(lineage, maxi(1, level))),
-			MonsterCard.OWNER_NONE)
-		tile.add_child(card)
-		card.set_anchors_preset(Control.PRESET_CENTER_TOP)
-		card.offset_left = -117
-		card.offset_right = 117
-		card.offset_top = 10
-		card.offset_bottom = 244
-		var metadata := _label("Quête" if level == 0 and exclusive else ("Niv. %d" % level if level > 0 else ""), 22)
-		metadata.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		tile.add_child(metadata)
-		metadata.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-		metadata.offset_top = -28
-		_card_buttons[lineage] = tile
-		tile.pressed.connect(_select_card.bind(lineage))
-		_style_tile(tile, lineage == _lineage)
-		grid.add_child(tile)
+		if _has_max_level(lineage, level):
+			maxed.append(lineage)
+		else:
+			grid.add_child(_card_tile(lineage, level, available, false))
+	for lineage in maxed:
+		grid.add_child(_card_tile(lineage, _inventory.unlocked_level(lineage), available, true))
 	if grid.get_child_count() == 0:
 		page.add_child(_label("Aucune carte dans ce filtre.", 26))
 
+
+func _card_tile(lineage: String, level: int, available: bool, maxed: bool) -> Button:
+	var definition := MonsterLoader.get_monster(MonsterLoader.variant_id(lineage, maxi(1, level)))
+	var tile := _button("", 278)
+	tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tile.disabled = not available
+	tile.modulate = Color.WHITE if available else Color(0.49, 0.48, 0.53)
+	tile.tooltip_text = str(definition.get("name", ""))
+	var card := MonsterCard.new()
+	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.set_show_cost(false)
+	card.setup(definition, MonsterCard.OWNER_NONE)
+	tile.add_child(card)
+	card.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	card.offset_left = -117
+	card.offset_right = 117
+	card.offset_top = 10
+	card.offset_bottom = 244
+	if level > 0:
+		var metadata := _label("Max" if maxed else "Niv. %d" % level, 24)
+		metadata.name = "Level"
+		metadata.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		if maxed:
+			metadata.add_theme_color_override("font_color", _accent_for(_family))
+		tile.add_child(metadata)
+		metadata.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+		metadata.offset_top = -32
+	_card_buttons[lineage] = tile
+	tile.pressed.connect(_select_card.bind(lineage))
+	_style_tile(tile, lineage == _lineage)
+	return tile
+
+
+func _is_hidden_quest(lineage: String) -> bool:
+	return _inventory.unlocked_level(lineage) == 0 and QuestConfig.is_exclusive_lineage(lineage)
+
+
+static func _has_max_level(lineage: String, level: int) -> bool:
+	return level > 0 and level >= MonsterLoader.lineage_max_level(lineage)
 
 func _prioritize_first_cards() -> void:
 	var visible_lineages := _card_buttons.keys().slice(0, 6)
@@ -310,7 +365,7 @@ func _select_filter(filter: int) -> void:
 
 
 func _select_card(lineage: String) -> void:
-	if _busy or not _inventory.has_section(_family) or PlayerInventory.affinity_of(lineage) != _family:
+	if _busy or not _inventory.has_section(_family) or not _card_buttons.has(lineage):
 		return
 	var old := _card_buttons.get(_lineage) as Button
 	if old != null:
@@ -361,8 +416,11 @@ func _style_tile(button: Button, selected: bool) -> void:
 func _first_lineage() -> String:
 	for definition in MonsterLoader.get_all_monsters():
 		var id := str(definition["id"])
-		if MonsterLoader.monster_level(id) == 1 and MonsterLoader.monster_affinity(id) == _family:
-			return MonsterLoader.monster_lineage(id)
+		if MonsterLoader.monster_level(id) != 1 or MonsterLoader.monster_affinity(id) != _family:
+			continue
+		var lineage := MonsterLoader.monster_lineage(id)
+		if not _is_hidden_quest(lineage):
+			return lineage
 	return ""
 
 
@@ -389,8 +447,24 @@ static func _button(text: String, height: int) -> Button:
 	return button
 
 
+static func _divider() -> MarginContainer:
+	var margin := MarginContainer.new()
+	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	margin.add_theme_constant_override("margin_top", 8)
+	margin.add_theme_constant_override("margin_bottom", 8)
+	var divider := ColorRect.new()
+	divider.color = Color("#514758")
+	divider.custom_minimum_size.y = 2
+	divider.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	margin.add_child(divider)
+	return margin
+
+
 static func _primary(text: String, tint: Color) -> Button:
 	var button := _button(text, 89)
+	button.custom_minimum_size.x = 422
+	button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	button.add_theme_font_size_override("font_size", 28)
 	button.theme_type_variation = &"PrimaryButton"
 	button.add_theme_stylebox_override("normal", UITheme.panel_style(
 		tint.darkened(0.62), tint.lightened(0.25), 2, 12))

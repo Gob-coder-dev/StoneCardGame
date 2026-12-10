@@ -552,14 +552,18 @@ func _check_laboratory_and_quest_scroll() -> void:
 	PlayerData._apply_profile(starter)
 	var lab := await _open_scene(GameRoutes.LABORATORY)
 	var lab_scroll: ScrollContainer = lab.get_node("Content/Scroll")
-	var sections := lab.get_node("Content/Scroll/Page")
+	var sections: VBoxContainer = lab.page
 	var tabs := lab.get_node("Content/Families")
-	_check(tabs.get_child_count() == 7 and lab._family == "neutral" and sections.has_node("Cards"),
-		"labo : la première visite ouvre les neutres sous les sept familles")
-	await _tap(_center(tabs.get_child(1)))
+	_check(tabs.get_child_count() == 2 and tabs.get_child(0).get_child_count() == 4
+		and tabs.get_child(1).get_children().filter(func(node: Node) -> bool: return node is Button).size() == 3
+		and lab._family == "neutral" and sections.has_node("Cards"),
+		"labo : les sept familles occupent deux lignes et la première visite ouvre les neutres")
+	_check(sections.get_node("Filters").get_child_count() == 3 and not lab._card_buttons.has("mille_gueules"),
+		"labo : trois filtres et aucune carte exclusive avant son obtention")
+	await _tap(_center(tabs.get_child(0).get_child(1)))
 	await _settle()
-	var locked_tank: Control = lab._preview.get_child(1)
-	var purchase_section: Button = lab._preview.get_child(2)
+	var locked_tank: Control = lab._preview.get_node("Tank")
+	var purchase_section: Button = lab._preview.get_node("Purchase")
 	_check(lab._family == "veskar" and locked_tank.get_child(locked_tank.get_child_count() - 1).text == "Laboratoire indisponible"
 		and purchase_section.text == "Acheter" and purchase_section.disabled
 		and purchase_section.get_child(0).get_child(0).get_node("Icon").texture == SoulDisplay.icon("veskar"),
@@ -568,9 +572,11 @@ func _check_laboratory_and_quest_scroll() -> void:
 	_check(preferences.load("user://laboratory_view.cfg") == OK
 		and preferences.get_value("laboratory", "family", "") == "veskar",
 		"labo : la dernière famille est mémorisée dans les préférences")
-	await _tap(_center(tabs.get_child(0)))
+	await _tap(_center(tabs.get_child(0).get_child(0)))
 	await _settle()
 	var cards: GridContainer = sections.get_node("Cards")
+	_check(is_equal_approx(sections.get_parent().size.y - sections.size.y, 140.0),
+		"labo : la fin du défilement garde une marge de 140 unités sous le catalogue")
 	var selection: String = lab._lineage
 	var tile := cards.get_child(0) as Button
 	lab_scroll.ensure_control_visible(tile)
@@ -578,13 +584,25 @@ func _check_laboratory_and_quest_scroll() -> void:
 	await _swipe(_center(tile), Vector2(0, -180))
 	_check(lab._lineage == selection, "labo : faire défiler une tuile ne change pas la carte dans la cuve")
 	var inventory := PlayerInventory.from_dict(PlayerData.inventory_dict())
+	_check(inventory.set_level("mille_gueules", MonsterLoader.lineage_max_level("mille_gueules")),
+		"labo : préparer une récompense de quête entièrement améliorée")
 	inventory.credit({"neutral": 100})
 	_check(PlayerData.commit_inventory(inventory) == OK, "labo : préparer un solde d’essai")
 	lab.menu_page_activated()
+	var maxed: Button = lab._card_buttons.get("mille_gueules")
+	var normal: Button = lab._card_buttons.get("gueule_de_travers")
+	var level_label: Label = maxed.get_node("Level")
+	_check(not lab._card_buttons.has("le_roi_des_oubliettes") and maxed.get_index() > normal.get_index()
+		and level_label.text == "Max" and level_label.get_theme_color("font_color") == lab._accent_for("neutral"),
+		"labo : une carte de quête obtenue s’affiche en bas à son maximum et prend la couleur de sa famille")
+	lab._select_filter(2)
+	_check(lab._card_buttons.has("mille_gueules") and not lab._card_buttons.has("le_roi_des_oubliettes"),
+		"labo : le filtre Possédées inclut les cartes de quête déjà obtenues")
+	lab._select_filter(0)
 	lab._select_card("gueule_de_travers")
 	await _settle()
-	var tank: Control = lab._preview.get_child(1)
-	var comparison: HBoxContainer = lab._preview.get_child(2)
+	var tank: Control = lab._preview.get_node("Tank")
+	var comparison: HBoxContainer = lab._preview.get_node("Comparison")
 	_check(tank._card.get_monster_id() == "gueule_de_travers_n1" and comparison.get_child_count() == 2,
 		"labo : la sélection met la carte dans la cuve et affiche l’avant et l’après")
 	var next_scene := [""]
@@ -592,7 +610,8 @@ func _check_laboratory_and_quest_scroll() -> void:
 	_check(tank._underwater.get_index() < tank._card.get_index(),
 		"labo : les bulles restent derrière la carte")
 	var before_purchase := PlayerData.souls()
-	var improve: Button = lab._preview.get_child(lab._preview.get_child_count() - 1)
+	var improve: Button = lab._preview.get_node("Action")
+	_check(improve.size.x < lab._preview.size.x * 0.60, "labo : le bouton Améliorer reste compact")
 	lab_scroll.ensure_control_visible(improve)
 	await _settle()
 	await _tap(_center(improve))
@@ -644,7 +663,7 @@ func _check_laboratory_and_quest_scroll() -> void:
 		"labo : la famille et la carte sont restaurées au retour")
 	var reduced := Accessibility.reduced_motion
 	Accessibility.reduced_motion = true
-	var preview_tank: Control = lab._preview.get_child(1)
+	var preview_tank: Control = lab._preview.get_node("Tank")
 	var preview_bubble = preview_tank._bubbles.back()
 	var idle_start: float = preview_bubble.y
 	var flow_start: float = preview_tank._flow_time
@@ -664,6 +683,8 @@ func _check_laboratory_and_quest_scroll() -> void:
 		and incubation.tank._animating, "labo : le mouvement réduit conserve la seconde révélation")
 	var original_progress: float = incubation.tank._elapsed
 	incubation.tank.advance(0.10)
+	_check(is_equal_approx(incubation.tank._latch_amount(), 1.0),
+		"labo : les verrous se ferment à la première mise en pression")
 	var burst_bubble = incubation.tank._bubbles.back()
 	var burst_start: float = burst_bubble.y
 	incubation.tank._process(0.1)
@@ -680,6 +701,8 @@ func _check_laboratory_and_quest_scroll() -> void:
 	_check(incubation.tank._pressure == 0.0, "labo : la pression retombe avant le résultat")
 	incubation.tank.advance(original_progress)
 	incubation._tween.custom_step(8.0)
+	_check(is_zero_approx(incubation.tank._latch_amount()),
+		"labo : la cuve se déverrouille à la fin de la création")
 	_check(incubation.return_button.visible and incubation.status.text == "Niveau 1 acquis",
 		"labo : la seconde révélation se termine normalement")
 	await _remove(incubation)
