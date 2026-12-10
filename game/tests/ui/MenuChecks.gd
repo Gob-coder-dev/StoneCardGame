@@ -243,9 +243,11 @@ func _test_settings() -> void:
 	var sfx_bus := AudioServer.get_bus_index(Audio.SFX_BUS)
 	_check(settings.is_open() and settings.dismiss_button.visible
 		and opener.text == "Réglages" and opener.icon.resource_path.ends_with("settings.svg")
-		and opener.get_global_rect().position.y >= menu.profile_button.get_global_rect().end.y
+		and opener.get_global_rect().position.x >= menu.profile_button.get_global_rect().end.x
+		and is_equal_approx(opener.get_global_rect().get_center().y,
+			menu.profile_button.get_global_rect().get_center().y)
 		and opener.get_global_rect().end.y <= title.get_global_rect().position.y,
-		"accueil : le bouton Réglages est lisible, placé sous le profil et ouvre une carte bloquante")
+		"accueil : le bouton Réglages est lisible, placé à droite du profil et ouvre une carte bloquante")
 	_check(is_equal_approx(settings.music_slider.value, 35.0)
 		and is_equal_approx(settings.sfx_slider.value, 0.0)
 		and is_equal_approx(Audio.DEFAULT_VOLUME_PERCENT, 70.0)
@@ -255,12 +257,12 @@ func _test_settings() -> void:
 	var original_motion := Accessibility.reduced_motion
 	_check(settings.reduced_motion.text == "Réduire les animations"
 		and settings.motion_description.is_visible_in_tree()
-		and settings.motion_description.text.contains("Rituel")
+		and settings.motion_description.text.contains("laboratoire")
 		and settings.motion_description.text.contains("sans glisser")
 		and settings.reduced_motion.accessibility_description == settings.motion_description.text
 		and is_equal_approx(settings.panel.size.y, settings.panel.get_combined_minimum_size().y)
 		and settings.get_viewport_rect().encloses(settings.panel.get_global_rect()),
-		"accessibilité : les effets dans les menus et le Rituel sont expliqués sous le bouton")
+		"accessibilité : les effets dans les menus et le laboratoire sont expliqués sous le bouton")
 	settings.reduced_motion.button_pressed = not original_motion
 	var saved := ConfigFile.new()
 	_check(saved.load(Accessibility.PATH) == OK

@@ -178,7 +178,7 @@ script = ExtResource("2_touch")
 layout_mode = 2
 theme_override_colors/font_color = Color(0.7373, 0.698, 0.7412, 1)
 theme_override_font_sizes/font_size = 30
-text = "Les menus changent sans glisser et les récompenses du Rituel apparaissent avec des effets plus discrets."
+text = "Les menus changent sans glisser et les animations de la cuve du laboratoire sont plus douces."
 autowrap_mode = 3
 
 [node name="SaveError" type="Label" parent="Panel/Content/Accessibility"]

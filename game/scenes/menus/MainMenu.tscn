@@ -56,10 +56,10 @@ script = ExtResource("4_touch_button")
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="SettingsButton" type="Button" parent="Content"]
+[node name="SettingsButton" type="Button" parent="Content/Header"]
 custom_minimum_size = Vector2(256, 88)
 layout_mode = 2
-size_flags_horizontal = 0
+size_flags_vertical = 4
 theme_override_constants/h_separation = 14
 theme_override_font_sizes/font_size = 32
 text = "Réglages"

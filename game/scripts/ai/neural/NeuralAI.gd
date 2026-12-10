@@ -11,8 +11,8 @@ var _loaded := false
 var _fallback := ProfileAIModel.new(Profile.new({"precision": 1.0, "anticipation": true}))
 
 
-func _init(path: String, require_validated: bool = true) -> void:
-	_loaded = _policy.load_file(path, require_validated) == OK
+func _init(path: String, require_validated: bool = true, require_training_identity: bool = true) -> void:
+	_loaded = _policy.load_file(path, require_validated, require_training_identity) == OK
 
 
 func deck_for(god_id: String) -> Array:

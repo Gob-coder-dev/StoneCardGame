@@ -39,7 +39,7 @@ const DECK_WARNING: String = "VEUILLEZ COMPLÉTER VOTRE DECK"
 @onready var close_warning_button: Button = \
 	$DeckWarningOverlay/Center/Panel/Content/Actions/CloseButton
 @onready var bottom_nav: Control = $BottomNav
-@onready var settings_button: Button = $Content/SettingsButton
+@onready var settings_button: Button = $Content/Header/SettingsButton
 @onready var settings: SettingsPopover = $Settings
 
 ## Navigation injectable : les tests vérifient la destination réelle sans

@@ -9,7 +9,8 @@ var metadata: Dictionary = {}
 var _tensors: Dictionary = {}
 
 
-func load_file(path: String, require_validated: bool = true) -> Error:
+func load_file(path: String, require_validated: bool = true,
+		require_training_identity: bool = true) -> Error:
 	metadata = {}
 	_tensors.clear()
 	var file := FileAccess.open(path, FileAccess.READ)
@@ -28,7 +29,8 @@ func load_file(path: String, require_validated: bool = true) -> Error:
 	if parsed.get("dtype", "") != "float32-le":
 		return ERR_INVALID_DATA
 	var spec: Dictionary = parsed.get("policy_spec", {})
-	if int(spec.get("observation_size", 0)) != 929 or int(spec.get("action_count", 0)) != 128:
+	if int(spec.get("observation_schema", 0)) != 1 or int(spec.get("observation_size", 0)) != 929 \
+			or int(spec.get("action_count", 0)) != 128:
 		return ERR_INVALID_DATA
 	var architecture := str(spec.get("architecture", ""))
 	if architecture not in ["actor_critic", "tactical_actor_critic"]:
@@ -37,9 +39,12 @@ func load_file(path: String, require_validated: bool = true) -> Error:
 		return ERR_INVALID_DATA
 	if require_validated and not bool(parsed.get("validated", false)):
 		return ERR_UNAUTHORIZED
-	var provenance: Dictionary = parsed.get("provenance", {})
-	if provenance.get("content", "") != Identity.content_checksum() or provenance.get("game_rules", "") != Identity.rules_checksum():
-		return ERR_INVALID_DATA
+	# L'identité exacte sert à reproduire et certifier l'entraînement.
+	if require_training_identity:
+		var provenance: Dictionary = parsed.get("provenance", {})
+		if provenance.get("content", "") != Identity.content_checksum() \
+				or provenance.get("game_rules", "") != Identity.rules_checksum():
+			return ERR_INVALID_DATA
 	var weights := file.get_buffer(file.get_length() - file.get_position())
 	var digest := HashingContext.new()
 	digest.start(HashingContext.HASH_SHA256)

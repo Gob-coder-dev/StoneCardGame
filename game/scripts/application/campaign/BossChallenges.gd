@@ -3,6 +3,7 @@ extends RefCounted
 
 const NeuralBoss := preload("res://scripts/ai/neural/NeuralAI.gd")
 const PREVIEW_SETTING := "beastpact/extra_content/preview"
+const LOCAL_TEST_ACCESS := "user://extra-content-test-access"
 const PILOT_SETTING := "beastpact/extra_content/allow_pilot_policies"
 const REVEAL_STATE := "extra_content:revealed"
 
@@ -18,7 +19,8 @@ static func unlocked(service: CampaignService) -> bool:
 
 
 static func available() -> bool:
-	return preview_enabled() or unlocked(CampaignContext.get_service())
+	return unlocked(CampaignContext.get_service()) or preview_enabled() \
+		or (OS.has_feature("editor") and FileAccess.file_exists(LOCAL_TEST_ACCESS))
 
 
 static func begin(god_id: String) -> String:
@@ -33,10 +35,15 @@ static func begin(god_id: String) -> String:
 	var path := "res://data/bosses/%s.sspolicy" % god_id
 	if not FileAccess.file_exists(path):
 		return "Le modèle de %s est absent." % god["name"]
-	var policy := NeuralBoss.new(path, not bool(ProjectSettings.get_setting(PILOT_SETTING, false)))
+	# Les défis acceptent un entraînement antérieur tant que le modèle peut être exécuté.
+	var require_validated := not bool(ProjectSettings.get_setting(PILOT_SETTING, false))
+	var policy := NeuralBoss.new(path, require_validated, false)
 	var boss_deck := policy.deck_for(god_id)
-	if not DeckRules.is_deck_valid(boss_deck, god_id):
-		return "Le modèle de %s est incompatible avec cette version du jeu." % god["name"]
+	if boss_deck.is_empty():
+		return "Le modèle de %s ne peut pas être chargé pour ce défi." % god["name"]
+	var deck_validation := DeckRules.validate_deck(boss_deck, true, god_id)
+	if not bool(deck_validation["valid"]):
+		return "Le deck de %s est invalide. %s" % [god["name"], deck_validation["reason"]]
 	var opponent := {
 		"id": "challenge_%s" % god_id,
 		"name": god["name"],

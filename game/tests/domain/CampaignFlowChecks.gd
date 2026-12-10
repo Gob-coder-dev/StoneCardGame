@@ -14,6 +14,7 @@ const SeriesEngineModel := preload("res://scripts/domain/SeriesEngine.gd")
 const SeriesStateModel := preload("res://scripts/domain/SeriesState.gd")
 const SeriesPresenter := preload("res://scripts/ui/result/SeriesResultPresenter.gd")
 const Challenges := preload("res://scripts/application/campaign/BossChallenges.gd")
+const NeuralEvaluator := preload("res://scripts/ai/neural/NeuralMoveEvaluator.gd")
 const PATH := "user://campaign_flow_checks.json"
 const SERIES_NODE := "r08_m1"
 const RESULT_SERIES_NODE := "r09_m"
@@ -52,6 +53,7 @@ func run() -> void:
 	await _test_next_level_grid_layout()
 	await _test_preparation_scene()
 	await _test_final_marathon()
+	_test_trained_challenge()
 	BattleContext.clear_campaign_node()
 	CampaignContext.reset_for_tests()
 	_fixture.restore()
@@ -189,6 +191,23 @@ func _test_final_marathon() -> void:
 	result.queue_free()
 	await get_tree().process_frame
 	BattleContext.clear_campaign_node()
+
+
+func _test_trained_challenge() -> void:
+	var reason := Challenges.begin("nerava")
+	_check(reason.is_empty() and BattleContext.challenge_ai != null,
+		"défis : le modèle entraîné démarre avec la progression actuelle (%s)" % reason)
+	if not reason.is_empty() or BattleContext.challenge_ai == null:
+		return
+	var state := GameState.new()
+	state.setup_hands(BattleContext.effective_player_deck(), BattleContext.effective_opponent_deck())
+	state.ai_god_id = BattleContext.effective_opponent_god_id()
+	state.human_god_id = BattleContext.effective_player_god_id()
+	state.current_player = GameState.PLAYER_AI
+	var search := BattleContext.challenge_ai.start_search(state.clone_for_ai())
+	_check(search._evaluator is NeuralEvaluator and search.step()
+		and RulesEngine.get_valid_moves(state, GameState.PLAYER_AI).has(search.chosen_move()),
+		"défis : le réseau entraîné choisit un coup légal")
 
 
 func _save_marathon_round(winner: int, human: int, ai: int) -> Error:
