@@ -14,6 +14,9 @@ const HIGH_TIER_DURATION := 7.3
 @onready var status: Label = $Content/Footer/Status
 @onready var confirm_button: Button = $Content/Footer/Confirm
 @onready var water: AudioStreamPlayer = $Water
+@onready var bubble: AudioStreamPlayer = $Bubble
+@onready var flame: AudioStreamPlayer = $Flame
+@onready var reveal_sound: AudioStreamPlayer = $RevealSound
 @onready var return_button: Button = $Content/Footer/Return
 
 var scene_changer: Callable
@@ -99,11 +102,11 @@ func _confirm() -> void:
 	var high_tier := MonsterLoader.monster_power_tier(target_id) == 4
 	var duration := HIGH_TIER_DURATION if high_tier else MIN_DURATION
 	tank.begin(_before, _target, _accent, 1.38 if high_tier else 1.0)
-	Audio.play_sfx(AudioCatalog.SFX_LAB_BUBBLE)
+	bubble.play()
 	_tween = create_tween().set_parallel(true)
 	_tween.tween_method(tank.advance, 0.0, 1.0, duration)
-	_tween.tween_callback(Audio.play_sfx.bind(AudioCatalog.SFX_BIG_FLAME)).set_delay(duration * 0.35)
-	_tween.tween_callback(Audio.play_sfx.bind(AudioCatalog.SFX_REVEAL)).set_delay(duration * 0.73)
+	_tween.tween_callback(flame.play).set_delay(duration * 0.35)
+	_tween.tween_callback(reveal_sound.play).set_delay(duration * 0.73)
 	_tween.chain().tween_callback(_finish.bind(true))
 
 
@@ -111,8 +114,12 @@ func _finish(full_reveal: bool) -> void:
 	if _finished:
 		return
 	_finished = true
+	bubble.stop()
+	flame.stop()
 	if full_reveal:
 		Preferences.record_full_reveal()
+	else:
+		reveal_sound.stop()
 	if is_instance_valid(_tween) and _tween.is_running():
 		_tween.kill()
 	_tween = null

@@ -601,6 +601,20 @@ func _check_laboratory_and_quest_scroll() -> void:
 	lab._select_filter(0)
 	lab._select_card("gueule_de_travers")
 	await _settle()
+	var lab_tier: int = lab._access.lab_tier
+	lab._access.lab_tier = 0
+	lab._draw_preview()
+	var blocked: Control = lab._preview.get_node("Tank")
+	_check(blocked.get_node("Notice").text.begins_with("Laboratoire pas assez puissant")
+		and not blocked._card.visible and lab._preview.get_node("Action").disabled
+		and not lab._card_buttons.get("avortons_des_caves").disabled,
+		"labo : la puissance bloque uniquement la cuve et laisse les cartes sélectionnables")
+	lab._access.lab_tier = lab_tier
+	lab._select_card("avortons_des_caves")
+	_check(not lab._preview.get_node("Tank").has_node("Notice"),
+		"labo : sélectionner une carte accessible rétablit la cuve")
+	lab._select_card("gueule_de_travers")
+	await _settle()
 	var tank: Control = lab._preview.get_node("Tank")
 	var comparison: HBoxContainer = lab._preview.get_node("Comparison")
 	_check(tank._card.get_monster_id() == "gueule_de_travers_n1" and comparison.get_child_count() == 2,
@@ -723,9 +737,14 @@ func _check_laboratory_and_quest_scroll() -> void:
 	await _tap(_center(incubation.confirm_button))
 	_check(incubation.skip_hint.visible and not incubation.return_button.visible,
 		"labo : après deux révélations complètes, un appui peut passer la scène")
+	_check(incubation.bubble.playing and incubation.bubble.get_parent() == incubation,
+		"labo : les bulles jouent dans un lecteur qui appartient à la cuve")
 	await _tap(_center(incubation.tank))
 	_check(incubation.return_button.visible and incubation.status.text == "Niveau 2 acquis",
 		"labo : toucher la cuve passe directement au résultat")
+	_check(not incubation.bubble.playing and not incubation.flame.playing
+		and not incubation.reveal_sound.playing and incubation.water.playing,
+		"labo : passer la scène coupe les effets et laisse seulement l’ambiance")
 	await _remove(incubation)
 
 	var quests := await _open_scene("res://scenes/menus/Quests.tscn")

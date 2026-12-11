@@ -57,8 +57,10 @@ func card_offer(lineage: String, inventory: PlayerInventory,
 	elif not inventory.has_section(family):
 		reason = "Section fermée."
 	elif not access.allows_rarity(str(offer["rarity"])) or int(offer["tier"]) > access.lab_tier:
-		reason = "Labo de puissance %d requis." % maxi(int(offer["tier"]),
+		var required := maxi(int(offer["tier"]),
 			3 if offer["rarity"] == "epic" else 4 if offer["rarity"] == "legendary" else 1)
+		offer["required_lab_tier"] = required
+		reason = "Labo de puissance %d requis." % required
 	elif price <= 0:
 		reason = "Prix indisponible."
 	elif inventory.balance(family) < price:

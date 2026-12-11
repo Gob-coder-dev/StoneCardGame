@@ -30,9 +30,6 @@ const SFX_COIN_FLIP := "coin_flip"
 const SFX_COIN_FLIP_START_BATTLE := "coin_flip_start_battle"
 const SFX_COIN_FLIP_VALIDATE := "coin_flip_validate"
 const SFX_COIN_FLIP_WRONG := "coin_flip_wrong"
-const SFX_LAB_BUBBLE := "lab_bubble"
-const SFX_BIG_FLAME := "big_flame"
-const SFX_REVEAL := "reveal"
 const SFX_ROUND_WON := "round_won"
 const SFX_ROUND_DEFEAT := "round_defeat"
 const SFX_VICTORY := "victory"
@@ -68,9 +65,6 @@ const SFX_PATHS := {
 	SFX_COIN_FLIP_START_BATTLE: "res://data/audio/sfx/coin_flip/coin_flip_start_battle.wav",
 	SFX_COIN_FLIP_VALIDATE: "res://data/audio/sfx/coin_flip/coin_flip_validate.mp3",
 	SFX_COIN_FLIP_WRONG: "res://data/audio/sfx/coin_flip/coin_flip_wrong.wav",
-	SFX_LAB_BUBBLE: "res://data/audio/sfx/labo/bubble.wav",
-	SFX_BIG_FLAME: "res://data/audio/sfx/labo/big_flame.wav",
-	SFX_REVEAL: "res://data/audio/sfx/labo/reveal.wav",
 	SFX_ROUND_WON: "res://data/audio/sfx/result/round_won.mp3",
 	SFX_ROUND_DEFEAT: "res://data/audio/sfx/result/round_defeat.mp3",
 	SFX_VICTORY: "res://data/audio/sfx/result/victory.mp3",

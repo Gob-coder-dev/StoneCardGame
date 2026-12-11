@@ -167,23 +167,8 @@ func _draw_preview() -> void:
 	tank.name = "Tank"
 	tank.custom_minimum_size = Vector2(0, 489)
 	_preview.add_child(tank)
-	tank.show_card(current if available else {}, tint if available else Color("#757580"))
-	if available:
-		CardArtCache.promote_pending(str(current.get("asset", "")))
-
 	if not available:
-		var plaque := _label("Laboratoire indisponible", 40)
-		plaque.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		plaque.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		plaque.add_theme_stylebox_override("normal", UITheme.panel_style(
-			Color("#181820"), Color("#5f5966"), 2, 13))
-		tank.add_child(plaque)
-		plaque.anchor_left = 0.18
-		plaque.anchor_right = 0.82
-		plaque.anchor_top = 0.5
-		plaque.anchor_bottom = 0.5
-		plaque.offset_top = -45
-		plaque.offset_bottom = 45
+		_show_blocked_tank(tank, "Laboratoire indisponible")
 		var section_cost := int(_prices.get("section_price", 0))
 		var buy := _primary("Acheter", tint)
 		buy.name = "Purchase"
@@ -196,17 +181,21 @@ func _draw_preview() -> void:
 		return
 
 	if current.is_empty():
+		tank.show_card({}, tint)
 		return
 	var offer := _economy.card_offer(_lineage, _inventory, _access, _prices)
 	var target_id := str(offer.get("monster_id", ""))
 	var target := MonsterLoader.get_monster(target_id)
+	var reason := str(offer.get("reason", ""))
+	var required := int(offer.get("required_lab_tier", 0))
+	if required > 0:
+		_show_blocked_tank(tank, "Laboratoire pas assez puissant\nPuissance %d / 3 requise" % clampi(required - 1, 1, 3))
+		reason = ""
+	else:
+		tank.show_card(current, tint)
+		CardArtCache.promote_pending(str(current.get("asset", "")))
 	if level > 0 and not target.is_empty():
 		_draw_comparison(current, target, tint)
-	var reason := str(offer.get("reason", ""))
-	if reason.begins_with("Labo de puissance"):
-		var required := maxi(int(offer.get("tier", 1)),
-			3 if offer.get("rarity") == "epic" else 4 if offer.get("rarity") == "legendary" else 1)
-		reason = "Puissance %d / 3 requise" % clampi(required - 1, 1, 3)
 	var price := int(offer.get("price", 0))
 	if price > 0:
 		var verb := "Créer" if level == 0 else "Améliorer"
@@ -220,6 +209,23 @@ func _draw_preview() -> void:
 		var message := _label(reason, 25)
 		message.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		_preview.add_child(message)
+
+
+func _show_blocked_tank(tank: TankView, message: String) -> void:
+	tank.show_card({}, Color("#757580"))
+	var plaque := _label(message, 36)
+	plaque.name = "Notice"
+	plaque.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	plaque.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	plaque.add_theme_stylebox_override("normal", UITheme.panel_style(
+		Color("#181820"), Color("#5f5966"), 2, 13))
+	tank.add_child(plaque)
+	plaque.anchor_left = 0.13
+	plaque.anchor_right = 0.87
+	plaque.anchor_top = 0.5
+	plaque.anchor_bottom = 0.5
+	plaque.offset_top = -53
+	plaque.offset_bottom = 53
 
 
 func _draw_comparison(before: Dictionary, after: Dictionary, tint: Color) -> void:
