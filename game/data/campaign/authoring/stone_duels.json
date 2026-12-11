@@ -1,0 +1,202 @@
+{
+  "r03_b1": [
+    "gueule_de_travers_n1",
+    "devoreur_de_lanternes_n1",
+    "avortons_des_caves_n2",
+    "le_drape_du_seuil_n1",
+    "tricorne_errant_n1",
+    "le_sac_a_murmures_n2",
+    "charognard_courbe_n1",
+    "ogre_a_deux_bouches_n1"
+  ],
+  "r03_a2": [
+    "ecorche_angle_n2",
+    "le_nud_hurlant_n1",
+    "le_drape_du_seuil_n2",
+    "le_sac_a_murmures_n2",
+    "fouisseur_aveugle_n1",
+    "la_veuve_suspendue_n1",
+    "devoreur_de_lanternes_n1",
+    "avortons_des_caves_n2"
+  ],
+  "r04_a2": [
+    "tricorne_errant_n1",
+    "la_veuve_suspendue_n1",
+    "dos_fendu_n1",
+    "avortons_des_caves_n2",
+    "ogre_a_deux_bouches_n1",
+    "le_sac_a_murmures_n2",
+    "devoreur_de_lanternes_n1",
+    "charognard_courbe_n1"
+  ],
+  "r04_b1": [
+    "le_sac_a_murmures_n2",
+    "rampant_des_fosses_n2",
+    "charognard_courbe_n1",
+    "dos_fendu_n1",
+    "la_veuve_suspendue_n1",
+    "tricorne_errant_n1",
+    "fouisseur_aveugle_n1",
+    "avortons_des_caves_n2"
+  ],
+  "r05_b1": [
+    "devoreur_de_lanternes_n1",
+    "avortons_des_caves_n1",
+    "ogre_droitier_n2",
+    "ecorche_angle_n1",
+    "le_drape_du_seuil_n2",
+    "charognard_courbe_n1",
+    "gueule_de_travers_n1",
+    "fouisseur_aveugle_n1"
+  ],
+  "r06_b1": [
+    "devoreur_de_lanternes_n1",
+    "mille_gueules_n1",
+    "le_sac_a_murmures_n3",
+    "ecorche_angle_n2",
+    "le_porte_visages_n1",
+    "tricorne_errant_n2",
+    "charognard_courbe_n2",
+    "avortons_des_caves_n3"
+  ],
+  "r07_entry": [
+    "devoreur_de_lanternes_n2",
+    "le_replie_n1",
+    "la_veuve_suspendue_n2",
+    "ecorche_angle_n1",
+    "rampant_des_fosses_n1",
+    "avortons_des_caves_n3",
+    "laffame_du_puits_n1",
+    "le_sac_a_murmures_n3"
+  ],
+  "r07_m2": [
+    "mordeur_des_combles_n1",
+    "rampant_des_fosses_n3",
+    "ogre_droitier_n2",
+    "le_replie_n1",
+    "ogre_a_deux_bouches_n2",
+    "avortons_des_caves_n3",
+    "le_nud_hurlant_n2",
+    "le_sac_a_murmures_n3"
+  ],
+  "r08_c1": [
+    "laffame_du_puits_n2",
+    "mille_gueules_n2",
+    "la_gueule_sous_le_lit_n1",
+    "ecorche_angle_n4",
+    "le_porte_visages_n2",
+    "le_replie_n2",
+    "le_voyeur_n1",
+    "devoreur_de_lanternes_n3"
+  ],
+  "r09_entry": [
+    "mordeur_des_combles_n4",
+    "ogre_droitier_n3",
+    "ecorche_angle_n2",
+    "le_nud_hurlant_n2",
+    "le_porte_visages_n1",
+    "avortons_des_caves_n4",
+    "fouisseur_aveugle_n3",
+    "devoreur_de_lanternes_n3"
+  ],
+  "r11_a1": [
+    "fouisseur_aveugle_n1",
+    "mache_mur_n1",
+    "mille_gueules_n1",
+    "laffame_du_puits_n2",
+    "avortons_des_caves_n4",
+    "tricorne_errant_n1",
+    "gueule_de_travers_n2",
+    "le_roi_des_oubliettes_n1"
+  ],
+  "r11_b1": [
+    "fouisseur_aveugle_n2",
+    "mordeur_des_combles_n4",
+    "tricorne_errant_n3",
+    "le_replie_n2",
+    "le_roi_des_oubliettes_n1",
+    "le_nud_hurlant_n2",
+    "ogre_droitier_n1",
+    "rampant_des_fosses_n2"
+  ],
+  "r11_exit": [
+    "charognard_courbe_n3",
+    "laffame_du_puits_n2",
+    "la_veuve_suspendue_n2",
+    "le_sac_a_murmures_n2",
+    "mille_gueules_n1",
+    "le_voyeur_n1",
+    "le_drape_du_seuil_n1",
+    "rampant_des_fosses_n1"
+  ],
+  "r12_entry": [
+    "mache_mur_n2",
+    "le_voyeur_n1",
+    "tricorne_errant_n1",
+    "avortons_des_caves_n1",
+    "la_veuve_suspendue_n1",
+    "fouisseur_aveugle_n2",
+    "mille_gueules_n1",
+    "ecorche_angle_n4"
+  ],
+  "r07_c": [
+    "ecorche_angle_n3",
+    "laffame_du_puits_n1",
+    "gueule_de_travers_n1",
+    "devoreur_de_lanternes_n2",
+    "ogre_a_deux_bouches_n2",
+    "le_drape_du_seuil_n3",
+    "le_sac_a_murmures_n2",
+    "avortons_des_caves_n3"
+  ],
+  "r08_b1": [
+    "ogre_a_deux_bouches_n3",
+    "ogre_droitier_n1",
+    "mordeur_des_combles_n3",
+    "le_voyeur_n1",
+    "devoreur_de_lanternes_n2",
+    "gueule_de_travers_n2",
+    "le_sac_a_murmures_n4",
+    "avortons_des_caves_n4"
+  ],
+  "r10_c": [
+    "charognard_courbe_n2",
+    "le_sac_a_murmures_n3",
+    "avortons_des_caves_n2",
+    "mordeur_des_combles_n1",
+    "le_roi_des_oubliettes_n1",
+    "mille_gueules_n1",
+    "devoreur_de_lanternes_n2",
+    "fouisseur_aveugle_n3"
+  ],
+  "r10_b1": [
+    "ecorche_angle_n2",
+    "devoreur_de_lanternes_n2",
+    "avortons_des_caves_n1",
+    "le_voyeur_n1",
+    "dos_fendu_n2",
+    "fouisseur_aveugle_n2",
+    "le_sac_a_murmures_n4",
+    "le_porte_visages_n2"
+  ],
+  "r12_b1": [
+    "le_replie_n2",
+    "ogre_a_deux_bouches_n3",
+    "le_roi_des_oubliettes_n1",
+    "tricorne_errant_n3",
+    "le_nud_hurlant_n1",
+    "mache_mur_n4",
+    "le_sac_a_murmures_n1",
+    "la_veuve_suspendue_n2"
+  ],
+  "r12_c1": [
+    "mille_gueules_n1",
+    "la_veuve_suspendue_n2",
+    "ecorche_angle_n4",
+    "charognard_courbe_n3",
+    "le_replie_n1",
+    "rampant_des_fosses_n1",
+    "le_roi_des_oubliettes_n1",
+    "devoreur_de_lanternes_n3"
+  ]
+}

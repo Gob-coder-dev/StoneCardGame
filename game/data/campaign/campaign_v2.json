@@ -1517,16 +1517,16 @@
         "game_mode": "classic",
         "opponent_god_policy": "fixed",
         "opponent_deck_policy": "fixed",
-        "fixed_god_id": "enigma",
+        "fixed_god_id": "",
         "fixed_deck": [
-          "preleveur_de_plaques_n1",
-          "scie_boiteuse_n2",
-          "pince_carcasse_n2",
-          "porte_greffes_n1",
           "ecorche_angle_n2",
-          "avortons_des_caves_n2",
+          "le_nud_hurlant_n1",
+          "le_drape_du_seuil_n2",
           "le_sac_a_murmures_n2",
-          "devoreur_de_lanternes_n1"
+          "fouisseur_aveugle_n1",
+          "la_veuve_suspendue_n1",
+          "devoreur_de_lanternes_n1",
+          "avortons_des_caves_n2"
         ],
         "generator_god_id": "",
         "generator_min_god_cards": 0,
@@ -1542,8 +1542,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 15,
-        "divine_souls": 23,
+        "neutral_souls": 38,
+        "divine_souls": 0,
         "card_rewards": []
       },
       "visual": {
@@ -1571,16 +1571,16 @@
         "game_mode": "classic",
         "opponent_god_policy": "fixed",
         "opponent_deck_policy": "fixed",
-        "fixed_god_id": "veskar",
+        "fixed_god_id": "",
         "fixed_deck": [
+          "gueule_de_travers_n1",
           "devoreur_de_lanternes_n1",
-          "mordeur_des_combles_n2",
-          "sou_ricanant_n2",
+          "avortons_des_caves_n2",
+          "le_drape_du_seuil_n1",
+          "tricorne_errant_n1",
+          "le_sac_a_murmures_n2",
           "charognard_courbe_n1",
-          "fouisseur_aveugle_n1",
-          "devoracle_n2",
-          "griffe_a_jetons_n1",
-          "mache_mur_n2"
+          "ogre_a_deux_bouches_n1"
         ],
         "generator_god_id": "",
         "generator_min_god_cards": 0,
@@ -1596,8 +1596,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 16,
-        "divine_souls": 24,
+        "neutral_souls": 40,
+        "divine_souls": 0,
         "card_rewards": []
       },
       "visual": {
@@ -2102,16 +2102,16 @@
         "game_mode": "classic",
         "opponent_god_policy": "fixed",
         "opponent_deck_policy": "fixed",
-        "fixed_god_id": "sylkha",
+        "fixed_god_id": "",
         "fixed_deck": [
-          "ronce_rampante_n1",
-          "ogre_droitier_n1",
-          "charognard_courbe_n1",
-          "porte_nid_n1",
+          "tricorne_errant_n1",
           "la_veuve_suspendue_n1",
+          "dos_fendu_n1",
           "avortons_des_caves_n2",
-          "mante_des_racines_n1",
-          "le_sac_a_murmures_n2"
+          "ogre_a_deux_bouches_n1",
+          "le_sac_a_murmures_n2",
+          "devoreur_de_lanternes_n1",
+          "charognard_courbe_n1"
         ],
         "generator_god_id": "",
         "generator_min_god_cards": 0,
@@ -2127,8 +2127,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 16,
-        "divine_souls": 24,
+        "neutral_souls": 40,
+        "divine_souls": 0,
         "card_rewards": []
       },
       "visual": {
@@ -2156,16 +2156,16 @@
         "game_mode": "classic",
         "opponent_god_policy": "fixed",
         "opponent_deck_policy": "fixed",
-        "fixed_god_id": "enigma",
+        "fixed_god_id": "",
         "fixed_deck": [
-          "ogre_a_deux_bouches_n1",
-          "le_nud_hurlant_n1",
-          "depeceur_rampant_n1",
-          "gueule_de_travers_n1",
-          "avortons_des_caves_n2",
-          "scie_boiteuse_n1",
-          "porte_greffes_n1",
-          "le_sac_a_murmures_n2"
+          "le_sac_a_murmures_n2",
+          "rampant_des_fosses_n2",
+          "charognard_courbe_n1",
+          "dos_fendu_n1",
+          "la_veuve_suspendue_n1",
+          "tricorne_errant_n1",
+          "fouisseur_aveugle_n1",
+          "avortons_des_caves_n2"
         ],
         "generator_god_id": "",
         "generator_min_god_cards": 0,
@@ -2181,8 +2181,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 16,
-        "divine_souls": 24,
+        "neutral_souls": 40,
+        "divine_souls": 0,
         "card_rewards": []
       },
       "visual": {
@@ -2579,16 +2579,16 @@
         "game_mode": "classic",
         "opponent_god_policy": "fixed",
         "opponent_deck_policy": "fixed",
-        "fixed_god_id": "kharun",
+        "fixed_god_id": "",
         "fixed_deck": [
-          "carapace_vide_n1",
-          "le_nud_hurlant_n1",
-          "rampant_des_fosses_n2",
-          "osselet_blinde_n2",
-          "chevalier_sans_visage_n1",
-          "portail_dos_n1",
-          "eclat_cuirasse_n2",
-          "mordeur_des_combles_n1"
+          "devoreur_de_lanternes_n1",
+          "avortons_des_caves_n1",
+          "ogre_droitier_n2",
+          "ecorche_angle_n1",
+          "le_drape_du_seuil_n2",
+          "charognard_courbe_n1",
+          "gueule_de_travers_n1",
+          "fouisseur_aveugle_n1"
         ],
         "generator_god_id": "",
         "generator_min_god_cards": 0,
@@ -2604,8 +2604,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 20,
-        "divine_souls": 32,
+        "neutral_souls": 52,
+        "divine_souls": 0,
         "card_rewards": []
       },
       "visual": {
@@ -3173,16 +3173,16 @@
         "game_mode": "classic",
         "opponent_god_policy": "fixed",
         "opponent_deck_policy": "fixed",
-        "fixed_god_id": "ilyr",
+        "fixed_god_id": "",
         "fixed_deck": [
-          "fouisseur_aveugle_n1",
-          "le_replie_n1",
-          "perce_voute_n1",
+          "devoreur_de_lanternes_n1",
+          "mille_gueules_n1",
+          "le_sac_a_murmures_n3",
+          "ecorche_angle_n2",
+          "le_porte_visages_n1",
+          "tricorne_errant_n2",
           "charognard_courbe_n2",
-          "echassier_des_brumes_n2",
-          "le_nud_hurlant_n2",
-          "avortons_des_caves_n3",
-          "veilleur_bifurque_n2"
+          "avortons_des_caves_n3"
         ],
         "generator_god_id": "",
         "generator_min_god_cards": 0,
@@ -3198,8 +3198,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 22,
-        "divine_souls": 35,
+        "neutral_souls": 57,
+        "divine_souls": 0,
         "card_rewards": []
       },
       "visual": {
@@ -3380,16 +3380,16 @@
         "game_mode": "classic",
         "opponent_god_policy": "fixed",
         "opponent_deck_policy": "fixed",
-        "fixed_god_id": "nerava",
+        "fixed_god_id": "",
         "fixed_deck": [
-          "gueule_de_travers_n1",
-          "avortons_des_caves_n3",
-          "le_precheur_des_fievres_n1",
-          "crache_cendre_n3",
-          "charognard_courbe_n2",
-          "sonneur_pestifere_n1",
+          "devoreur_de_lanternes_n2",
           "le_replie_n1",
-          "devoreur_de_lanternes_n2"
+          "la_veuve_suspendue_n2",
+          "ecorche_angle_n1",
+          "rampant_des_fosses_n1",
+          "avortons_des_caves_n3",
+          "laffame_du_puits_n1",
+          "le_sac_a_murmures_n3"
         ],
         "generator_god_id": "",
         "generator_min_god_cards": 0,
@@ -3405,8 +3405,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 23,
-        "divine_souls": 37,
+        "neutral_souls": 60,
+        "divine_souls": 0,
         "card_rewards": []
       },
       "visual": {
@@ -3591,20 +3591,30 @@
         "fixed_deck": [],
         "generator_god_id": "",
         "generator_min_god_cards": 0,
-        "mirror_fixed_deck": [],
+        "mirror_fixed_deck": [
+          "ecorche_angle_n3",
+          "laffame_du_puits_n1",
+          "gueule_de_travers_n1",
+          "devoreur_de_lanternes_n2",
+          "ogre_a_deux_bouches_n2",
+          "le_drape_du_seuil_n3",
+          "le_sac_a_murmures_n2",
+          "avortons_des_caves_n3"
+        ],
         "max_power_tier": 3,
         "ai_profile": {
           "precision": 0.58,
           "anticipation": false
         },
         "series_format": "ft1",
-        "seed_policy": "per_attempt",
+        "seed_policy": "fixed_per_node",
         "seed": 7479,
-        "legacy_opponent_id": ""
+        "legacy_opponent_id": "",
+        "generator_min_power_cards": {}
       },
       "rewards": {
-        "neutral_souls": 24,
-        "divine_souls": 38,
+        "neutral_souls": 62,
+        "divine_souls": 0,
         "card_rewards": []
       },
       "visual": {
@@ -3677,15 +3687,15 @@
         "game_mode": "classic",
         "opponent_god_policy": "fixed",
         "opponent_deck_policy": "fixed",
-        "fixed_god_id": "enigma",
+        "fixed_god_id": "",
         "fixed_deck": [
-          "gueule_de_travers_n1",
-          "le_demonteur_n1",
-          "pince_carcasse_n3",
-          "chirurgien_dacier_n1",
-          "laffame_du_puits_n1",
-          "rampant_des_fosses_n1",
+          "mordeur_des_combles_n1",
+          "rampant_des_fosses_n3",
+          "ogre_droitier_n2",
+          "le_replie_n1",
+          "ogre_a_deux_bouches_n2",
           "avortons_des_caves_n3",
+          "le_nud_hurlant_n2",
           "le_sac_a_murmures_n3"
         ],
         "generator_god_id": "",
@@ -3702,8 +3712,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 24,
-        "divine_souls": 38,
+        "neutral_souls": 62,
+        "divine_souls": 0,
         "card_rewards": []
       },
       "visual": {
@@ -4140,20 +4150,30 @@
         "fixed_deck": [],
         "generator_god_id": "",
         "generator_min_god_cards": 0,
-        "mirror_fixed_deck": [],
+        "mirror_fixed_deck": [
+          "ogre_a_deux_bouches_n3",
+          "ogre_droitier_n1",
+          "mordeur_des_combles_n3",
+          "le_voyeur_n1",
+          "devoreur_de_lanternes_n2",
+          "gueule_de_travers_n2",
+          "le_sac_a_murmures_n4",
+          "avortons_des_caves_n4"
+        ],
         "max_power_tier": 4,
         "ai_profile": {
           "precision": 0.65,
           "anticipation": false
         },
         "series_format": "ft1",
-        "seed_policy": "per_attempt",
+        "seed_policy": "fixed_per_node",
         "seed": 7886,
-        "legacy_opponent_id": ""
+        "legacy_opponent_id": "",
+        "generator_min_power_cards": {}
       },
       "rewards": {
-        "neutral_souls": 27,
-        "divine_souls": 43,
+        "neutral_souls": 70,
+        "divine_souls": 0,
         "card_rewards": []
       },
       "visual": {
@@ -4181,16 +4201,16 @@
         "game_mode": "classic",
         "opponent_god_policy": "fixed",
         "opponent_deck_policy": "fixed",
-        "fixed_god_id": "veskar",
+        "fixed_god_id": "",
         "fixed_deck": [
-          "ecorche_angle_n2",
-          "jumeau_de_cuivre_n2",
-          "la_banque_vivante_n1",
-          "le_porte_visages_n1",
-          "la_machine_a_malchance_n1",
-          "devoreur_de_lanternes_n3",
-          "roulette_vorace_n3",
-          "avortons_des_caves_n3"
+          "laffame_du_puits_n2",
+          "mille_gueules_n2",
+          "la_gueule_sous_le_lit_n1",
+          "ecorche_angle_n4",
+          "le_porte_visages_n2",
+          "le_replie_n2",
+          "le_voyeur_n1",
+          "devoreur_de_lanternes_n3"
         ],
         "generator_god_id": "",
         "generator_min_god_cards": 0,
@@ -4206,8 +4226,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 27,
-        "divine_souls": 43,
+        "neutral_souls": 70,
+        "divine_souls": 0,
         "card_rewards": []
       },
       "visual": {
@@ -4379,16 +4399,16 @@
         "game_mode": "classic",
         "opponent_god_policy": "fixed",
         "opponent_deck_policy": "fixed",
-        "fixed_god_id": "ilyr",
+        "fixed_god_id": "",
         "fixed_deck": [
-          "lil_empale_n2",
-          "le_drape_du_seuil_n1",
+          "mordeur_des_combles_n4",
+          "ogre_droitier_n3",
+          "ecorche_angle_n2",
+          "le_nud_hurlant_n2",
           "le_porte_visages_n1",
-          "la_gueule_sous_le_lit_n1",
-          "le_voyeur_n1",
-          "la_croisee_des_regards_n1",
-          "tricorne_errant_n3",
-          "perce_voute_n2"
+          "avortons_des_caves_n4",
+          "fouisseur_aveugle_n3",
+          "devoreur_de_lanternes_n3"
         ],
         "generator_god_id": "",
         "generator_min_god_cards": 0,
@@ -4404,8 +4424,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 29,
-        "divine_souls": 47,
+        "neutral_souls": 76,
+        "divine_souls": 0,
         "card_rewards": []
       },
       "visual": {
@@ -5049,20 +5069,30 @@
         "fixed_deck": [],
         "generator_god_id": "",
         "generator_min_god_cards": 0,
-        "mirror_fixed_deck": [],
+        "mirror_fixed_deck": [
+          "charognard_courbe_n2",
+          "le_sac_a_murmures_n3",
+          "avortons_des_caves_n2",
+          "mordeur_des_combles_n1",
+          "le_roi_des_oubliettes_n1",
+          "mille_gueules_n1",
+          "devoreur_de_lanternes_n2",
+          "fouisseur_aveugle_n3"
+        ],
         "max_power_tier": 4,
         "ai_profile": {
           "precision": 0.73,
           "anticipation": false
         },
         "series_format": "ft1",
-        "seed_policy": "per_attempt",
+        "seed_policy": "fixed_per_node",
         "seed": 8552,
-        "legacy_opponent_id": ""
+        "legacy_opponent_id": "",
+        "generator_min_power_cards": {}
       },
       "rewards": {
-        "neutral_souls": 33,
-        "divine_souls": 52,
+        "neutral_souls": 85,
+        "divine_souls": 0,
         "card_rewards": []
       },
       "visual": {
@@ -5148,20 +5178,30 @@
         "fixed_deck": [],
         "generator_god_id": "",
         "generator_min_god_cards": 0,
-        "mirror_fixed_deck": [],
+        "mirror_fixed_deck": [
+          "ecorche_angle_n2",
+          "devoreur_de_lanternes_n2",
+          "avortons_des_caves_n1",
+          "le_voyeur_n1",
+          "dos_fendu_n2",
+          "fouisseur_aveugle_n2",
+          "le_sac_a_murmures_n4",
+          "le_porte_visages_n2"
+        ],
         "max_power_tier": 4,
         "ai_profile": {
           "precision": 0.77,
           "anticipation": false
         },
         "series_format": "ft1",
-        "seed_policy": "per_attempt",
+        "seed_policy": "fixed_per_node",
         "seed": 8626,
-        "legacy_opponent_id": ""
+        "legacy_opponent_id": "",
+        "generator_min_power_cards": {}
       },
       "rewards": {
-        "neutral_souls": 33,
-        "divine_souls": 52,
+        "neutral_souls": 85,
+        "divine_souls": 0,
         "card_rewards": []
       },
       "visual": {
@@ -5522,16 +5562,16 @@
         "game_mode": "classic",
         "opponent_god_policy": "fixed",
         "opponent_deck_policy": "fixed",
-        "fixed_god_id": "sylkha",
+        "fixed_god_id": "",
         "fixed_deck": [
-          "porte_nid_n3",
-          "le_replie_n1",
-          "mordeur_des_combles_n2",
-          "fourmilion_des_nerfs_n1",
-          "la_mante_cathedrale_n1",
-          "mache_mur_n3",
-          "larve_dancrage_n3",
-          "devoreur_de_lanternes_n1"
+          "fouisseur_aveugle_n1",
+          "mache_mur_n1",
+          "mille_gueules_n1",
+          "laffame_du_puits_n2",
+          "avortons_des_caves_n4",
+          "tricorne_errant_n1",
+          "gueule_de_travers_n2",
+          "le_roi_des_oubliettes_n1"
         ],
         "generator_god_id": "",
         "generator_min_god_cards": 0,
@@ -5547,8 +5587,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 33,
-        "divine_souls": 52,
+        "neutral_souls": 85,
+        "divine_souls": 0,
         "card_rewards": []
       },
       "visual": {
@@ -5621,16 +5661,16 @@
         "game_mode": "classic",
         "opponent_god_policy": "fixed",
         "opponent_deck_policy": "fixed",
-        "fixed_god_id": "veskar",
+        "fixed_god_id": "",
         "fixed_deck": [
-          "la_gueule_sous_le_lit_n1",
-          "mille_gueules_n2",
-          "gueule_de_travers_n2",
-          "valet_a_lenvers_n2",
-          "griffe_a_jetons_n1",
-          "le_dernier_pari_n1",
-          "le_sac_a_murmures_n1",
-          "sou_ricanant_n3"
+          "fouisseur_aveugle_n2",
+          "mordeur_des_combles_n4",
+          "tricorne_errant_n3",
+          "le_replie_n2",
+          "le_roi_des_oubliettes_n1",
+          "le_nud_hurlant_n2",
+          "ogre_droitier_n1",
+          "rampant_des_fosses_n2"
         ],
         "generator_god_id": "",
         "generator_min_god_cards": 0,
@@ -5646,8 +5686,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 33,
-        "divine_souls": 52,
+        "neutral_souls": 85,
+        "divine_souls": 0,
         "card_rewards": []
       },
       "visual": {
@@ -5828,16 +5868,16 @@
         "game_mode": "classic",
         "opponent_god_policy": "fixed",
         "opponent_deck_policy": "fixed",
-        "fixed_god_id": "kharun",
+        "fixed_god_id": "",
         "fixed_deck": [
+          "charognard_courbe_n3",
+          "laffame_du_puits_n2",
           "la_veuve_suspendue_n2",
-          "colosse_rivete_n3",
-          "golem_de_faience_n2",
-          "laffame_du_puits_n1",
-          "le_reliquaire_ambulant_n1",
-          "le_sac_a_murmures_n3",
-          "ogre_droitier_n1",
-          "ecorche_angle_n1"
+          "le_sac_a_murmures_n2",
+          "mille_gueules_n1",
+          "le_voyeur_n1",
+          "le_drape_du_seuil_n1",
+          "rampant_des_fosses_n1"
         ],
         "generator_god_id": "",
         "generator_min_god_cards": 0,
@@ -5853,8 +5893,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 33,
-        "divine_souls": 52,
+        "neutral_souls": 85,
+        "divine_souls": 0,
         "card_rewards": []
       },
       "visual": {
@@ -5882,16 +5922,16 @@
         "game_mode": "classic",
         "opponent_god_policy": "fixed",
         "opponent_deck_policy": "fixed",
-        "fixed_god_id": "ilyr",
+        "fixed_god_id": "",
         "fixed_deck": [
-          "laffame_du_puits_n1",
-          "dos_fendu_n1",
-          "la_croisee_des_regards_n1",
-          "veilleur_bifurque_n3",
+          "mache_mur_n2",
+          "le_voyeur_n1",
+          "tricorne_errant_n1",
+          "avortons_des_caves_n1",
           "la_veuve_suspendue_n1",
-          "gueule_de_travers_n2",
-          "rampant_des_fosses_n1",
-          "lil_empale_n1"
+          "fouisseur_aveugle_n2",
+          "mille_gueules_n1",
+          "ecorche_angle_n4"
         ],
         "generator_god_id": "",
         "generator_min_god_cards": 0,
@@ -5907,8 +5947,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 36,
-        "divine_souls": 56,
+        "neutral_souls": 92,
+        "divine_souls": 0,
         "card_rewards": []
       },
       "visual": {
@@ -6183,20 +6223,30 @@
         "fixed_deck": [],
         "generator_god_id": "",
         "generator_min_god_cards": 0,
-        "mirror_fixed_deck": [],
+        "mirror_fixed_deck": [
+          "le_replie_n2",
+          "ogre_a_deux_bouches_n3",
+          "le_roi_des_oubliettes_n1",
+          "tricorne_errant_n3",
+          "le_nud_hurlant_n1",
+          "mache_mur_n4",
+          "le_sac_a_murmures_n1",
+          "la_veuve_suspendue_n2"
+        ],
         "max_power_tier": 4,
         "ai_profile": {
           "precision": 0.86,
           "anticipation": false
         },
         "series_format": "ft1",
-        "seed_policy": "per_attempt",
+        "seed_policy": "fixed_per_node",
         "seed": 9403,
-        "legacy_opponent_id": ""
+        "legacy_opponent_id": "",
+        "generator_min_power_cards": {}
       },
       "rewards": {
-        "neutral_souls": 36,
-        "divine_souls": 56,
+        "neutral_souls": 92,
+        "divine_souls": 0,
         "card_rewards": []
       },
       "visual": {
@@ -6273,20 +6323,30 @@
         "fixed_deck": [],
         "generator_god_id": "",
         "generator_min_god_cards": 0,
-        "mirror_fixed_deck": [],
+        "mirror_fixed_deck": [
+          "mille_gueules_n1",
+          "la_veuve_suspendue_n2",
+          "ecorche_angle_n4",
+          "charognard_courbe_n3",
+          "le_replie_n1",
+          "rampant_des_fosses_n1",
+          "le_roi_des_oubliettes_n1",
+          "devoreur_de_lanternes_n3"
+        ],
         "max_power_tier": 4,
         "ai_profile": {
           "precision": 0.88,
           "anticipation": false
         },
         "series_format": "ft1",
-        "seed_policy": "per_attempt",
+        "seed_policy": "fixed_per_node",
         "seed": 9477,
-        "legacy_opponent_id": ""
+        "legacy_opponent_id": "",
+        "generator_min_power_cards": {}
       },
       "rewards": {
-        "neutral_souls": 36,
-        "divine_souls": 56,
+        "neutral_souls": 92,
+        "divine_souls": 0,
         "card_rewards": []
       },
       "visual": {

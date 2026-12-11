@@ -8,6 +8,7 @@ const ProgressModel := preload("res://scripts/domain/campaign/CampaignProgress.g
 const StoreModel := preload("res://scripts/data/campaign/CampaignProgressStore.gd")
 const ServiceModel := preload("res://scripts/application/campaign/CampaignService.gd")
 const ProfileFixture := preload("res://tests/support/PlayerProfileFixture.gd")
+const ModeIcons := preload("res://scripts/ui/campaign/CampaignModeIcons.gd")
 const Routes := preload("res://scripts/ui/GameRoutes.gd")
 const EncounterPresenter := preload("res://scripts/ui/campaign/CampaignEncounterPresenter.gd")
 const SeriesEngineModel := preload("res://scripts/domain/SeriesEngine.gd")
@@ -108,6 +109,7 @@ func _test_final_marathon() -> void:
 	var intro: Control = (load(Routes.PRE_BATTLE) as PackedScene).instantiate()
 	add_child(intro)
 	_check(intro.start_button.disabled and intro.difficulty_label.text.contains("1 / 7")
+		and intro.mode_icon.texture == ModeIcons.icon(CampaignNode.FORMAT_MARATHON)
 		and StoryService.is_playing()
 		and StoryService._active_session.sequence_id == "final_marathon_stone",
 		"marathon : l'avant-combat ouvre le dialogue de Stone avant le lancer")
@@ -395,8 +397,9 @@ func _test_result_screens() -> void:
 	await get_tree().process_frame
 	var random_summary := EncounterPresenter.summary(
 		_service.node(RESULT_SERIES_NODE), "nerava")
-	_check(str(random_summary.get("opponent_god_label", "")) == "Adversaire",
-		"présentateur : un mode Aléatoire sans dieu imposé ne répète pas le mode comme dieu")
+	_check(random_summary.get("opponent_god_label") == "Dieu aléatoire"
+		and random_summary.get("mode_label") == "Decks aléatoires",
+		"présentateur : un mode Aléatoire distingue le dieu tiré et les decks générés")
 	_check(not victory.next_btn.visible,
 		"résultat campagne : la victoire ne duplique plus la sortie vers la carte")
 	_check(victory.level_btn.text == "Carte de campagne" and not victory.has_node("VBoxCenter/GodsButton"),
@@ -527,6 +530,16 @@ func _test_preparation_scene() -> void:
 		and not random_page.confirm_button.disabled,
 		"préparation campagne : Aléatoire montre uniquement le deck du joueur")
 	random_page.queue_free()
+	await get_tree().process_frame
+	_check(BattleContext.confirm_mode_preparation(), "campagne : confirmation du tirage des decks")
+	var coin_page: Control = (load(Routes.PRE_BATTLE) as PackedScene).instantiate()
+	add_child(coin_page)
+	var drawn_god := BattleContext.effective_opponent_god_id()
+	_check(coin_page.mode_badge.visible
+		and coin_page.mode_icon.texture == ModeIcons.icon(GameModeRules.MODE_RANDOM)
+		and coin_page.opponent_god_name.text.contains(str(MonsterLoader.get_god(drawn_god)["name"])),
+		"pile ou face : le badge du mode et le dieu tiré restent lisibles")
+	coin_page.queue_free()
 	await get_tree().process_frame
 	BattleContext.clear_campaign_node()
 

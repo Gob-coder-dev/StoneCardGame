@@ -7,6 +7,8 @@ const ProgressModel := preload("res://scripts/domain/campaign/CampaignProgress.g
 const StoreModel := preload("res://scripts/data/campaign/CampaignProgressStore.gd")
 const ServiceModel := preload("res://scripts/application/campaign/CampaignService.gd")
 const UnlockRules := preload("res://scripts/domain/campaign/CampaignUnlockRules.gd")
+const ModeIcons := preload("res://scripts/ui/campaign/CampaignModeIcons.gd")
+const EncounterPresenter := preload("res://scripts/ui/campaign/CampaignEncounterPresenter.gd")
 const MapViewScript := preload("res://scripts/ui/campaign/CampaignMapView.gd")
 const SectionTheme := preload("res://scripts/ui/campaign/CampaignSectionTheme.gd")
 const SectionArt := preload("res://scripts/ui/campaign/CampaignSectionArt.gd")
@@ -24,6 +26,7 @@ func run() -> void:
 		return
 	_graph = GraphModel.build(content["definition"])
 	_test_sections()
+	_test_encounter_markers()
 	var progress := ProgressModel.new()
 	progress.mark_completed("tuto_01")
 	_service = ServiceModel.new(_graph, progress, StoreModel.new(PATH), [])
@@ -175,6 +178,50 @@ func _test_page(page: Control) -> void:
 		"carte : les nœuds restent carrés à l'échelle du téléphone")
 
 
+func _test_encounter_markers() -> void:
+	var imposed := _graph.node("r03_mini")
+	var random := _graph.node("r03_b")
+	var mirror := _graph.node("r06_a")
+	var draft := _graph.node("r05_a1")
+	var neutral := _graph.node("tuto_01")
+	var marathon := _graph.node("final_01")
+	var profile := _graph.node("choice_01")
+	_check(EncounterPresenter.opponent_god_id(imposed) == "veskar"
+		and EncounterPresenter.opponent_color(imposed) == Color(MonsterLoader.get_god("veskar")["color"])
+		and ModeIcons.for_node(imposed) == GameModeRules.MODE_RANDOM,
+		"carte : des decks aléatoires peuvent affronter un dieu imposé")
+	_check(EncounterPresenter.opponent_kind(random) == EncounterPresenter.OPPONENT_RANDOM
+		and EncounterPresenter.opponent_kind(mirror) == EncounterPresenter.OPPONENT_RANDOM
+		and EncounterPresenter.opponent_god_unknown(mirror, "veskar")
+		and EncounterPresenter.opponent_god_id(mirror, "veskar").is_empty(),
+		"carte : les modes générés sans contrainte ont un dieu inconnu, y compris le miroir")
+	_check(EncounterPresenter.opponent_kind(neutral) == EncounterPresenter.OPPONENT_NEUTRAL
+		and EncounterPresenter.opponent_kind(marathon) == EncounterPresenter.OPPONENT_MARATHON
+		and EncounterPresenter.opponent_kind(profile) == EncounterPresenter.OPPONENT_PROFILE
+		and EncounterPresenter.opponent_god_id(profile, "veskar") == "veskar"
+		and EncounterPresenter.opponent_god_id(draft) == "nerava",
+		"carte : les rencontres neutres, du profil, de sélection et du marathon sont distinctes")
+
+	var scene := preload("res://scenes/campaign/CampaignNode.tscn")
+	var view: CampaignNodeView = scene.instantiate()
+	add_child(view)
+	view.configure(random, UnlockRules.State.LOCKED, EncounterPresenter.opponent_color(random))
+	_check(view._mode_icon == ModeIcons.icon(GameModeRules.MODE_RANDOM)
+		and view.tooltip_text.contains("Dieu aléatoire"),
+		"carte : le badge du mode reste visible sur un niveau verrouillé")
+	view.recycle()
+	view.configure(draft, UnlockRules.State.AVAILABLE, EncounterPresenter.opponent_color(draft))
+	_check(view._mode_icon == ModeIcons.icon(GameModeRules.MODE_DRAFT)
+		and view._opponent_kind == EncounterPresenter.OPPONENT_FIXED,
+		"carte : le recyclage remplace le badge et l’anneau")
+	var gray := EncounterPresenter.opponent_color(profile)
+	view.configure(profile, UnlockRules.State.AVAILABLE, gray)
+	var outline := view.get_theme_stylebox("normal") as StyleBoxFlat
+	_check(gray == Color("#8d8d8d") and outline.border_color == gray.lightened(0.14),
+		"carte : Choix du miroir a un anneau gris uni")
+	view.free()
+
+
 func _test_dialog(page: Control) -> void:
 	page._on_node_activated("tuto_03")
 	await get_tree().process_frame
@@ -185,6 +232,7 @@ func _test_dialog(page: Control) -> void:
 		"carte : un nœud accessible ouvre sa fiche et autorise le lancement")
 	_check(page.dialog.opponent_name_label.text == "PR.STONE"
 		and page.dialog.mode_label.text == "Duel classique"
+		and page.dialog.mode_icon.texture == ModeIcons.icon(GameModeRules.MODE_CLASSIC)
 		and page.dialog.type_label.text == "TUTORIEL",
 		"fiche : le dieu adverse, le mode et le type du niveau sont lisibles")
 	_check(page.dialog.opponent_portrait.has_portrait()

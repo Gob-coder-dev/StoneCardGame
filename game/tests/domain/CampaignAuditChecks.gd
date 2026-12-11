@@ -62,7 +62,7 @@ func run() -> void:
 		and int(audit["generator_god_counts"].get("sylkha", 0)) >= 1
 		and int(audit["generator_god_counts"].get("ilyr", 0)) >= 1,
 		"audit : les branches contraintes couvrent Véskar, Sylkha et Ilyr")
-	_check(int(audit["mirror_fixed_deck_count"]) == 7
+	_check(int(audit["mirror_fixed_deck_count"]) == 13
 		and (audit["mirror_fixed_decks"] as Array).has("r09_mini1")
 		and (audit["mirror_fixed_decks"] as Array).has("init_veskar")
 		and (audit["mirror_fixed_decks"] as Array).has("init_enigma"),
@@ -105,8 +105,8 @@ func run() -> void:
 		"ilyr": 26, "sylkha": 26, "enigma": 27,
 	}
 	var expected_fixed := {
-		"veskar": 18, "nerava": 21, "kharun": 21,
-		"ilyr": 16, "sylkha": 17, "enigma": 21,
+		"veskar": 15, "nerava": 20, "kharun": 19,
+		"ilyr": 13, "sylkha": 15, "enigma": 18,
 	}
 	for god in expected_themes:
 		_check(int(audit["theme_counts"].get(god, 0)) == int(expected_themes[god]),
@@ -154,8 +154,8 @@ func run() -> void:
 	_check(int(audit["fixed_deck_count"]) == 95
 		and int(audit["unique_fixed_decks"]) == 95,
 		"audit : les 95 decks fixes sont uniques")
-	_check(int(audit["fixed_god_deck_count"]) == 89,
-		"audit : 89 decks fixes identifient un dieu adverse")
+	_check(int(audit["fixed_god_deck_count"]) == 75,
+		"audit : 75 decks fixes identifient un dieu adverse")
 	_check(int(audit["min_fixed_god_cards"]) >= 3
 		and (audit["fixed_decks_below_three"] as Array).is_empty(),
 		"audit : chaque deck fixe contient au moins trois cartes de son dieu")

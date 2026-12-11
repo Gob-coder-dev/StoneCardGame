@@ -5,6 +5,13 @@
 class_name CampaignNodeView
 extends "res://scripts/ui/campaign/PathNodeButton.gd"
 
+const ModeIcons := preload("res://scripts/ui/campaign/CampaignModeIcons.gd")
+const EncounterPresenter := preload("res://scripts/ui/campaign/CampaignEncounterPresenter.gd")
+const RANDOM_RING := [
+	Color("#e75aa8"), Color("#9b6bc7"), Color("#5fa8ff"),
+	Color("#72c7d8"), Color("#7fc95b"), Color("#ef8b45"),
+]
+
 const NodeModel := preload("res://scripts/domain/campaign/CampaignNode.gd")
 const UnlockRulesModel := preload("res://scripts/domain/campaign/CampaignUnlockRules.gd")
 
@@ -14,6 +21,8 @@ var chosen: bool = false
 var node_type: String = NodeModel.TYPE_NORMAL
 
 var _accent := UITheme.COL_NEON_PINK
+var _opponent_kind := ""
+var _mode_icon: Texture2D
 var _style_key: String = ""
 
 
@@ -34,8 +43,11 @@ func configure(node: CampaignNode, node_state: int, accent: Color,
 	_accent = accent
 	chosen = is_chosen
 	state = node_state
-	tooltip_text = "%s • %s" % [node.name if node != null else "", node.type_label()
-		if node != null else ""]
+	_opponent_kind = EncounterPresenter.opponent_kind(node) if node != null else ""
+	var mode := ModeIcons.for_node(node) if node != null else GameModeRules.MODE_CLASSIC
+	_mode_icon = ModeIcons.icon(mode)
+	var opponent := EncounterPresenter.opponent_god_label(node)
+	tooltip_text = "%s • %s • %s" % [node.name, opponent, ModeIcons.label(mode)] if node != null else ""
 	accessibility_name = tooltip_text
 	accessibility_description = UnlockRulesModel.state_label(state)
 	disabled = state == UnlockRulesModel.State.LOCKED
@@ -74,14 +86,14 @@ func _refresh() -> void:
 		return
 	var diameter := maxf(minf(size.x, size.y), float(UITheme.CAMPAIGN_NODE_SIZE) * 0.4)
 	var radius := int(diameter * 0.5)
-	var key := "%d|%d|%s|%s|%s" % [state, radius, node_type,
-		_accent.to_html(), str(chosen)]
+	var key := "%d|%d|%s|%s" % [state, radius, _opponent_kind, _accent.to_html()]
 	if key == _style_key:
+		queue_redraw()
 		return
 	_style_key = key
 	var fill := UITheme.COL_NODE_LOCKED_BG
-	var border := UITheme.COL_NODE_LOCKED_BORDER
-	var border_width := 3
+	var border := _accent.lerp(UITheme.COL_NODE_LOCKED_BORDER, 0.43)
+	var border_width := 4
 	match state:
 		UnlockRulesModel.State.COMPLETED:
 			fill = _accent.darkened(0.55)
@@ -89,11 +101,10 @@ func _refresh() -> void:
 			border_width = 5
 		UnlockRulesModel.State.AVAILABLE:
 			fill = UITheme.COL_SELECTED
-			border = _type_color().lightened(0.12)
-			border_width = 4
-	if chosen:
-		border = UITheme.COL_ACCENT_LIGHT
-		border_width += 3
+			border = _accent.lightened(0.14)
+			border_width = 5
+	if _opponent_kind == EncounterPresenter.OPPONENT_RANDOM:
+		border = UITheme.COL_NODE_LOCKED_BORDER
 	var style := StyleBoxFlat.new()
 	style.bg_color = fill
 	style.border_color = border
@@ -131,23 +142,52 @@ func _type_color() -> Color:
 ## Dessine les symboles sans dépendre d'une police : anneau du niveau ouvert,
 ## cadenas, coche, livre, losange ou couronne.
 func _draw() -> void:
+	if node_id.is_empty() or size.x <= 0.0:
+		return
 	var center := size * 0.5
 	var radius := minf(size.x, size.y) * 0.5
 	var ink := _type_color()
+	_draw_identity_ring(center, radius)
+	if chosen:
+		draw_arc(center, radius + 5.0, 0.0, TAU, 48, UITheme.COL_ACCENT_LIGHT, 2.5, true)
 	match state:
 		UnlockRulesModel.State.LOCKED:
 			_draw_lock(center, radius)
-			return
 		UnlockRulesModel.State.AVAILABLE:
-			var ring := ink
-			ring.a = 0.16 + 0.22 * (1.0 - _pulse)
-			draw_arc(center, radius + 7.0 + 12.0 * _pulse, 0.0, TAU, 56, ring, 3.0, true)
+			var pulse_ink := _accent
+			pulse_ink.a = 0.16 + 0.22 * (1.0 - _pulse)
+			draw_arc(center, radius + 7.0 + 12.0 * _pulse, 0.0, TAU, 56, pulse_ink, 3.0, true)
+			_draw_type_glyph(center, radius, ink)
 		UnlockRulesModel.State.COMPLETED:
 			_draw_check(center, radius, ink)
 			_draw_type_badge(center + Vector2(radius * 0.62, -radius * 0.62), radius, ink)
-			return
-	_draw_type_glyph(center, radius, ink)
+	_draw_mode_badge(center + Vector2(0.63, 0.63) * radius, radius * 0.35)
 
+
+func _draw_identity_ring(center: Vector2, radius: float) -> void:
+	var stroke := maxf(2.5, radius * 0.095)
+	var locked := state == UnlockRulesModel.State.LOCKED
+	match _opponent_kind:
+		EncounterPresenter.OPPONENT_RANDOM:
+			var span := TAU / RANDOM_RING.size()
+			for index in range(RANDOM_RING.size()):
+				var color: Color = RANDOM_RING[index]
+				var start := -PI * 0.5 + index * span
+				draw_arc(center, radius - stroke * 0.55, start + 0.035, start + span - 0.035,
+					12, color.darkened(0.30) if locked else color, stroke, true)
+		EncounterPresenter.OPPONENT_MARATHON:
+			draw_arc(center, radius - stroke * 1.65, 0.0, TAU, 48,
+				_accent.darkened(0.30) if locked else _accent, 2.25, true)
+
+
+func _draw_mode_badge(center: Vector2, radius: float) -> void:
+	if _mode_icon == null:
+		return
+	draw_circle(center, radius, Color("#1b1823"), true, -1.0, true)
+	draw_circle(center, radius, Color("#63566b"), false, 1.8, true)
+	var extent := Vector2.ONE * radius * 1.42
+	var ink := Color("#d0c3d6") if disabled else Color("#ffefdc")
+	draw_texture_rect(_mode_icon, Rect2(center - extent * 0.5, extent), false, ink)
 
 func _draw_type_glyph(center: Vector2, radius: float, ink: Color) -> void:
 	match node_type:

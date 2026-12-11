@@ -9,6 +9,7 @@ extends Control
 signal node_activated(node_id: String)
 signal streaming_changed(pending_count: int)
 
+const EncounterPresenter := preload("res://scripts/ui/campaign/CampaignEncounterPresenter.gd")
 const NodeScene := preload("res://scenes/campaign/CampaignNode.tscn")
 const UnlockRulesModel := preload("res://scripts/domain/campaign/CampaignUnlockRules.gd")
 const LayoutModel := preload("res://scripts/ui/campaign/CampaignMapLayout.gd")
@@ -425,16 +426,7 @@ func _configure_view(node_id: String) -> void:
 	if view == null or node == null:
 		return
 	var state := int(_states.get(node_id, UnlockRulesModel.State.LOCKED))
-	view.configure(node, state, _accent_for(node), node_id == _selected_id)
-
-
-func _accent_for(node: CampaignNode) -> Color:
-	if node.accent != "":
-		return Color(node.accent)
-	if node.fixed_god_id() != "":
-		return Color(str(MonsterLoader.get_god(node.fixed_god_id()).get("color",
-			UITheme.COL_NEON_PINK.to_html())))
-	return UITheme.COL_NEON_PINK
+	view.configure(node, state, EncounterPresenter.opponent_color(node), node_id == _selected_id)
 
 
 func _on_view_control_pressed(view: CampaignNodeView) -> void:
@@ -524,11 +516,7 @@ func _draw_edges() -> void:
 
 
 func _edge_color(node: CampaignNode) -> Color:
-	if node != null and node.fixed_god_id() != "":
-		return Color(str(MonsterLoader.get_god(node.fixed_god_id()).get("color",
-			UITheme.COL_CAMPAIGN_EDGE_LIT.to_html())))
-	return UITheme.COL_CAMPAIGN_EDGE_LIT
-
+	return EncounterPresenter.opponent_color(node) if node != null else UITheme.COL_CAMPAIGN_EDGE_LIT
 
 ## Quelques repères de chapitre, limités à la bande de rendu courante.
 func _draw_map_marks() -> void:

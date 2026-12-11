@@ -7,6 +7,7 @@ const GraphModel := preload("res://scripts/domain/campaign/CampaignGraph.gd")
 const ProgressModel := preload("res://scripts/domain/campaign/CampaignProgress.gd")
 const StoreModel := preload("res://scripts/data/campaign/CampaignProgressStore.gd")
 const ServiceModel := preload("res://scripts/application/campaign/CampaignService.gd")
+const EncounterPresenter := preload("res://scripts/ui/campaign/CampaignEncounterPresenter.gd")
 const Codec := preload("res://scripts/data/PlayerSaveCodec.gd")
 const ProfileFixture := preload("res://tests/support/PlayerProfileFixture.gd")
 const PATH := "user://campaign_encounter_checks.json"
@@ -34,6 +35,7 @@ func run() -> void:
 	var profile_before: Dictionary = PlayerData.get_profile()
 	_test_tutorial()
 	_test_intro_mirrors()
+	_test_stone_duels()
 	_test_classic_fixed()
 	_test_early_curve()
 	_test_random_mode()
@@ -68,6 +70,47 @@ func _enter(node_id: String) -> Dictionary:
 	if not bool(result.get("ok", false)):
 		printerr("  ", result.get("reason", ""))
 	return result
+
+
+func _test_stone_duels() -> void:
+	var classics := 0
+	var mirrors := 0
+	for entry in _graph.nodes():
+		var node := entry as CampaignNode
+		if node.type != CampaignNode.TYPE_NORMAL or not node.fixed_god_id().is_empty():
+			continue
+		var mirror := node.game_mode() == GameModeRules.MODE_MIRROR \
+			and not node.mirror_fixed_deck().is_empty() and node.generator_god_id().is_empty()
+		var classic := node.game_mode() == GameModeRules.MODE_CLASSIC \
+			and node.opponent_god_policy() == CampaignNode.GOD_FIXED
+		if not mirror and not classic:
+			continue
+		mirrors += int(mirror)
+		classics += int(classic)
+		var entered := _enter(node.id)
+		if not entered.get("ok", false):
+			continue
+		if mirror:
+			_check(BattleContext.confirm_mode_preparation()
+				and BattleContext.effective_player_deck() == node.mirror_fixed_deck()
+				and BattleContext.effective_player_god_id().is_empty(),
+				"Stone : %s distribue le même deck neutre aux deux camps" % node.id)
+		var deck := BattleContext.effective_opponent_deck()
+		var reward := CampaignRewardService.amounts(node, true)
+		_check(BattleContext.effective_opponent_god_id().is_empty()
+			and str(BattleContext.current_opponent().get("name", "")).contains("Pr.Stone")
+			and EncounterPresenter.opponent_kind(node) == EncounterPresenter.OPPONENT_NEUTRAL
+			and DeckRules.affinity_count(deck, "neutral") == DeckRules.DECK_SIZE
+			and int(reward["divine"]) == 0 and int(reward["neutral"]) > 0,
+			"Stone : %s annonce et prépare le professeur avec ses récompenses neutres" % node.id)
+		var manager := TurnManager.new()
+		var driver := CampaignMatchDriver.new()
+		driver.setup(manager)
+		_check(driver.start(), "Stone : %s démarre sur le plateau" % node.id)
+		driver.free()
+		manager.free()
+		BattleContext.clear_campaign_node()
+	_check(classics == 14 and mirrors == 6, "Stone : vingt duels, dont six en Miroir")
 
 
 func _test_tutorial() -> void:

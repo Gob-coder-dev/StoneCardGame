@@ -14,6 +14,7 @@ signal launch_requested(node_id: String)
 signal replay_requested(sequence_ids: Array[String])
 signal closed
 
+const ModeIcons := preload("res://scripts/ui/campaign/CampaignModeIcons.gd")
 const GodIdentityModel := preload("res://scripts/data/GodIdentity.gd")
 const BotIdentityModel := preload("res://scripts/data/BotIdentity.gd")
 
@@ -24,8 +25,9 @@ const BotIdentityModel := preload("res://scripts/data/BotIdentity.gd")
 @onready var type_row: HBoxContainer = $Panel/Margin/Content/Chips
 @onready var type_label: Label = $Panel/Margin/Content/Chips/TypeLabel
 @onready var mode_card: PanelContainer = $Panel/Margin/Content/InfoCards/ModeCard
-@onready var mode_label: Label = \
-	$Panel/Margin/Content/InfoCards/ModeCard/ModeBox/ModeLabel
+@onready var mode_badge: HBoxContainer = $Panel/Margin/Content/InfoCards/ModeCard/ModeBox/ModeBadge
+@onready var mode_icon: TextureRect = mode_badge.get_node("Icon")
+@onready var mode_label: Label = mode_badge.get_node("ModeLabel")
 @onready var mode_hint: Label = \
 	$Panel/Margin/Content/InfoCards/ModeCard/ModeBox/ModeHint
 @onready var difficulty_card: PanelContainer = \
@@ -123,7 +125,8 @@ func open(summary: Dictionary, state: int, opener: Control = null) -> void:
 	type_row.visible = type_label.visible
 	_apply_chip(type_label, _type_color(node_type))
 	mode_label.text = str(summary.get("mode_label", ""))
-	mode_label.visible = mode_label.text != ""
+	mode_badge.visible = not mode_label.text.is_empty()
+	mode_icon.texture = ModeIcons.icon(str(summary.get("mode", GameModeRules.MODE_CLASSIC)))
 	mode_hint.text = str(summary.get("mode_description", ""))
 	mode_hint.visible = mode_hint.text != ""
 	var tier := int(summary.get("tier", CardPowerTierRules.MIN_TIER))

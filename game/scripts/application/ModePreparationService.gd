@@ -103,8 +103,8 @@ func _mirror(generation_seed: int, max_tier: int, constraints: Dictionary = {}) 
 	var raw_fixed: Variant = constraints.get("mirror_fixed_deck", [])
 	var fixed_deck: Array = (raw_fixed as Array).duplicate() if raw_fixed is Array else []
 	if not fixed_deck.is_empty():
-		if god_id == "":
-			return {"ok": false, "reason": "Un deck miroir imposé exige un dieu."}
+		if god_id.is_empty() and DeckRules.affinity_count(fixed_deck, "neutral") != DeckRules.DECK_SIZE:
+			return {"ok": false, "reason": "Un deck miroir sans dieu doit contenir huit cartes neutres."}
 		var fixed_loadout := GameLoadout.create(god_id, fixed_deck, generation_seed)
 		if not fixed_loadout.is_valid():
 			return {"ok": false, "reason": "Le deck miroir imposé est invalide."}

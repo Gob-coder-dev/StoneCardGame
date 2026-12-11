@@ -1274,10 +1274,30 @@ def add_veskar_power_impasse() -> None:
 
 add_veskar_power_impasse()
 
+# Les duels de Stone reprennent les nœuds, paliers et profils d'IA existants.
+stone_duels = json.loads((ROOT / "data" / "campaign" / "authoring" / "stone_duels.json")
+                         .read_text(encoding="utf-8"))
+for node_id, deck in stone_duels.items():
+    node = nodes[node_id]
+    encounter = node["encounter"]
+    if node["type"] != "normal" or encounter["game_mode"] not in {"classic", "mirror"}:
+        raise SystemExit(f"Duel de Stone invalide sur {node_id}")
+    encounter["fixed_god_id"] = ""
+    if encounter["game_mode"] == "classic":
+        encounter.update(opponent_god_policy="fixed", opponent_deck_policy="fixed",
+                         fixed_deck=deck)
+    else:
+        encounter.update(generator_god_id="", generator_min_god_cards=0,
+                         generator_min_power_cards={}, mirror_fixed_deck=deck)
+
 # Recompenses declaratives par lignee et nombre de copies.
 assign_rewards(nodes, REWARD_CONFIG, json.loads(
     (ROOT / "data" / "economy" / "economy_config.json").read_text(encoding="utf-8")
 )["first_tutorial_cards"])
+for node_id in stone_duels:
+    reward = nodes[node_id]["rewards"]
+    reward["neutral_souls"] += reward["divine_souls"]
+    reward["divine_souls"] = 0
 
 # ── Contrôles de construction ───────────────────────────────────────────────
 # Les réécritures de mode peuvent changer la nature d'une rencontre après sa

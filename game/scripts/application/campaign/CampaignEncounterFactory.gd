@@ -80,6 +80,8 @@ static func _resolve_mode(node: CampaignNode, player_god_id: String,
 				result.name = _god_name(mirror_god)
 				result.description = "Un deck miroir fixe de %s, copié pour les deux camps." % result.name
 				result.portrait = str(MonsterLoader.get_god(mirror_god).get("asset", ""))
+			elif not node.mirror_fixed_deck().is_empty():
+				result.description = "Le Pr. Stone et toi recevez le même deck neutre."
 			else:
 				result.name = "Reflet"
 				result.description = "Un seul loadout généré, copié pour les deux camps."

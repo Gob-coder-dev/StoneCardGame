@@ -354,8 +354,6 @@ static func _generator_problems(node: CampaignNode, result: Array[String]) -> vo
 	if not mirror_deck.is_empty():
 		if mode != GameModeRulesModel.MODE_MIRROR:
 			result.append("deck miroir fixe hors du mode Miroir sur '%s'." % node.id)
-		if generator_god_id == "":
-			result.append("deck miroir fixe sans dieu imposé sur '%s'." % node.id)
 
 
 

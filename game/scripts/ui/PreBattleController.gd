@@ -8,12 +8,16 @@ extends Control
 
 const SessionLink := preload("res://scripts/network/LanSessionLink.gd")
 const CoordinatorModel := preload("res://scripts/network/LanMatchCoordinator.gd")
+const ModeIcons := preload("res://scripts/ui/campaign/CampaignModeIcons.gd")
 const Routes := preload("res://scripts/ui/GameRoutes.gd")
 const GodIdentityModel := preload("res://scripts/data/GodIdentity.gd")
 
 @onready var duel_label: Label = $VBoxCenter/DuelLabel
 @onready var npc_label: Label = $VBoxCenter/NPCLabel
 @onready var difficulty_label: Label = $VBoxCenter/DifficultyLabel
+@onready var mode_badge: HBoxContainer = $VBoxCenter/ModeBadge
+@onready var mode_icon: TextureRect = $VBoxCenter/ModeBadge/Icon
+@onready var mode_label: Label = $VBoxCenter/ModeBadge/ModeLabel
 @onready var player_god_portrait: GodPortrait = $VBoxCenter/GodDuel/PlayerGod/Portrait
 @onready var player_god_name: Label = $VBoxCenter/GodDuel/PlayerGod/Name
 @onready var player_god_family: Label = $VBoxCenter/GodDuel/PlayerGod/Family
@@ -92,11 +96,20 @@ func _setup_campaign() -> void:
 	if marathon != null:
 		difficulty_label.text = "MARATHON • MANCHE %d / %d" % [
 			marathon.round_number(), marathon.round_count()]
+	var service := BattleContext.campaign_service
+	var node := service.node(BattleContext.campaign_node_id) if service != null else null
+	var rules: Dictionary = BattleContext.mode_state().get("rules", {})
+	var mode := ModeIcons.for_node(node) if node != null else str(rules.get("mode", GameModeRules.MODE_CLASSIC))
+	mode_label.text = ModeIcons.label(mode)
+	mode_icon.texture = ModeIcons.icon(mode)
+	mode_badge.show()
 	var human_id := BattleContext.effective_player_god_id()
 	var npc_id := BattleContext.effective_opponent_god_id()
 	var human_identity := GodIdentityModel.player(human_id)
 	var npc_identity := GodIdentityModel.bot(npc_id)
 	var npc_is_godless := MonsterLoader.get_god(npc_id).is_empty()
+	if GameModeRules.generates_loadout(mode) and not npc_is_godless:
+		npc_label.text = str(npc_identity.get("name", npc_id))
 	background.set_gods(human_identity, npc_identity)
 	_setup_god_identity(player_god_portrait, player_god_name, player_god_family,
 		human_identity, "TOI • %s" % str(human_identity.get("name", "Sans dieu")))
@@ -235,9 +248,7 @@ func _opponent_name() -> String:
 	if _is_pvp():
 		return PvpMatchContext.remote_name if PvpMatchContext.remote_name != "" \
 			else "L'adversaire"
-	var opponent := BattleContext.current_opponent()
-	return UIFormat.combatant_name(str(
-		opponent.get("combatant_name", opponent.get("name", "L'adversaire"))), 18)
+	return UIFormat.combatant_name(npc_label.text, 18)
 
 
 func _show_coin_face(show_player: bool) -> void:
