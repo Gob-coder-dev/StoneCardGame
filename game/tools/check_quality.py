@@ -124,6 +124,8 @@ def check_export(binary: str, output: Path, timeout: int) -> bool:
     if not succeeded(result) or not zipfile.is_zipfile(archive):
         print(f"FAIL export: see {output / 'export.log'}", flush=True)
         return False
+    gods = json.loads((PROJECT / "data/gods.json").read_text(encoding="utf-8"))["gods"]
+    policies = [f"data/bosses/{god['id']}.sspolicy" for god in gods]
     with zipfile.ZipFile(archive) as package:
         names = package.namelist()
         excluded = ("tests/", "tools/", "data/audio/sources/", "data/campaign/authoring/",
@@ -133,9 +135,15 @@ def check_export(binary: str, output: Path, timeout: int) -> bool:
         identities = ("rl_rules.sha256", "lan_rules.sha256")
         invalid = [name for name in identities if name not in names
                    or not re.fullmatch(rb"[0-9a-f]{64}", package.read(name))]
-        clean = not unwanted and not invalid and "project.binary" in names
+        bad_policies = [name for name in policies if name not in names
+                        or not (PROJECT / name).is_file()
+                        or package.read(name) != (PROJECT / name).read_bytes()]
+        clean = not unwanted and not invalid and not bad_policies and "project.binary" in names
     print(f"{'PASS' if clean else 'FAIL'} export: {archive.stat().st_size / 1024**2:.2f} MiB, "
-          f"{len(unwanted)} excluded files found, {len(invalid)} invalid identities", flush=True)
+          f"{len(unwanted)} excluded files found, {len(invalid)} invalid identities, "
+          f"{len(policies) - len(bad_policies)}/{len(policies)} boss policies verified", flush=True)
+    for name in bad_policies:
+        print(f"  Missing or mismatched boss policy: {name}", flush=True)
     return clean
 
 

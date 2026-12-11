@@ -1,12 +1,11 @@
 import json
 
 import pytest
-import torch
 from checkpoint_fixtures import certified
 
 from samstone_rl.models.policy import build_policy
 from samstone_rl.utils.certification import require_certified
-from samstone_rl.utils.checkpoints import file_checksum, load_checkpoint
+from samstone_rl.utils.checkpoints import file_checksum, load_checkpoint, save_checkpoint
 from samstone_rl.utils.run_layout import artifact_path, canonical_config
 
 
@@ -19,7 +18,7 @@ def test_legacy_checkpoint_keeps_its_signature_while_names_are_resolved(tmp_path
     certificate["phase"] = "phase4"
     checkpoint["phase4_automation"] = {"status": "completed"}
     path = tmp_path / "phase4_validated.pt"
-    torch.save(checkpoint, path)
+    save_checkpoint(path, checkpoint)
     digest = file_checksum(path)
 
     loaded = load_checkpoint(artifact_path(tmp_path, "foundation_validated.pt"))

@@ -53,7 +53,9 @@ def test_adjacent_miasma_only_marks_enemies_present_at_cast():
         ("crache_cendre_n4", 2, 1, "bottom", 4),
     ],
 )
-def test_miasma_survives_target_capture_and_ends_on_source_capture(caster, row, col, direction, strength):
+def test_miasma_survives_target_capture_and_ends_on_source_capture(
+    caster, row, col, direction, strength
+):
     from samstone_rl.batch_engine.catalog import NumericStoneCatalog
     from samstone_rl.batch_engine.encoding import DirectStateEncoder
     from samstone_rl.vector_engine.tactical import VectorTacticalEvaluator

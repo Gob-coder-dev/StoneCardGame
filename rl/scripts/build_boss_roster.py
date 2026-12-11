@@ -11,12 +11,16 @@ def main() -> int:
     parser = argparse.ArgumentParser(
         description="Fige les six meilleurs decks valides de recherche de decks."
     )
-    parser.add_argument("source", type=Path, help="dossier des rapports ou registre avec --fixed-decks")
+    parser.add_argument(
+        "source", type=Path, help="dossier des rapports ou registre avec --fixed-decks"
+    )
     parser.add_argument("self_play_checkpoint", type=Path)
     parser.add_argument(
         "--pilot", action="store_true", help="retenir les meilleurs finalistes du pilote"
     )
-    parser.add_argument("--fixed-decks", action="store_true", help="réutiliser les decks d'un registre")
+    parser.add_argument(
+        "--fixed-decks", action="store_true", help="réutiliser les decks d'un registre"
+    )
     parser.add_argument(
         "--reuse", action="store_true", help="reprendre le meme registre sans le modifier"
     )

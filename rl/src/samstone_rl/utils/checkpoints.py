@@ -13,18 +13,24 @@ import os
 import tempfile
 import time
 from pathlib import Path
-from typing import Any
+from typing import Any, BinaryIO
 
 import torch
+from packaging.version import Version
 
+from . import checkpoint_format
 from .run_layout import canonical_checkpoint
 
 
 def file_checksum(path: str | Path) -> str:
-    digest = hashlib.sha256()
     with Path(path).open("rb") as stream:
-        for block in iter(lambda: stream.read(1024 * 1024), b""):
-            digest.update(block)
+        return _stream_checksum(stream)
+
+
+def _stream_checksum(stream: BinaryIO) -> str:
+    digest = hashlib.sha256()
+    for block in iter(lambda: stream.read(1024 * 1024), b""):
+        digest.update(block)
     return digest.hexdigest()
 
 
@@ -83,10 +89,14 @@ def save_checkpoint(path: str | Path, payload: dict[str, Any]) -> None:
     target = Path(path)
     target.parent.mkdir(parents=True, exist_ok=True)
     temporary = target.with_suffix(target.suffix + ".tmp")
-    with temporary.open("wb") as stream:
-        torch.save(payload, stream)
-        stream.flush()
-        os.fsync(stream.fileno())
+    try:
+        with temporary.open("wb") as stream:
+            checkpoint_format.write_checkpoint(stream, payload)
+            stream.flush()
+            os.fsync(stream.fileno())
+    except Exception:
+        temporary.unlink(missing_ok=True)
+        raise
     checksum = file_checksum(temporary)
     journal = target.with_suffix(target.suffix + ".pending.json")
     atomic_text(journal, json.dumps({"target": target.name, "sha256": checksum}))
@@ -99,14 +109,26 @@ def load_checkpoint(path: str | Path) -> dict[str, Any]:
     target = Path(path).resolve()
     sidecar = target.with_suffix(target.suffix + ".sha256")
     journal = target.with_suffix(target.suffix + ".pending.json")
-    actual = file_checksum(target)
-    if journal.is_file():
-        pending = json.loads(journal.read_text(encoding="utf-8"))
-        if pending.get("target") == target.name and pending.get("sha256") == actual:
-            atomic_text(sidecar, f"{actual}  {target.name}\n")
-            journal.unlink()
-    if sidecar.is_file():
-        fields = sidecar.read_text(encoding="ascii").split()
-        if not fields or fields[0] != actual:
-            raise ValueError(f"checksum invalide pour {target}")
-    return canonical_checkpoint(torch.load(target, map_location="cpu", weights_only=False))
+    with target.open("rb") as stream:
+        actual = _stream_checksum(stream)
+        if journal.is_file():
+            pending = json.loads(journal.read_text(encoding="utf-8"))
+            if pending.get("target") == target.name and pending.get("sha256") == actual:
+                atomic_text(sidecar, f"{actual}  {target.name}\n")
+                journal.unlink()
+        if sidecar.is_file():
+            fields = sidecar.read_text(encoding="ascii").split()
+            if not fields or fields[0] != actual:
+                raise ValueError(f"checksum invalide pour {target}")
+        stream.seek(0)
+        payload = checkpoint_format.read_checkpoint(stream)
+        if payload is None:
+            # Versions <= 2.9.1: GHSA-63cw-57p8-fm3p affects even weights_only.
+            if Version(str(torch.__version__)) < Version("2.10.0"):
+                raise ValueError(
+                    f"checkpoint PyTorch ancien : {target}. Utilisez scripts/convert_checkpoint.py "
+                    "dans un environnement CPU avec PyTorch 2.10 ou plus récent."
+                )
+            stream.seek(0)
+            payload = torch.load(stream, map_location="cpu", weights_only=True)
+        return canonical_checkpoint(payload)

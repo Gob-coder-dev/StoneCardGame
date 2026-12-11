@@ -368,6 +368,11 @@ aussi être testés sur l'écran cible.
 
 ## Export Android
 
+Les six modèles `.sspolicy` des défis sont suivis dans `data/bosses/`.
+Ce jeu de modèles est celui du pilote. Le contrôle d’export
+`tools/check_quality.py --export` vérifie que le paquet contient une copie exacte de chaque modèle
+attendu par le catalogue des dieux.
+
 1. Installer le JDK 17 et le SDK Android.
 2. Dans Godot, ouvrir **Projet → Export → Android**.
 3. Configurer un keystore de signature pour une distribution, ou utiliser le

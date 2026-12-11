@@ -186,3 +186,23 @@ Les modèles, les rapports historiques et leurs empreintes sont conservés.
 Les nouveaux checkpoints enregistrent les identifiants de rôle. Les lecteurs
 interprètent les anciens noms dans leur contexte. Les validations officielles
 restent liées à leur arbitre et à la provenance des poids.
+
+### Convertir un ancien checkpoint pour DirectML
+
+Les nouveaux fichiers `.pt` utilisent une archive de données sans pickle. Le
+lecteur accepte ce format sur CPU et DirectML. Les anciens fichiers PyTorch
+nécessitent un environnement séparé avec **PyTorch CPU 2.10 ou plus récent**
+pour être lus en mode restreint. PyTorch 2.4.1, requis par DirectML, refuse
+ces anciens fichiers.
+
+Depuis `rl/`, avec l’environnement CPU récent et le package du projet installé
+dans cet environnement, créer une copie compatible avec DirectML.
+
+```powershell
+python scripts/convert_checkpoint.py ancien.pt portable.pt
+```
+
+Le fichier source reste la référence des rapports historiques. La copie
+possède une nouvelle empreinte de fichier et conserve ses tenseurs et
+métadonnées. Utiliser cette copie comme source dans le nouveau run et suivre
+les contrôles de provenance habituels.

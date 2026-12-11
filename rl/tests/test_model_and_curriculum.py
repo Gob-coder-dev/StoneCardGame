@@ -16,6 +16,7 @@ from samstone_rl.training.curriculum import (
 from samstone_rl.training.foundation import PPOTrainer
 from samstone_rl.training.foundation import main as ppo_main
 from samstone_rl.training.validation import EvaluationSlice, FoundationGateReport
+from samstone_rl.utils.checkpoints import save_checkpoint
 from samstone_rl.utils.optim import DirectMLAdam
 
 
@@ -355,7 +356,7 @@ def test_checkpoint_reload_reproduces_deterministic_decision(tmp_path):
     with torch.no_grad():
         expected, _, _ = model.act(observation, mask, deterministic=True)
     path = tmp_path / "checkpoint.pt"
-    torch.save({"model": model.state_dict(), "config": {"model": {"hidden_dim": 32}}}, path)
+    save_checkpoint(path, {"model": model.state_dict(), "config": {"model": {"hidden_dim": 32}}})
     reloaded = CheckpointOpponent(path)
     with torch.no_grad():
         actual, _, _ = reloaded.model.act(observation, mask, deterministic=True)
@@ -368,7 +369,8 @@ def test_weights_only_checkpoint_import_resets_training_state(tmp_path):
         for parameter in source.parameters():
             parameter.fill_(0.125)
     checkpoint = tmp_path / "source.pt"
-    torch.save(
+    save_checkpoint(
+        checkpoint,
         {
             "model": source.state_dict(),
             "global_step": 123_456,
@@ -377,7 +379,6 @@ def test_weights_only_checkpoint_import_resets_training_state(tmp_path):
             "best_stage_index": 3,
             "curriculum": {"stage_index": 3, "completed": True},
         },
-        checkpoint,
     )
 
     trainer = PPOTrainer.__new__(PPOTrainer)

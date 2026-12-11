@@ -23,7 +23,8 @@ from samstone_rl.utils.checkpoints import (
 def _checkpoint(path: Path, completed: bool = True) -> None:
     model_config = {"architecture": "tactical_actor_critic", "hidden_dim": 16}
     model = build_policy({"model": model_config})
-    torch.save(
+    save_checkpoint(
+        path,
         certified(
             {
                 "model": model.state_dict(),
@@ -34,7 +35,6 @@ def _checkpoint(path: Path, completed: bool = True) -> None:
             },
             "foundation",
         ),
-        path,
     )
 
 

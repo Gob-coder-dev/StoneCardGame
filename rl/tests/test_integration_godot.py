@@ -7,7 +7,6 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-import torch
 import yaml
 
 from samstone_rl.bridge.godot_process import GodotProcess
@@ -24,6 +23,7 @@ from samstone_rl.evaluation import (
 from samstone_rl.models.actor_critic import ActorCritic
 from samstone_rl.opponents import CheckpointOpponent, GodotProfileOpponent
 from samstone_rl.training.foundation import PPOTrainer
+from samstone_rl.utils.checkpoints import load_checkpoint, save_checkpoint
 
 
 @pytest.mark.skipif(not os.environ.get("GODOT_BIN"), reason="GODOT_BIN non defini")
@@ -197,8 +197,9 @@ def test_process_pool_routes_matches_across_workers():
 def test_deck_evaluator_runs_real_matches_and_resumes_from_cache(tmp_path):
     checkpoint_path = tmp_path / "policy.pt"
     model = ActorCritic(929, 128, 16)
-    torch.save(
-        {"model": model.state_dict(), "config": {"model": {"hidden_dim": 16}}}, checkpoint_path
+    save_checkpoint(
+        checkpoint_path,
+        {"model": model.state_dict(), "config": {"model": {"hidden_dim": 16}}},
     )
     bridge = GodotProcess()
     env = SamStoneEnv()
@@ -246,8 +247,9 @@ def test_deck_evaluator_runs_real_matches_and_resumes_from_cache(tmp_path):
 def test_batched_deck_evaluator_runs_policy_on_both_sides(tmp_path):
     checkpoint_path = tmp_path / "policy.pt"
     model = ActorCritic(929, 128, 16)
-    torch.save(
-        {"model": model.state_dict(), "config": {"model": {"hidden_dim": 16}}}, checkpoint_path
+    save_checkpoint(
+        checkpoint_path,
+        {"model": model.state_dict(), "config": {"model": {"hidden_dim": 16}}},
     )
     bridge = GodotProcess()
     store = MatchStore(tmp_path / "matches.sqlite3")
@@ -277,8 +279,9 @@ def test_deck_search_cli_pilot_end_to_end(tmp_path):
     root = Path(__file__).resolve().parents[1]
     checkpoint_path = tmp_path / "policy.pt"
     model = ActorCritic(929, 128, 16)
-    torch.save(
-        {"model": model.state_dict(), "config": {"model": {"hidden_dim": 16}}}, checkpoint_path
+    save_checkpoint(
+        checkpoint_path,
+        {"model": model.state_dict(), "config": {"model": {"hidden_dim": 16}}},
     )
     config = {
         "seed": 17,
@@ -593,7 +596,7 @@ def test_official_foundation_config_runs_and_records_its_first_stage(tmp_path):
         if line
     ]
     assert {event["context"]["stage"] for event in events} == {"precision_0"}
-    checkpoint = torch.load(output / "latest.pt", map_location="cpu", weights_only=False)
+    checkpoint = load_checkpoint(output / "latest.pt")
     assert checkpoint["curriculum"]["stage_index"] == 0
     assert checkpoint["curriculum"]["current"]["anticipation"] is False
 

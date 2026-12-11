@@ -67,7 +67,9 @@ static func _battle_monster(monster: BattleMonsterModel, monster_id: String) -> 
 		"long_blade_sides": monster.long_blades.duplicate(),
 		"shield_sides": monster.shields.duplicate(),
 		"swarm_blades": monster.swarm_blades.duplicate(),
+		"swarm_placements": monster.swarm_placements.duplicate(true),
 		"miasma_weakness": monster.miasma_weakness,
+		"miasma_targets": monster.miasma_targets,
 		"temporary_weakness": monster.temporary_weakness,
 		"temporary_weakness_owner": monster.temporary_weakness_owner,
 		"coin_flipped": monster.coin_flipped

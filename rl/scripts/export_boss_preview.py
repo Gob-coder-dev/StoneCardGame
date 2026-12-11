@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Install the six local boss policies tested in the comparison tournament."""
+
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory

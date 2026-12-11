@@ -17,6 +17,7 @@ from samstone_rl.models import ActorCritic, TacticalActorCritic
 from samstone_rl.opponents import RandomOpponent
 from samstone_rl.tactics import TacticalActionEncoder
 from samstone_rl.training.foundation import PPOTrainer
+from samstone_rl.utils.checkpoints import load_checkpoint
 
 DECK = [
     "devoracle_n3",
@@ -196,7 +197,7 @@ def test_bootstrap_evaluation_promotes_solved_stages_before_training(tmp_path: P
         assert observed_offsets == [400100000, 400200000, 400300000]
         assert trainer.curriculum.current.name == "precision_025"
         assert trainer.curriculum.bootstrap_evaluation_completed
-        checkpoint = torch.load(tmp_path / "run" / "latest.pt", weights_only=False)
+        checkpoint = load_checkpoint(tmp_path / "run" / "latest.pt")
         assert checkpoint["curriculum"]["stage_index"] == 1
         assert checkpoint["curriculum"]["bootstrap_evaluation_completed"]
     finally:

@@ -13,6 +13,7 @@ from samstone_rl.models.policy import build_policy
 from samstone_rl.opponents import GodotProfileOpponent, RandomOpponent
 from samstone_rl.opponents.checkpoint import CheckpointOpponent
 from samstone_rl.training.league import LeagueOpponent
+from samstone_rl.utils.checkpoints import save_checkpoint
 
 
 @pytest.mark.parametrize("architecture", ["actor_critic", "tactical_actor_critic"])
@@ -23,7 +24,7 @@ def test_batched_champions_match_scalar_games(tmp_path, monkeypatch, architectur
     for generation in range(2):
         torch.manual_seed(30 + generation)
         path = tmp_path / f"champion_{generation}.pt"
-        torch.save({"model": build_policy(config).state_dict(), "config": config}, path)
+        save_checkpoint(path, {"model": build_policy(config).state_dict(), "config": config})
         opponent = CheckpointOpponent(path, deterministic=deterministic)
         reference = CheckpointOpponent(path, deterministic=deterministic)
         batch_method = opponent.choose_many

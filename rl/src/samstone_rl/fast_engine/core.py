@@ -812,7 +812,12 @@ class FastSimulator:
                 "long_blade_sides": _side_dict(stone.long),
                 "shield_sides": _side_dict(stone.shields),
                 "swarm_blades": _side_dict(stone.swarm),
+                "swarm_placements": {
+                    str(donor): [SIDES[side] for side in sides]
+                    for donor, sides in stone.swarm_placements.items()
+                },
                 "miasma_weakness": stone.miasma_weakness,
+                "miasma_targets": stone.miasma_targets,
                 "temporary_weakness": stone.temporary_weakness,
                 "temporary_weakness_owner": stone.temporary_weakness_owner,
                 "coin_flipped": stone.coin_flipped,

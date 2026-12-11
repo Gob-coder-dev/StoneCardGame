@@ -49,11 +49,18 @@ def play(env, case, roster, actors):
     left, right = roster.decks[case["left"]], roster.decks[case["right"]]
     env.agent_player = case["player"]
     god = left.god_id if env.agent_player == 1 else right.god_id
-    obs, info = env.reset(seed=case["seed"], options={"config": {
-        "human_god": left.god_id, "ai_god": right.god_id,
-        "human_deck": list(left.stone_ids), "ai_deck": list(right.stone_ids),
-        "first_player": case["first"],
-    }})
+    obs, info = env.reset(
+        seed=case["seed"],
+        options={
+            "config": {
+                "human_god": left.god_id,
+                "ai_god": right.god_id,
+                "human_deck": list(left.stone_ids),
+                "ai_deck": list(right.stone_ids),
+                "first_player": case["first"],
+            }
+        },
+    )
     while "episode" not in info:
         with torch.no_grad():
             action, _, _ = act_from_info(actors[god], obs, info)
@@ -67,10 +74,14 @@ def summarize(cases, results, scenarios, seed):
     summary["score_lower_95"] = score_lower_bound(paired, 0.95, 4000, seed)
     for index, scenario in enumerate(scenarios):
         god = scenario["god"]
-        mirror_cases, mirror_results = zip(*(
-            (case, result) for case, result in zip(cases, results, strict=True)
-            if case["left"] == case["right"] == index
-        ), strict=True)
+        mirror_cases, mirror_results = zip(
+            *(
+                (case, result)
+                for case, result in zip(cases, results, strict=True)
+                if case["left"] == case["right"] == index
+            ),
+            strict=True,
+        )
         mirror_summary = duel_summary(mirror_cases, mirror_results, scenarios)
         paired = mirror_summary["paired_scores"]
         summary["by_god"][god]["mirror_score_lower_95"] = score_lower_bound(
@@ -83,7 +94,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("run", type=Path, help="dossier de spécialisation des six dieux")
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--repetitions", type=int, default=16, help="parties par placement et premier joueur")
+    parser.add_argument(
+        "--repetitions", type=int, default=16, help="parties par placement et premier joueur"
+    )
     parser.add_argument("--workers", type=int, default=8)
     parser.add_argument("--seed", type=int, default=9137000000000)
     args = parser.parse_args()
@@ -122,18 +135,36 @@ def main():
         if engine != roster.engine_checksum:
             raise ValueError("l'arbitre Godot ne correspond plus à la spécialisation")
         identity = dict(
-            protocol="generaliste_specialistes_v1", roster=roster.to_dict(), engine=manifest,
-            checkpoints=checkpoints, seed=args.seed, repetitions=args.repetitions,
+            protocol="generaliste_specialistes_v1",
+            roster=roster.to_dict(),
+            engine=manifest,
+            checkpoints=checkpoints,
+            seed=args.seed,
+            repetitions=args.repetitions,
         )
         print(f"Tournoi Godot: {len(cases)} parties", flush=True)
         results = run_tournament(
-            cases, environments, lambda env, case: play(env, case, roster, actors),
-            args.output, identity,
+            cases,
+            environments,
+            lambda env, case: play(env, case, roster, actors),
+            args.output,
+            identity,
         )
-        summary = summarize(cases, results, [{"god": deck.god_id} for deck in roster.decks], args.seed)
-        atomic_text(args.output / "rapport.json", json.dumps({
-            "perspective": "specialists", "protocol": identity, "results": summary,
-        }, ensure_ascii=False, indent=2))
+        summary = summarize(
+            cases, results, [{"god": deck.god_id} for deck in roster.decks], args.seed
+        )
+        atomic_text(
+            args.output / "rapport.json",
+            json.dumps(
+                {
+                    "perspective": "specialists",
+                    "protocol": identity,
+                    "results": summary,
+                },
+                ensure_ascii=False,
+                indent=2,
+            ),
+        )
         print(f"Score spécialistes: {summary['score']:.1%}")
         print(f"Rapport: {args.output / 'rapport.json'}")
 

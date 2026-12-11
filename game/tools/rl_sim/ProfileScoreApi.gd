@@ -34,7 +34,12 @@ static func scores(request: Dictionary) -> Dictionary:
 		monster.random_blades = data["random_blade_sides"].duplicate()
 		monster.long_blades = data["long_blade_sides"].duplicate()
 		monster.shields = data["shield_sides"].duplicate()
+		var placements: Dictionary = data.get("swarm_placements", {})
+		for donor_id in placements:
+			# Les clés JSON redeviennent des IDs numériques pour SwarmSystem.
+			monster.swarm_placements[int(donor_id)] = placements[donor_id].duplicate()
 		monster.miasma_weakness = int(data["miasma_weakness"])
+		monster.miasma_targets = int(data.get("miasma_targets", 0))
 		monster.temporary_weakness = int(data["temporary_weakness"])
 		var owner := int(data["temporary_weakness_owner"])
 		monster.temporary_weakness_owner = 0 if owner == 0 else (2 if owner == observer else 1)

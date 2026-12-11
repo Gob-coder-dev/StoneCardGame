@@ -3,7 +3,6 @@ import os
 from pathlib import Path
 
 import pytest
-import torch
 import yaml
 from checkpoint_fixtures import certified
 
@@ -18,12 +17,14 @@ from samstone_rl.specialization.gate import (
 from samstone_rl.specialization.ladder import BossLadderTrainer
 from samstone_rl.specialization.roster import file_checksum
 from samstone_rl.specialization.trainer import BossSpecialistTrainer
+from samstone_rl.utils.checkpoints import load_checkpoint, save_checkpoint
 
 
 def _validated_self_play(path: Path, hidden: int = 16) -> None:
     model_config = {"architecture": "tactical_actor_critic", "hidden_dim": hidden}
     model = build_policy({"model": model_config})
-    torch.save(
+    save_checkpoint(
+        path,
         certified(
             {
                 "model": model.state_dict(),
@@ -39,7 +40,6 @@ def _validated_self_play(path: Path, hidden: int = 16) -> None:
             },
             "self_play",
         ),
-        path,
     )
 
 
@@ -121,7 +121,7 @@ def test_specialist_trainer_uses_fixed_god_and_final_deck_and_resumes(tmp_path):
         assert options[own_key] == "veskar"
     trainer.train()
     run = tmp_path / "runs" / "veskar"
-    checkpoint = torch.load(run / "latest.pt", map_location="cpu", weights_only=False)
+    checkpoint = load_checkpoint(run / "latest.pt")
     assert checkpoint["specialization"]["god_id"] == "veskar"
     assert checkpoint["specialization"]["completed"] is False
     resumed = BossSpecialistTrainer(
@@ -136,7 +136,7 @@ def test_specialist_trainer_uses_fixed_god_and_final_deck_and_resumes(tmp_path):
 def test_pilot_specialist_resumes_pending_validation_and_stops_after_two_promotions(tmp_path):
     universal = tmp_path / "self_play_validated.pt"
     _validated_self_play(universal)
-    checkpoint = torch.load(universal, map_location="cpu", weights_only=False)
+    checkpoint = load_checkpoint(universal)
     config_dir = Path(__file__).resolve().parents[1] / "configs"
     scenarios = yaml.safe_load((config_dir / "self_play.yaml").read_text(encoding="utf-8"))[
         "environment"
@@ -145,7 +145,7 @@ def test_pilot_specialist_resumes_pending_validation_and_stops_after_two_promoti
         scenario["training_decks"] = {"6": [scenario["deck"]]}
         scenario["holdout_decks"] = {"6": [scenario["deck"]]}
     checkpoint["config"]["environment"] = {"scenarios": scenarios}
-    torch.save(checkpoint, universal)
+    save_checkpoint(universal, checkpoint)
     _build_roster(tmp_path, universal)
     roster = tmp_path / "pilot_roster.json"
     build_boss_roster(tmp_path / "reports", universal, roster, pilot=True)
@@ -243,7 +243,8 @@ def test_specialist_gate_and_global_roster_gate(tmp_path):
             ),
             encoding="utf-8",
         )
-        torch.save(
+        save_checkpoint(
+            directory / f"boss_{god_id}_validated.pt",
             certified(
                 {
                     "model": model.state_dict(),
@@ -259,7 +260,6 @@ def test_specialist_gate_and_global_roster_gate(tmp_path):
                 },
                 "boss",
             ),
-            directory / f"boss_{god_id}_validated.pt",
         )
     report = validate_boss_roster(root, tmp_path / "boss_roster.json")
     assert report["passed"]
