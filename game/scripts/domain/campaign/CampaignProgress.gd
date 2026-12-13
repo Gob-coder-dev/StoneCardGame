@@ -16,6 +16,8 @@ var tutorial_states: Dictionary = {}
 ## États du scénario (séquence vue, chapitre terminé). Champ additif : une
 ## sauvegarde antérieure se charge avec un dictionnaire vide.
 var story_states: Dictionary = {}
+## Palier avant le premier agrandissement du laboratoire encore à montrer.
+var pending_laboratory_tier: int = 0
 ## Position de navigation de la carte uniquement. Ce champ ne participe jamais
 ## aux règles de déblocage et reste absent des anciennes sauvegardes.
 var map_navigation: Dictionary = {}
@@ -59,6 +61,7 @@ static func from_dict(source: Dictionary) -> CampaignProgress:
 	var raw_story: Variant = source.get("story_states", {})
 	if raw_story is Dictionary:
 		progress.story_states = (raw_story as Dictionary).duplicate(true)
+	progress.pending_laboratory_tier = Integer.read(source.get("pending_laboratory_tier"))
 	var raw_navigation: Variant = source.get("map_navigation", {})
 	if raw_navigation is Dictionary and not (raw_navigation as Dictionary).is_empty():
 		# JSON relit les nombres en float : normaliser les champs de navigation
@@ -90,6 +93,7 @@ func to_dict() -> Dictionary:
 		"last_selected_node_id": last_selected,
 		"tutorial_states": tutorial_states.duplicate(true),
 		"story_states": story_states.duplicate(true),
+		"pending_laboratory_tier": pending_laboratory_tier,
 		"map_navigation": map_navigation.duplicate(true),
 		"legacy": migration.duplicate(true),
 	}

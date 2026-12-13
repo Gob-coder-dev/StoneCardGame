@@ -623,6 +623,10 @@ func _check_laboratory_and_quest_scroll() -> void:
 	lab.scene_changer = func(path: String) -> void: next_scene[0] = path
 	_check(tank._underwater.get_index() < tank._card.get_index(),
 		"labo : les bulles restent derrière la carte")
+	_check(tank._power == clampi(lab._access.lab_tier - 1, 1, 3)
+		and not tank._fluid_material.get_shader_parameter("cut_glass"),
+		"labo : la cuve de départ suit la progression et garde sa vitre droite")
+	var catalogue_power: int = tank._power
 	var before_purchase := PlayerData.souls()
 	var improve: Button = lab._preview.get_node("Action")
 	_check(improve.size.x < lab._preview.size.x * 0.60, "labo : le bouton Améliorer reste compact")
@@ -647,6 +651,8 @@ func _check_laboratory_and_quest_scroll() -> void:
 		and incubation.confirm_button.size.x < incubation.size.x * 0.60
 		and incubation.return_button.size.x < incubation.size.x * 0.60,
 		"labo : la cuve occupe la scène entière et les commandes restent compactes")
+	_check(incubation.tank._power == catalogue_power,
+		"labo : la scène d’incubation reprend le même modèle de cuve que le catalogue")
 	var price_slot := incubation.confirm_button.get_child(0) as Control
 	_check(is_equal_approx(_center(price_slot).y, _center(incubation.confirm_button).y),
 		"labo : le prix est centré dans le bouton de confirmation")

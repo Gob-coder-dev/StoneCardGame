@@ -3,6 +3,7 @@
 class_name ProgressionAccessService
 extends RefCounted
 
+const TestProfile := preload("res://scripts/data/LaboratoryTestProfile.gd")
 const Config := preload("res://scripts/data/progression/ContentGateConfig.gd")
 const Rules := preload("res://scripts/domain/progression/ContentGateRules.gd")
 const AccessState := preload("res://scripts/domain/progression/ContentAccessState.gd")
@@ -18,14 +19,14 @@ func state(preview: bool = false) -> ContentAccessState:
 	var config := Config.get_config()
 	if preview and _campaign_service == null:
 		var preview_completed: Dictionary = CampaignContext.preview_completed_nodes()
-		if preload("res://scripts/data/LaboratoryTestProfile.gd").enabled():
+		if TestProfile.bypasses_content_gates():
 			_open_test_gates(config, preview_completed)
 		return Rules.resolve(config, preview_completed)
 	var completed := {}
 	var service: Variant = _campaign_service if _campaign_service != null else CampaignContext.get_service()
 	if service is CampaignService and service.is_ready():
 		completed = service.completed_nodes()
-		if service.laboratory_test_profile():
+		if service.laboratory_test_profile() and TestProfile.bypasses_content_gates():
 			_open_test_gates(config, completed)
 	return Rules.resolve(config, completed)
 

@@ -92,6 +92,14 @@ theme_override_font_sizes/font_size = 28
 text = "RÉCOMPENSES"
 horizontal_alignment = 1
 
+[node name="LabUpgrade" type="Label" parent="VBoxCenter/ResultCard/Content/Rewards"]
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.88, 0.62, 1)
+theme_override_font_sizes/font_size = 42
+horizontal_alignment = 1
+autowrap_mode = 3
+
 [node name="SoulRow" type="HFlowContainer" parent="VBoxCenter/ResultCard/Content/Rewards"]
 layout_mode = 2
 theme_override_constants/separation = 10

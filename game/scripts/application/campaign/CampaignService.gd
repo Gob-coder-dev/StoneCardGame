@@ -14,6 +14,7 @@ const UnlockRulesModel := preload("res://scripts/domain/campaign/CampaignUnlockR
 const ValidatorModel := preload("res://scripts/domain/campaign/CampaignValidator.gd")
 const MigrationModel := preload("res://scripts/application/campaign/CampaignSaveMigration.gd")
 const FactoryModel := preload("res://scripts/application/campaign/CampaignEncounterFactory.gd")
+const GateConfig := preload("res://scripts/data/progression/ContentGateConfig.gd")
 const TestProfile := preload("res://scripts/data/LaboratoryTestProfile.gd")
 const PositionStateModel := preload("res://scripts/application/campaign/CampaignMapPositionState.gd")
 
@@ -275,11 +276,46 @@ func complete_node(node_id: String) -> Error:
 	var copy := _progress.duplicate_progress()
 	copy.campaign_version = _graph.campaign_version
 	copy.mark_completed(node_id)
+	_record_laboratory_upgrade(copy, node_id)
 	var error := _store.save(copy)
 	if error != OK:
 		return error
 	_progress = copy
 	return OK
+
+
+
+func _record_laboratory_upgrade(copy: CampaignProgress, node_id: String) -> void:
+	if copy.pending_laboratory_tier != 0:
+		return
+	var config := GateConfig.get_config()
+	for gate: Dictionary in config.get("gates", []):
+		if gate["required_campaign_node"] != node_id:
+			continue
+		var previous := ContentGateRules.resolve(config, _progress.completed).lab_tier
+		if int(gate["lab_tier"]) > previous:
+			copy.pending_laboratory_tier = previous
+		return
+
+
+func pending_laboratory_upgrade() -> int:
+	if not is_ready() or (laboratory_test_profile() and TestProfile.bypasses_content_gates()):
+		return 0
+	return _progress.pending_laboratory_tier
+
+
+func acknowledge_laboratory_upgrade(target_tier: int) -> Error:
+	if _progress.pending_laboratory_tier == 0:
+		return OK
+	var actual := ContentGateRules.resolve(GateConfig.get_config(), _progress.completed).lab_tier
+	if target_tier != actual or target_tier <= _progress.pending_laboratory_tier:
+		return ERR_INVALID_PARAMETER
+	var copy := _progress.duplicate_progress()
+	copy.pending_laboratory_tier = 0
+	var error := _store.save(copy)
+	if error == OK:
+		_progress = copy
+	return error
 
 
 func mark_tutorial_state(tutorial_id: String, state: String) -> Error:

@@ -5,12 +5,14 @@ const TouchAction := preload("res://scripts/ui/input/TouchButton.gd")
 const Config := preload("res://scripts/data/economy/EconomyConfig.gd")
 const Identity := preload("res://scripts/data/GodIdentity.gd")
 const TankView := preload("res://scripts/ui/laboratory/LaboratoryTank.gd")
+const PowerReveal := preload("res://scripts/ui/laboratory/LaboratoryPowerReveal.gd")
 const Preferences := preload("res://scripts/ui/laboratory/LaboratoryPreferences.gd")
 
 @onready var scroll: ScrollContainer = $Content/Scroll
 @onready var page: VBoxContainer = $Content/Scroll/ReadingMargin/Page
 @onready var power: Label = $Content/Header/Power
 @onready var families: VBoxContainer = $Content/Families
+@onready var bottom_nav: Control = $BottomNav
 
 var scene_changer: Callable
 var _economy := EconomyService.new()
@@ -23,9 +25,14 @@ var _prices: Dictionary
 var _busy := false
 var _preview: VBoxContainer
 var _card_buttons: Dictionary = {}
+var _power_reveal: PowerReveal
+var _power_tween: Tween
+var _reveal_input_shield: Control
+var _nav_process_mode: ProcessMode
 
 
 func _ready() -> void:
+	set_process_input(false)
 	$Background.room = MenuBackground.Room.PROFILE
 	var remembered := Preferences.family()
 	if PlayerInventory.family_ids().has(remembered):
@@ -48,14 +55,92 @@ func menu_page_activated() -> void:
 		offset = maxi(0, int(request.get("offset", 0)))
 		_prepare_art()
 	_render(offset)
+	if not get_meta("menu_preview", false):
+		_reveal_pending_power()
+
+
+func menu_page_deactivated() -> void:
+	_cancel_power_reveal()
+
+
+func _reveal_pending_power() -> void:
+	var service := CampaignContext.get_service()
+	var previous := service.pending_laboratory_upgrade()
+	if previous <= 0 or previous >= _access.lab_tier:
+		return
+	var tank := _preview.get_node("Tank") as TankView
+	_busy = true
+	_reveal_input_shield = Control.new()
+	_reveal_input_shield.mouse_filter = Control.MOUSE_FILTER_STOP
+	_reveal_input_shield.mouse_force_pass_scroll_events = false
+	add_child(_reveal_input_shield)
+	_reveal_input_shield.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_nav_process_mode = bottom_nav.process_mode
+	bottom_nav.process_mode = Node.PROCESS_MODE_DISABLED
+	set_process_input(true)
+	scroll.set_deferred("scroll_vertical", 0)
+	_show_power(previous)
+	tank.set_lab_tier(previous)
+	var notice := tank.get_node_or_null("Notice") as Label
+	if notice != null and _inventory.has_section(_family):
+		var id := MonsterLoader.variant_id(_lineage, maxi(1, _inventory.unlocked_level(_lineage)))
+		var card := MonsterLoader.get_monster(id)
+		if not card.is_empty():
+			notice.hide()
+			tank.show_card(card, _accent_for(_family))
+	_power_reveal = PowerReveal.new()
+	var target := _access.lab_tier
+	_power_reveal.power_ready.connect(_show_revealed_power.bind(target))
+	_power_tween = _power_reveal.play(self, tank, target, _accent_for(_family))
+	_power_tween.finished.connect(_finish_power_reveal.bind(service, target))
+
+
+func _show_power(tier: int) -> void:
+	power.text = "Puissance  %d / 3" % clampi(tier - 1, 1, 3)
+
+
+func _show_revealed_power(tier: int) -> void:
+	_show_power(tier)
+	power.add_theme_color_override("font_color", _accent_for(_family).lightened(0.62))
+
+
+func _finish_power_reveal(service: CampaignService, target: int) -> void:
+	var error := service.acknowledge_laboratory_upgrade(target)
+	if error != OK:
+		push_warning("Impossible d’enregistrer la révélation du laboratoire (%s)." % error_string(error))
+	_power_tween = null
+	_cancel_power_reveal()
+	_draw_preview()
+
+
+func _cancel_power_reveal() -> void:
+	if not is_instance_valid(_power_reveal):
+		return
+	if _power_tween != null:
+		_power_tween.kill()
+		_power_tween = null
+	Audio.restore_scene_music(self)
+	_power_reveal.queue_free()
+	_power_reveal = null
+	_reveal_input_shield.hide()
+	_reveal_input_shield.queue_free()
+	_reveal_input_shield = null
+	bottom_nav.process_mode = _nav_process_mode
+	set_process_input(false)
+	power.remove_theme_color_override("font_color")
+	_busy = false
 
 
 func menu_swipe_allowed() -> bool:
 	return not _busy
 
 
+func _input(_event: InputEvent) -> void:
+	get_viewport().set_input_as_handled()
+
+
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_GO_BACK_REQUEST and not get_meta("menu_preview", false):
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST and not _busy and not get_meta("menu_preview", false):
 		MenuNavigation.cancel_for_back()
 
 
@@ -70,7 +155,7 @@ func _render(offset: int = 0) -> void:
 	_clear(page)
 	_card_buttons.clear()
 	$Background.set_god(Identity.player("" if _family == "neutral" else _family))
-	power.text = "Puissance  %d / 3" % clampi(_access.lab_tier - 1, 1, 3)
+	_show_power(_access.lab_tier)
 	_draw_families()
 	_preview = VBoxContainer.new()
 	_preview.add_theme_constant_override("separation", 15)
@@ -164,6 +249,7 @@ func _draw_preview() -> void:
 	var current_id := MonsterLoader.variant_id(_lineage, maxi(1, level))
 	var current := MonsterLoader.get_monster(current_id)
 	var tank := TankView.new()
+	tank.set_lab_tier(_access.lab_tier)
 	tank.name = "Tank"
 	tank.custom_minimum_size = Vector2(0, 489)
 	_preview.add_child(tank)
@@ -366,6 +452,8 @@ func _prepare_art() -> void:
 
 
 func _select_filter(filter: int) -> void:
+	if _busy:
+		return
 	_filter = filter
 	_render(scroll.scroll_vertical)
 

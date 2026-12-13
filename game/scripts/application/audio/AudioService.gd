@@ -25,6 +25,8 @@ var _sfx_players: Array[AudioStreamPlayer] = []
 var _sfx_next := 0
 var _music_player: AudioStreamPlayer = null
 var _music_id := ""
+var _attenuated_scene: Node
+var _music_gain_tween: Tween
 var _jingle_player: AudioStreamPlayer = null
 var _jingle_scene: Node = null
 var _streams: Dictionary = {}
@@ -73,6 +75,8 @@ func quit_game(exit_code: int = 0) -> void:
 
 
 func stop_all() -> void:
+	_attenuated_scene = null
+	_set_music_gain(0.0, 0.0)
 	_jingle_scene = null
 	for player in _sfx_players + [_music_player, _jingle_player]:
 		if is_instance_valid(player):
@@ -344,10 +348,39 @@ func _current_scene_path() -> String:
 	return scene.scene_file_path if scene != null else ""
 
 
+## Atténue le lecteur sans interrompre la piste ni modifier le volume des réglages.
+func attenuate_scene_music(scene: Node, gain_db: float) -> void:
+	_attenuated_scene = scene
+	_set_music_gain(gain_db, 0.3)
+
+
+func restore_scene_music(scene: Node) -> void:
+	if _attenuated_scene != scene:
+		return
+	_attenuated_scene = null
+	_set_music_gain(0.0, 0.3 if get_tree().current_scene == scene else 0.0)
+
+
+func _set_music_gain(gain_db: float, duration: float) -> void:
+	if _music_gain_tween != null:
+		_music_gain_tween.kill()
+		_music_gain_tween = null
+	if not is_instance_valid(_music_player):
+		return
+	if duration <= 0.0:
+		_music_player.volume_db = gain_db
+	else:
+		_music_gain_tween = create_tween()
+		_music_gain_tween.tween_property(_music_player, "volume_db", gain_db, duration)
+
+
 func _sync_scene_music() -> void:
 	var scene := get_tree().current_scene
 	if scene == null:
 		return
+	if scene != _attenuated_scene:
+		_attenuated_scene = null
+		_set_music_gain(0.0, 0.0)
 	var path := scene.scene_file_path
 	if path == "":
 		return

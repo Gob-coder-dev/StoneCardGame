@@ -33,6 +33,7 @@ const VICTORY_DIALOGUE_BEAT := 0.65
 @onready var score_label: Label = $VBoxCenter/ResultCard/Content/ScoreLabel
 @onready var reward_divider: ColorRect = $VBoxCenter/ResultCard/Content/RewardDivider
 @onready var rewards: VBoxContainer = $VBoxCenter/ResultCard/Content/Rewards
+@onready var lab_reward: Label = $VBoxCenter/ResultCard/Content/Rewards/LabUpgrade
 @onready var reward_soul_row: HFlowContainer = $VBoxCenter/ResultCard/Content/Rewards/SoulRow
 @onready var reward_cards: HBoxContainer = $VBoxCenter/ResultCard/Content/Rewards/Cards
 @onready var background: MenuBackground = $Background
@@ -211,6 +212,7 @@ func _play_result_sound(winner: int) -> void:
 func _refresh_reward() -> void:
 	reward_divider.visible = false
 	rewards.visible = false
+	lab_reward.hide()
 	for child in reward_cards.get_children():
 		reward_cards.remove_child(child)
 		child.queue_free()
@@ -231,7 +233,7 @@ func _refresh_reward() -> void:
 	for unlock in reward.get("unlocks", []):
 		if unlock is Dictionary:
 			_add_unlock_message(unlock)
-	if not has_souls and reward_cards.get_child_count() == 0:
+	if not has_souls and not lab_reward.visible and reward_cards.get_child_count() == 0:
 		return
 	reward_divider.visible = true
 	rewards.visible = true
@@ -269,6 +271,11 @@ func _add_reward_card(card_reward: Dictionary, deferred: bool) -> void:
 
 
 func _add_unlock_message(unlock: Dictionary) -> void:
+	var tier := int(unlock.get("lab_tier", 0))
+	if tier > 0:
+		lab_reward.text = "Laboratoire amélioré puissance %d" % clampi(tier - 1, 1, 3)
+		lab_reward.show()
+		return
 	var message := Label.new()
 	message.custom_minimum_size = Vector2(280, 96)
 	message.text = str(unlock.get("message", unlock.get("label", "Contenu débloqué")))

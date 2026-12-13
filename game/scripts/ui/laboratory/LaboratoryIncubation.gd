@@ -45,7 +45,9 @@ func _ready() -> void:
 	if _lineage.is_empty() or _level < 0 or inventory.unlocked_level(_lineage) != _level:
 		_return_to_lab.call_deferred()
 		return
-	var offer := _economy.card_offer(_lineage, inventory, ProgressionAccessService.new().state(), Config.get_config())
+	var access := ProgressionAccessService.new().state()
+	tank.set_lab_tier(access.lab_tier)
+	var offer := _economy.card_offer(_lineage, inventory, access, Config.get_config())
 	var target_id := str(offer.get("monster_id", ""))
 	_target = MonsterLoader.get_monster(target_id)
 	if _target.is_empty():

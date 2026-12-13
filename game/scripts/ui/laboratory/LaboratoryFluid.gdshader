@@ -1,6 +1,7 @@
 shader_type canvas_item;
 
 uniform vec4 tint : source_color = vec4(0.46, 0.82, 0.86, 1.0);
+uniform bool cut_glass = false;
 uniform float flow_time = 0.0;
 uniform float pressure : hint_range(0.0, 1.0) = 0.0;
 uniform float shock : hint_range(0.0, 1.0) = 0.0;
@@ -43,7 +44,7 @@ void fragment() {
 	// The liquid follows the fixed chamfer of the glass, even during the shockwave.
 	vec2 glass_edge = min(UV, 1.0 - UV);
 	float bevel = glass_edge.x / 0.12 + glass_edge.y / 0.082 - 1.0;
-	float mask = smoothstep(-fwidth(bevel), fwidth(bevel), bevel);
+	float mask = cut_glass ? smoothstep(-fwidth(bevel), fwidth(bevel), bevel) : 1.0;
 	float specular = exp(-abs(glass_edge.x - 0.024) * 145.0) * smoothstep(0.09, 0.25, glass_edge.y);
 	COLOR = vec4(mix(liquid, reflection, meniscus * 0.68 + bounce * 0.18 + specular * 0.22),
 		max(volume * 0.96, meniscus * 0.87) * mask);

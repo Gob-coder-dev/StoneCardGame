@@ -3,6 +3,7 @@ extends Control
 
 const CreatureShader := preload("res://scripts/ui/laboratory/IncubationReveal.gdshader")
 const FluidShader := preload("res://scripts/ui/laboratory/LaboratoryFluid.gdshader")
+const MenuBackdrop := preload("res://scripts/ui/laboratory/LaboratoryMenuBackdrop.gd")
 const CHAMBER := Color("#15151f")
 const SHADOW := Color("#0c0c14")
 const METAL := Color("#302c37")
@@ -22,6 +23,8 @@ class Bubble:
 
 @export var full_screen_stage := false
 
+var _power := 1
+var _installation := -1.0
 var _card := MonsterCard.new()
 var _origin_card := MonsterCard.new()
 var _origin := TextureRect.new()
@@ -102,6 +105,22 @@ func _process(delta: float) -> void:
 	_flow_time += delta * lerpf(0.75, 2.45, _pressure) * motion
 	_fluid_material.set_shader_parameter("flow_time", _flow_time)
 	_underwater.queue_redraw()
+
+
+func set_lab_tier(tier: int) -> void:
+	_power = clampi(tier - 1, 1, 3)
+	if is_node_ready():
+		_layout()
+
+
+func installation_bounds() -> Rect2:
+	return _square
+
+
+func set_installation(progress: float) -> void:
+	_installation = progress
+	queue_redraw()
+	_hardware.queue_redraw()
 
 
 func show_card(monster: Dictionary, accent: Color) -> void:
@@ -220,6 +239,7 @@ func _layout() -> void:
 		card.position = center - card.pivot_offset
 	_fluid.position = _window.position
 	_fluid.size = _window.size
+	_fluid_material.set_shader_parameter("cut_glass", _power == 3)
 	for texture in [_origin, _subject]:
 		texture.position = _window.position + _window.size * Vector2(0.11, 0.18)
 		texture.size = _window.size * Vector2(0.78, 0.62)
@@ -231,7 +251,21 @@ func _layout() -> void:
 func _draw() -> void:
 	if _square.size.x <= 0.0:
 		return
-	_draw_alcove()
+	_draw_room_floor()
+	if not full_screen_stage:
+		MenuBackdrop.draw_room(self, _square, _power, _accent, _installation)
+	if _power == 3:
+		_draw_alcove()
+		_draw_confinement_tank()
+	else:
+		_draw_workroom()
+		if _power == 1:
+			_draw_workbench_tank()
+		else:
+			_draw_crucible_tank()
+
+
+func _draw_confinement_tank() -> void:
 	var extent := _square.size.x
 	var gasket := _window.grow(extent * 0.025)
 	var glass_corner := _window.size * Vector2(0.12, 0.082)
@@ -244,6 +278,11 @@ func _draw() -> void:
 	# The lid and plinth carry most of the weight of the silhouette.
 	_draw_metal(_box(0.151, 0.063, 0.698, 0.104), 0.031, METAL)
 	_draw_metal(_box(0.271, 0.041, 0.458, 0.058), 0.022, Color("#24212c"))
+	# Condenseur de Sève au-dessus du couvercle.
+	_draw_metal(_box(0.382, 0.008, 0.236, 0.069), 0.022, Color("#383444"))
+	draw_rect(_box(0.409, 0.024, 0.182, 0.027), _accent.darkened(0.52))
+	for index in range(5):
+		draw_rect(_box(0.419 + index * 0.034, 0.024, 0.008, 0.027), _accent.lightened(0.25))
 	_draw_metal(_box(0.244, 0.130, 0.512, 0.031), 0.011, Color("#1a1924"))
 	draw_rect(_box(0.403, 0.142, 0.194, 0.006), _accent.darkened(0.37))
 	_draw_metal(_box(0.150, 0.829, 0.700, 0.102), 0.025, METAL)
@@ -265,7 +304,72 @@ func _draw() -> void:
 			SHADOW, maxf(1.0, radius * 0.26), true)
 
 
-func _draw_alcove() -> void:
+func _draw_workroom() -> void:
+	var extent := _square.size.x
+	var built := _power == 2
+	var wall := _box(0.069, 0.060, 0.862, 0.845)
+	var wall_ink := Color("#24232c") if built else Color("#211b21")
+	draw_colored_polygon(_chamfer(wall, Vector2.ONE * extent * 0.022), wall_ink)
+	draw_rect(_box(0.090, 0.489, 0.82, 0.405), wall_ink.darkened(0.22))
+	var shade := Color("#695149") if not built else Color("#5d5260")
+	for side: float in [0.105, 0.864]:
+		draw_rect(_box(side, 0.101, 0.031, 0.765), shade.darkened(0.60))
+	if built:
+		for side: float in [0.104, 0.833]:
+			_draw_metal(_box(side, 0.677, 0.063, 0.181), 0.012, Color("#29252d"))
+		draw_rect(_box(0.117, 0.111, 0.766, 0.016), shade.darkened(0.30))
+	else:
+		# La lampe éclaire l'établi depuis le côté, hors de la zone de lecture.
+		var cone := PackedVector2Array([
+			_box(0.111, 0.224, 0.0, 0.0).position, _box(0.168, 0.224, 0.0, 0.0).position,
+			_box(0.345, 0.846, 0.0, 0.0).position, _box(0.068, 0.846, 0.0, 0.0).position,
+		])
+		draw_colored_polygon(cone, Color(0.63, 0.42, 0.21, 0.14))
+		draw_rect(_box(0.120, 0.077, 0.010, 0.135), shade)
+		_draw_metal(_box(0.087, 0.185, 0.101, 0.048), 0.017, Color("#534036"))
+		draw_rect(_box(0.105, 0.218, 0.060, 0.009), Color("#e0a66f"))
+		var cracks := PackedVector2Array([
+			_box(0.844, 0.331, 0.0, 0.0).position, _box(0.834, 0.392, 0.0, 0.0).position,
+			_box(0.853, 0.414, 0.0, 0.0).position, _box(0.839, 0.470, 0.0, 0.0).position,
+		])
+		draw_polyline(cracks, Color("#4b3b40"), maxf(1.0, extent * 0.003), true)
+
+
+func _draw_workbench_tank() -> void:
+	var extent := _square.size.x
+	draw_rect(_window.grow(extent * 0.018), Color("#100e17"))
+	draw_rect(_window.grow(extent * 0.009), Color("#66515a"))
+	draw_rect(_window, Color("#12131b"))
+	_draw_metal(_box(0.182, 0.127, 0.636, 0.043), 0.009, Color("#3d3035"))
+	_draw_metal(_box(0.180, 0.829, 0.640, 0.035), 0.010, Color("#3d3035"))
+	var clamps := [_box(0.178, 0.271, 0.029, 0.120), _box(0.792, 0.655, 0.037, 0.104)]
+	for clamp_bounds: Rect2 in clamps:
+		_draw_metal(clamp_bounds, 0.007, Color("#76544a"))
+		draw_circle(clamp_bounds.get_center(), extent * 0.006, Color("#b5906b"), true, -1.0, true)
+	for x: float in [0.145, 0.802]:
+		_draw_metal(_box(x, 0.861, 0.053, 0.103), 0.009, Color("#473437"))
+	_draw_metal(_box(0.105, 0.860, 0.790, 0.051), 0.013, Color("#695047"))
+	draw_rect(_box(0.132, 0.901, 0.736, 0.011), Color("#342831"))
+
+
+func _draw_crucible_tank() -> void:
+	var extent := _square.size.x
+	var casing := _window.grow(extent * 0.038)
+	draw_colored_polygon(_chamfer(casing, Vector2.ONE * extent * 0.019), Color("#181620"))
+	draw_colored_polygon(_chamfer(casing.grow(-extent * 0.011), Vector2.ONE * extent * 0.014), Color("#514653"))
+	draw_rect(_window, Color("#16141c"))
+	for x: float in [0.172, 0.793]:
+		_draw_metal(_box(x, 0.224, 0.035, 0.549), 0.009, Color("#38303c"))
+		for y: float in [0.267, 0.724]:
+			draw_circle(_box(x + 0.0175, y, 0.0, 0.0).position, extent * 0.009, BRASS, true, -1.0, true)
+	_draw_metal(_box(0.150, 0.102, 0.700, 0.067), 0.021, Color("#493c46"))
+	_draw_metal(_box(0.137, 0.828, 0.726, 0.134), 0.031, Color("#3b3038"))
+	var vents := _box(0.206, 0.866, 0.588, 0.052)
+	draw_colored_polygon(_chamfer(vents, Vector2.ONE * extent * 0.012), SHADOW)
+	_draw_metal(_box(0.119, 0.942, 0.762, 0.034), 0.014, Color("#28232b"))
+
+
+func _draw_room_floor() -> void:
 	var extent := _square.size.x
 	var wall := Rect2(Vector2(1, 1), size - Vector2(2, 2))
 	if not full_screen_stage:
@@ -274,6 +378,9 @@ func _draw_alcove() -> void:
 	draw_rect(Rect2(Vector2(2, floor_top), Vector2(maxf(size.x - 4.0, 0.0),
 		maxf(size.y - floor_top - 2.0, 0.0))), Color("#101019"))
 
+
+func _draw_alcove() -> void:
+	var extent := _square.size.x
 	# Large silhouettes keep the wall readable behind the glass on narrow screens.
 	var recess := _box(0.054, 0.022, 0.892, 0.891)
 	draw_colored_polygon(_chamfer(recess, Vector2.ONE * extent * 0.109), Color("#211d29"))
@@ -286,6 +393,9 @@ func _draw_alcove() -> void:
 		var bevel := Vector2.ONE * extent * 0.022
 		draw_colored_polygon(_chamfer(rib, bevel), Color("#28232e"))
 		draw_colored_polygon(_chamfer(rib.grow(-extent * 0.011), bevel * 0.72), Color("#1a1722"))
+	for x: float in [0.078, 0.884]:
+		draw_rect(_box(x, 0.339, 0.038, 0.190), Color("#22212c"))
+		draw_rect(_box(x + 0.013, 0.365, 0.012, 0.113), _accent.darkened(0.61))
 	var footprint := _box(0.068, 0.932, 0.864, 0.061)
 	draw_colored_polygon(_chamfer(footprint, Vector2(extent * 0.055, footprint.size.y * 0.47)),
 		Color(0.022, 0.022, 0.040, 0.77))
@@ -307,7 +417,14 @@ func _draw_hardware() -> void:
 	var extent := _square.size.x
 	if extent <= 0.0:
 		return
+	if _power == 1:
+		return
+	if _power == 2:
+		_draw_crucible_heat(extent)
+		return
 	var settled := _latch_amount()
+	if _installation >= 0.0:
+		settled = 1.0 - smoothstep(0.52, 1.0, _installation)
 	var travel := settled * (0.66 if _gentle else 1.0)
 	var signal_tint := _accent.lerp(Color("#e89a5c"), smoothstep(0.61, 0.98, _pressure))
 	var latch_size := Vector2.ONE * extent * 0.079
@@ -325,6 +442,16 @@ func _draw_hardware() -> void:
 		var light := Rect2(center + Vector2(-0.022, 0.012) * extent, Vector2(0.044, 0.009) * extent)
 		_hardware.draw_rect(light, Color(signal_tint.lightened(0.26), lerpf(0.36, 0.90, settled)))
 	_draw_gauge(_box(0.50, 0.889, 0.0, 0.0).position, extent * 0.051, signal_tint)
+
+
+func _draw_crucible_heat(extent: float) -> void:
+	var heat := smoothstep(0.12, 0.92, _pressure) * (0.66 if _gentle else 1.0)
+	var ember := Color("#865445").lerp(Color("#ff905c"), heat)
+	for x: float in [0.235, 0.637]:
+		for index in range(4):
+			_hardware.draw_rect(_box(x + index * 0.028, 0.876, 0.015, 0.030),
+				ember.darkened(float(index) * 0.045))
+	_draw_gauge(_box(0.50, 0.895, 0.0, 0.0).position, extent * 0.046, ember)
 
 
 func _latch_amount() -> float:
