@@ -208,7 +208,7 @@ func _resumed_profile(profile: Dictionary) -> Dictionary:
 		"name": str(profile.get("name", UNKNOWN_NAME)),
 		"god_id": god_id,
 		"deck": deck,
-		"deck_valid": DeckRules.is_deck_valid(deck, god_id) if _deck_required() else true,
+		"deck_valid": DeckRules.is_deck_valid(MonsterLoader, deck, god_id) if _deck_required() else true,
 		"ready": false,
 	}
 
@@ -218,7 +218,7 @@ func set_local_profile(player_name: String, god_id: String, deck: Array) -> void
 	_local["name"] = player_name.strip_edges()
 	_local["god_id"] = god_id
 	_local["deck"] = deck.duplicate()
-	_local["deck_valid"] = DeckRules.is_deck_valid(deck, god_id)
+	_local["deck_valid"] = DeckRules.is_deck_valid(MonsterLoader, deck, god_id)
 	if not _deck_required():
 		_local["deck_valid"] = true
 	_publish()
@@ -424,14 +424,14 @@ func _on_hello(from_peer: int, payload: Dictionary) -> void:
 		return
 	var god_id := str(payload.get("god_id", ""))
 	var deck: Array = (payload.get("deck", []) as Array).duplicate()
-	if _deck_required() and not DeckRules.is_deck_valid(deck, god_id):
+	if _deck_required() and not DeckRules.is_deck_valid(MonsterLoader, deck, god_id):
 		_reject(from_peer, INVALID_DECK_MESSAGE)
 		return
 	_remote = {
 		"name": str(payload.get("name", UNKNOWN_NAME)),
 		"god_id": god_id,
 		"deck": deck,
-		"deck_valid": DeckRules.is_deck_valid(deck, god_id) if _deck_required() else true,
+		"deck_valid": DeckRules.is_deck_valid(MonsterLoader, deck, god_id) if _deck_required() else true,
 		"ready": false,
 	}
 	_client_peer = from_peer
@@ -712,7 +712,7 @@ func _on_match_start(payload: Dictionary) -> void:
 	var own_entry := {}
 	for entry in payload.get("participants", []):
 		var participant: Dictionary = entry
-		if not DeckRules.is_deck_valid(participant.get("deck", []),
+		if not DeckRules.is_deck_valid(MonsterLoader, participant.get("deck", []),
 				str(participant.get("god_id", ""))):
 			_fail(INVALID_DECK_MESSAGE)
 			return

@@ -32,7 +32,7 @@ func _ready() -> void:
 			get_tree().quit(1)
 			return
 		var deck: Array = result["deck"]
-		var validation := DeckRules.validate_deck(deck, true, god_id)
+		var validation := DeckRules.validate_deck(MonsterLoader, deck, true, god_id)
 		if not bool(validation.get("valid", false)):
 			printerr("Deck invalide pour ", label, " : ", validation.get("reason", ""))
 			get_tree().quit(1)

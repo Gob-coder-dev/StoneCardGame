@@ -102,7 +102,7 @@ func _test_final_marathon() -> void:
 	var marathon := BattleContext.campaign_marathon
 	_check(marathon != null and marathon.round_count() == 7
 		and BattleContext.effective_opponent_god_id() == ""
-		and DeckRules.deck_cost(BattleContext.effective_opponent_deck()) <= DeckRules.DECK_BUDGET,
+		and DeckRules.deck_cost(MonsterLoader, BattleContext.effective_opponent_deck()) <= DeckRules.DECK_BUDGET,
 		"marathon : commence face à Pr. Stone avec un deck au budget valide")
 	if marathon == null:
 		return

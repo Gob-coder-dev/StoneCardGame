@@ -49,22 +49,22 @@ func _test_catalogue() -> void:
 
 func _test_deck_levels() -> void:
 	var deck := ["le_nud_hurlant_n2", "avortons_des_caves_n1", "de_boiteux_n1"]
-	var changed := DeckRules.try_set_level(deck, "avortons_des_caves", 3, "veskar")
+	var changed := DeckRules.try_set_level(MonsterLoader, deck, "avortons_des_caves", 3, "veskar")
 	_check(changed["success"] and changed["deck"] == ["le_nud_hurlant_n2", "avortons_des_caves_n3", "de_boiteux_n1"]
 		and deck[1] == "avortons_des_caves_n1", "changer le niveau conserve l'emplacement et ne modifie pas le tableau reçu")
-	_check(not DeckRules.try_add(deck, "avortons_des_caves_n4", "veskar")["success"]
-		and not DeckRules.try_replace(deck, "le_nud_hurlant_n2", "avortons_des_caves_n4", "veskar")["success"]
-		and not DeckRules.validate_deck(["avortons_des_caves_n1", "avortons_des_caves_n2"], false, "veskar")["valid"],
+	_check(not DeckRules.try_add(MonsterLoader, deck, "avortons_des_caves_n4", "veskar")["success"]
+		and not DeckRules.try_replace(MonsterLoader, deck, "le_nud_hurlant_n2", "avortons_des_caves_n4", "veskar")["success"]
+		and not DeckRules.validate_deck(MonsterLoader, ["avortons_des_caves_n1", "avortons_des_caves_n2"], false, "veskar")["valid"],
 		"deux niveaux de la même lignée sont refusés à l'ajout, au remplacement et à la validation")
-	_check(DeckRules.sanitize_deck(["avortons_des_caves_n3", "avortons_des_caves_n1"], "veskar") == ["avortons_des_caves_n3"]
-		and not DeckRules.try_set_level(deck, "avortons_des_caves", 5, "veskar")["success"],
+	_check(DeckRules.sanitize_deck(MonsterLoader, ["avortons_des_caves_n3", "avortons_des_caves_n1"], "veskar") == ["avortons_des_caves_n3"]
+		and not DeckRules.try_set_level(MonsterLoader, deck, "avortons_des_caves", 5, "veskar")["success"],
 		"le nettoyage garde la première forme et une écriture ne sature jamais un niveau invalide")
 	var expensive := ["avortons_des_caves_n1"]
 	for index in range(7):
 		_register("evo_budget_%d" % index, 4, 4, 2, 0)
 		expensive.append("evo_budget_%d" % index)
-	var rejected := DeckRules.try_set_level(expensive, "avortons_des_caves", 4, "veskar")
-	_check(DeckRules.is_deck_valid(expensive, "veskar") and not rejected["success"]
+	var rejected := DeckRules.try_set_level(MonsterLoader, expensive, "avortons_des_caves", 4, "veskar")
+	_check(DeckRules.is_deck_valid(MonsterLoader, expensive, "veskar") and not rejected["success"]
 		and rejected["reason"] == DeckRules.REASON_BUDGET and rejected["deck"] == expensive,
 		"un passage de niveau qui ferait dépasser les 80 points conserve le deck précédent")
 

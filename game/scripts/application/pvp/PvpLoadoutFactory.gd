@@ -31,7 +31,7 @@ static func from_profile(profile: Dictionary, side: int, series: SeriesState,
 		return null
 	var god_id := str(profile.get("god_id", ""))
 	var deck: Array = (profile.get("deck", []) as Array).duplicate()
-	if not DeckRules.is_deck_valid(deck, god_id):
+	if not DeckRules.is_deck_valid(MonsterLoader, deck, god_id):
 		return null
 	if series.mode != GameModeRules.MODE_CLASSIC:
 		for raw_id in deck:

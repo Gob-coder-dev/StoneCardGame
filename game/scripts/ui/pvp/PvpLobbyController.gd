@@ -222,7 +222,7 @@ func _style_mode_card(card: PanelContainer, accent: Color) -> void:
 
 func _start_hosting() -> void:
 	var deck := PlayerData.get_active_deck()
-	if not DeckRules.is_deck_valid(deck, PlayerData.player_god_id):
+	if not DeckRules.is_deck_valid(MonsterLoader, deck, PlayerData.player_god_id):
 		_show_notice(DECK_WARNING)
 		return
 	_flow.start_hosting(PlayerData.player_name, PlayerData.player_god_id, deck)

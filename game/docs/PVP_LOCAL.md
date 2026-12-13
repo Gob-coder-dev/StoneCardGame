@@ -144,7 +144,7 @@ attend un adversaire.
    `protocol_version`, `app_version`, l'empreinte du catalogue
    (`catalogue`), son pseudo, son `god_id` et son deck.
 2. L'hôte vérifie le format, la taille des chaînes, les bornes du deck
-   (`DeckRules.is_deck_valid(deck, god_id)`), la compatibilité de version et
+   (`DeckRules.is_deck_valid(catalogue, deck, god_id)`), la compatibilité de version et
    l'absence d'un troisième appareil.
 3. L'hôte répond `hello_ack` (`you_are: PLAYER_TWO`) ou `hello_reject` avec un
    motif court : version, catalogue, deck invalide, partie complète.

@@ -19,14 +19,14 @@ func equip(deck: Array, monster_id: String, god_id: String) -> Dictionary:
 	if not _owns_card.call(monster_id):
 		return {"success": false, "reason": REASON_NOT_OWNED}
 	var lineage := _catalogue.monster_lineage(monster_id)
-	var index := DeckRules.lineage_index(deck, lineage, _catalogue)
+	var index := DeckRules.lineage_index(_catalogue, deck, lineage)
 	if index >= 0:
-		return DeckRules.try_replace(deck, str(deck[index]), monster_id, god_id, _catalogue)
-	return DeckRules.try_add(deck, monster_id, god_id, _catalogue)
+		return DeckRules.try_replace(_catalogue, deck, str(deck[index]), monster_id, god_id)
+	return DeckRules.try_add(_catalogue, deck, monster_id, god_id)
 
 
 func replace(deck: Array, old_id: String, new_id: String, god_id: String) -> Dictionary:
-	return DeckRules.try_replace(deck, old_id, new_id, god_id, _catalogue)
+	return DeckRules.try_replace(_catalogue, deck, old_id, new_id, god_id)
 
 
 func commit(deck: Array) -> bool:

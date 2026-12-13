@@ -8,9 +8,9 @@ const Config := preload("res://scripts/data/economy/EconomyConfig.gd")
 const Access := preload("res://scripts/application/progression/ProgressionAccessService.gd")
 
 
-func prepare_reward(transaction_id: String, souls: Dictionary, cards: Array,
-		starter_deck_cards: Array) -> Dictionary:
-	var next := PlayerInventory.from_dict(PlayerData.inventory_dict())
+static func prepare_reward(inventory: Dictionary, neutral_deck: Variant, transaction_id: String,
+		souls: Dictionary, cards: Array, starter_deck_cards: Array) -> Dictionary:
+	var next := PlayerInventory.from_dict(inventory)
 	if next.has_transaction(transaction_id):
 		return {"ok": true, "inventory": next, "deck_override": null,
 			"receipt": {"ok": true, "already_applied": true, "souls": {}, "cards": []}}
@@ -23,20 +23,21 @@ func prepare_reward(transaction_id: String, souls: Dictionary, cards: Array,
 			return applied
 		granted.append(applied["reward"])
 	next.mark_transaction(transaction_id)
-	return {"ok": true, "inventory": next, "deck_override": _reward_deck(next, starter_deck_cards),
+	return {"ok": true, "inventory": next,
+		"deck_override": _reward_deck(next, neutral_deck, starter_deck_cards),
 		"receipt": {"ok": true, "already_applied": false, "souls": souls.duplicate(), "cards": granted}}
 
 
-func _reward_deck(inventory: PlayerInventory, starter_deck_cards: Array) -> Variant:
-	if starter_deck_cards.is_empty() or PlayerData.player_god_id != "":
+static func _reward_deck(inventory: PlayerInventory, neutral_deck: Variant, starter_deck_cards: Array) -> Variant:
+	if starter_deck_cards.is_empty() or neutral_deck == null:
 		return null
-	var current := PlayerData.get_active_deck()
+	var current: Array = neutral_deck.duplicate()
 	if current.size() >= DeckRules.DECK_SIZE:
 		return null
 	for raw_monster_id in starter_deck_cards:
 		var monster_id := str(raw_monster_id)
 		if inventory.owns_monster(monster_id) and current.size() < DeckRules.DECK_SIZE \
-				and DeckRules.lineage_index(current, MonsterLoader.monster_lineage(monster_id)) < 0:
+				and DeckRules.lineage_index(MonsterLoader, current, MonsterLoader.monster_lineage(monster_id)) < 0:
 			current.append(monster_id)
 	return current
 

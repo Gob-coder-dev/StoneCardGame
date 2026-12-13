@@ -468,7 +468,7 @@ func _test_deck_slots() -> void:
 		and not PlayerData.get_active_deck().has("de_boiteux_n1") and PlayerData.get_deck("veskar", 1).is_empty(),
 		"le remplacement immédiat enregistre uniquement l'emplacement courant")
 	# Restaurer la composition initiale, puis vérifier les changements de contexte.
-	page._commit_operation(DeckRules.try_replace(page._current_deck, "avortons_des_caves_n4", "de_boiteux_n1", "veskar"))
+	page._commit_operation(DeckRules.try_replace(MonsterLoader, page._current_deck, "avortons_des_caves_n4", "de_boiteux_n1", "veskar"))
 	page._select_deck(2)
 	page._on_primary_requested("jumeau_de_cuivre_n1", CardActionDrawer.Source.COLLECTION)
 	page._select_god("enigma")
@@ -1299,7 +1299,7 @@ func _test_collection_incremental_refresh() -> void:
 	var cards := _collection_cards(page)
 	var expected: Array = []
 	for definition in MonsterLoader.get_lineages_for_god("veskar"):
-		if DeckRules.lineage_index(PlayerData.get_active_deck(), MonsterLoader.monster_lineage(definition["id"])) < 0:
+		if DeckRules.lineage_index(MonsterLoader, PlayerData.get_active_deck(), MonsterLoader.monster_lineage(definition["id"])) < 0:
 			expected.append(definition["id"])
 	var shown := _shown_collection_ids(page)
 	var shown_sorted := shown.duplicate()

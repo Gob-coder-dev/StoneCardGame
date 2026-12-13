@@ -13,7 +13,8 @@ static func amounts(node: CampaignNode, first_victory: bool) -> Dictionary:
 		"divine": roundi(float(reward.get("divine_souls", 0)) * multiplier)}
 
 
-static func prepare_victory(service: CampaignService, node_id: String,
+static func prepare_victory(inventory: Dictionary, neutral_deck: Variant,
+		service: CampaignService, node_id: String,
 		first_victory: bool, attempt: int, opponent_god: String) -> Dictionary:
 	if service == null or not service.has_node(node_id):
 		return {"ok": false, "error": ERR_DOES_NOT_EXIST}
@@ -34,7 +35,8 @@ static func prepare_victory(service: CampaignService, node_id: String,
 	var starter_cards: Array = []
 	for grant in cards.slice(0, 3):
 		starter_cards.append(MonsterLoader.variant_id(str(grant["lineage_id"]), 1))
-	var result := Economy.new().prepare_reward(transaction_id, souls, cards, starter_cards)
+	var result := Economy.prepare_reward(inventory, neutral_deck,
+		transaction_id, souls, cards, starter_cards)
 	if result["ok"]:
 		# La première victoire occupe aussi son numéro de tentative. Un reçu rejoué
 		# après validation du nœud ne peut pas être payé comme une revanche.

@@ -30,7 +30,7 @@ static func begin(god_id: String) -> String:
 	if god.is_empty():
 		return "Dieu inconnu."
 	var deck := PlayerData.get_active_deck()
-	if not DeckRules.is_deck_valid(deck, PlayerData.player_god_id):
+	if not DeckRules.is_deck_valid(MonsterLoader, deck, PlayerData.player_god_id):
 		return "Complétez votre deck dans la collection avant de lancer un défi."
 	var path := "res://data/bosses/%s.sspolicy" % god_id
 	if not FileAccess.file_exists(path):
@@ -41,7 +41,7 @@ static func begin(god_id: String) -> String:
 	var boss_deck := policy.deck_for(god_id)
 	if boss_deck.is_empty():
 		return "Le modèle de %s ne peut pas être chargé pour ce défi." % god["name"]
-	var deck_validation := DeckRules.validate_deck(boss_deck, true, god_id)
+	var deck_validation := DeckRules.validate_deck(MonsterLoader, boss_deck, true, god_id)
 	if not bool(deck_validation["valid"]):
 		return "Le deck de %s est invalide. %s" % [god["name"], deck_validation["reason"]]
 	var opponent := {

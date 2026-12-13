@@ -89,15 +89,15 @@ func _test_autosave() -> void:
 	player.load_save()
 	_check(player.get_active_deck() == ["le_nud_hurlant_n2"], "PlayerData charge l'ancien deck avant toute écriture")
 	_check(player.set_selected_deck(1) and player.get_active_deck().is_empty(), "choisir le deuxième emplacement ouvre son propre deck")
-	var add := DeckRules.try_add(player.get_active_deck(), "de_boiteux_n1", "veskar")
+	var add := DeckRules.try_add(MonsterLoader, player.get_active_deck(), "de_boiteux_n1", "veskar")
 	_check(player.set_player_deck(add["deck"])
 		and Codec.decode(Storage.read(TEST_PATH))["decks_by_god"]["veskar"][1] == ["de_boiteux_n1"],
 		"ajouter une carte dans un deck incomplet l'enregistre immédiatement en JSON")
-	var replace := DeckRules.try_replace(player.get_active_deck(), "de_boiteux_n1", "jumeau_de_cuivre_n1", "veskar")
+	var replace := DeckRules.try_replace(MonsterLoader, player.get_active_deck(), "de_boiteux_n1", "jumeau_de_cuivre_n1", "veskar")
 	_check(player.set_player_deck(replace["deck"])
 		and Codec.decode(Storage.read(TEST_PATH))["decks_by_god"]["veskar"][1] == ["jumeau_de_cuivre_n1"],
 		"remplacer une carte enregistre immédiatement le même emplacement")
-	var remove := DeckRules.try_remove(player.get_active_deck(), "jumeau_de_cuivre_n1")
+	var remove := DeckRules.try_remove(MonsterLoader, player.get_active_deck(), "jumeau_de_cuivre_n1")
 	_check(player.set_player_deck(remove["deck"])
 		and Codec.decode(Storage.read(TEST_PATH))["decks_by_god"]["veskar"][1].is_empty(),
 		"retirer la dernière carte enregistre aussi un deck vide")
@@ -128,7 +128,7 @@ func _test_autosave() -> void:
 		and reloaded.player_god_id == player.player_god_id
 		and reloaded.player_name == "Testeur" and reloaded.stats["wins"] == 7,
 		"un redémarrage restaure banques, dieu actif, numéros, pseudo et statistiques")
-	_check(not DeckRules.is_deck_valid(reloaded.get_active_deck(), reloaded.player_god_id),
+	_check(not DeckRules.is_deck_valid(MonsterLoader, reloaded.get_active_deck(), reloaded.player_god_id),
 		"la sauvegarde d'un deck incomplet ne le rend pas jouable")
 	player.free()
 	reloaded.free()

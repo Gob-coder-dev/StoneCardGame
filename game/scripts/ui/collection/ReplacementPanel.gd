@@ -68,7 +68,7 @@ func show_error(message: String) -> void:
 func _rebuild() -> void:
 	_clear_children(deck_grid)
 	_clear_children(candidate)
-	var current_cost := DeckRules.deck_cost(_deck)
+	var current_cost := DeckRules.deck_cost(MonsterLoader, _deck)
 	var incoming_cost := MonsterLoader.monster_cost(_incoming_id)
 
 	for old_id in _deck:
@@ -79,8 +79,8 @@ func _rebuild() -> void:
 		var card := _make_card(MonsterLoader.get_monster(old_id), MonsterCard.OWNER_HUMAN, UITheme.CARD_REPLACEMENT)
 		card.focus_mode = Control.FOCUS_ALL
 		card.card_pressed.connect(_on_target_pressed)
-		var new_cost := DeckRules.replacement_cost(_deck, old_id, _incoming_id)
-		var valid := DeckRules.can_replace(_deck, old_id, _incoming_id, PlayerData.player_god_id)
+		var new_cost := DeckRules.replacement_cost(MonsterLoader, _deck, old_id, _incoming_id)
+		var valid := DeckRules.can_replace(MonsterLoader, _deck, old_id, _incoming_id, PlayerData.player_god_id)
 		if not valid:
 			card.modulate = Color(0.55, 0.55, 0.55)
 		var formula := Label.new()
@@ -115,7 +115,7 @@ func _make_card(monster: Dictionary, monster_owner: int, height: float) -> Monst
 
 
 func _on_target_pressed(old_id: String) -> void:
-	var operation := DeckRules.try_replace(_deck, old_id, _incoming_id, PlayerData.player_god_id)
+	var operation := DeckRules.try_replace(MonsterLoader, _deck, old_id, _incoming_id, PlayerData.player_god_id)
 	if not operation["success"]:
 		if operation["reason"] == DeckRules.REASON_BUDGET:
 			show_budget_error(operation["cost"])

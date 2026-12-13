@@ -8,6 +8,7 @@ const ServiceModel := preload("res://scripts/application/campaign/CampaignServic
 const ProgressStore := preload("res://scripts/data/campaign/CampaignProgressStore.gd")
 const FactoryModel := preload("res://scripts/application/campaign/CampaignEncounterFactory.gd")
 const ResultPersistence := preload("res://scripts/application/campaign/CampaignResultPersistence.gd")
+const Quests := preload("res://scripts/application/quests/QuestService.gd")
 const MatchSetup := preload("res://scripts/domain/campaign/CampaignMatchSetup.gd")
 const MarathonSession := preload("res://scripts/application/campaign/CampaignMarathonSession.gd")
 
@@ -50,7 +51,8 @@ func recover_pending_result() -> Error:
 		return OK
 	if PlayerData.profile_load_error != OK:
 		return PlayerData.profile_load_error
-	return ResultPersistence.resume_pending(get_service())
+	var quests := Quests.new()
+	return ResultPersistence.resume_pending(PlayerData, get_service(), quests.record_event)
 
 
 ## Les suites d'interface injectent un service sur un fichier temporaire.
@@ -104,10 +106,10 @@ func enter_node(node_id: String) -> Dictionary:
 	if not service.is_available(node_id):
 		return _failure("Ce niveau est encore verrouillé.")
 	var player_deck := PlayerData.get_active_deck()
-	var deck_is_valid := DeckRules.is_deck_valid(player_deck, PlayerData.player_god_id)
+	var deck_is_valid := DeckRules.is_deck_valid(MonsterLoader, player_deck, PlayerData.player_god_id)
 	if node.allows_incomplete_player_deck():
 		deck_is_valid = player_deck.size() >= node.player_hand_size() \
-			and bool(DeckRules.validate_deck(player_deck, false, PlayerData.player_god_id).get("valid", false))
+			and bool(DeckRules.validate_deck(MonsterLoader, player_deck, false, PlayerData.player_god_id).get("valid", false))
 	if not deck_is_valid:
 		return _failure("Complétez votre deck avant de lancer une campagne.")
 	var attempt := service.next_attempt_number(node_id)

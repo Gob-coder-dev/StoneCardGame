@@ -15,7 +15,7 @@ mais se lance également sur ordinateur avec Godot.
 
 | Moteur | Version du projet | Cible principale |
 | --- | --- | --- |
-| Godot 4.7.2 | 0.8.1 | Android, portrait 9:16 |
+| Godot 4.7.2 | 0.12.4 | Android, portrait 9:16 |
 
 ## Aperçu du jeu
 
@@ -133,10 +133,11 @@ les 275 illustrations de cartes dans son cache applicatif.
 
 ## Menus et lecture visuelle
 
-La navigation inférieure donne accès à **Boutique**, **Decks**, **Accueil** et
-**Règles**. Les soldes d'âmes et de bougies restent visibles dans les menus
-concernés, mais disparaissent pendant un combat, la campagne et le PVP. La page
-Decks comporte :
+La navigation inférieure donne accès à **Labo**, **Decks**, **Accueil**,
+**Quêtes** et **Règles**. Le Labo affiche les soldes d’âmes et permet
+d’ouvrir les sections divines, de créer des cartes et de les faire évoluer.
+Les gains de campagne et de quêtes sont présentés dans leurs propres écrans.
+La page Decks comporte :
 
 - les six dieux, représentés par leurs portraits ;
 - trois decks sauvegardés automatiquement pour chaque dieu ;
@@ -193,7 +194,7 @@ scripts/
   domain/                Règles pures : modes, séries, decks, coûts et pouvoirs
   application/           Orchestration des parcours sans dépendre des scènes
     campaign/             Façade, contexte, rencontres et migration de campagne
-    economy/              Transactions, améliorations et rotation de boutique
+    economy/              Transactions, création et amélioration des cartes
     pvp/                 Contexte, salon et adaptation des loadouts réseau
   engine/                GameState, tours, résolution des combats et effets
   network/               Transport et protocole ; projections PVP dans network/pvp
@@ -201,8 +202,7 @@ scripts/
   ui/                    Menus, cartes, plateau, HUD et composants tactiles
     campaign/            Carte de campagne, fiche de niveau et préparation locale
     collection/          Sélection de dieu/deck, collection et panneaux de cartes
-    shop/                Présentation responsive de la boutique
-    ritual/              Sceaux, embrasement initial et révélations des Rituels
+    laboratory/          Sections, création et évolution des cartes
     combat/              Présentations, géométrie et animations de combat
 scenes/                  Scènes Godot des menus, du combat et des composants
   campaign/              Carte, nœud, fiche et préparation de campagne
@@ -220,6 +220,10 @@ Le flux principal est le suivant :
 
 L'IA utilise le même moteur sur des copies de l'état : elle ne lit ni la main
 réelle du joueur ni le prochain tirage aléatoire.
+
+Les règles de deck reçoivent leur catalogue explicitement. La sauvegarde des
+résultats de campagne reçoit le profil et l’opération d’enregistrement des
+quêtes. Les contextes du jeu fournissent ces dépendances à l’exécution.
 
 La campagne principale est un graphe orienté acyclique décrit par
 `data/campaign/campaign_v2.json` : 165 nœuds, 193 arêtes et 13 sections
@@ -246,8 +250,8 @@ Pour le détail de la campagne, du format JSON et de la migration, voir
 et des fichiers, voir [l'architecture complète](docs/ARCHITECTURE.md). Pour la
 palette et les choix de mise en page, voir
 [l'identité visuelle des menus](docs/IDENTITE_VISUELLE_MENUS.md).
-Les âmes, les bougies, les Rituels, les copies, les améliorations et la boutique sont décrits
-dans [ECONOMY.md](docs/ECONOMY.md).
+Les âmes, le laboratoire, les quêtes et les récompenses sont décrits dans
+[ECONOMY.md](docs/ECONOMY.md).
 Le PVP local (rôles, ports, protocole, autorité de l'hôte, limites et dépannage)
 est décrit dans [PVP_LOCAL.md](docs/PVP_LOCAL.md).
 La banque de sons, ses déclencheurs et son arborescence sont décrits dans
@@ -267,20 +271,20 @@ Les données de contenu sont validées au démarrage :
 - `data/campaign/campaign_v2.json` : graphe de la campagne unifiée, 165 nœuds,
   193 arêtes et 13 sections, chargé et validé par `CampaignContentLoader`,
   `CampaignValidator` et `CampaignAudit` ;
-- `data/economy/economy_config.json` : source unique des prix, seuils, lots,
-  cadeaux de dieux, bougies de campagne et de la rotation de trois heures ;
-- `data/economy/rituals.json` : prix, compositions, probabilités et identité
-  visuelle des quatre Rituels.
+- `data/economy/economy_config.json` : prix des sections, de la création et des
+  évolutions, deck de départ et récompenses du premier tutoriel ;
+- `data/progression/content_gates.json` : jalons de progression et accès aux
+  paliers du laboratoire.
 
 La bibliothèque `tools/campaign_deck_library.json` est une source de
 construction hors exécution : elle fournit les 87 decks fixes uniques validés
 dans la campagne.
 
 Le profil local est enregistré dans `user://savegame.json`. Le format actuel est
-la version 13. Il conserve le pseudo, les statistiques, les trois decks de chaque
-dieu et de la banque neutre, le deck sélectionné, les âmes, les bougies, les
-dieux débloqués, les copies et niveaux de cartes, les achats de la rotation et
-les récompenses divines conservées au coffre, les quêtes et les curseurs des
+la version 14. Il conserve le pseudo, les statistiques, les trois decks de chaque
+dieu et de la banque neutre, le deck sélectionné, les soldes d’âmes, les sections
+divines ouvertes, le plus haut niveau acquis par lignée, les récompenses
+conservées au coffre, les quêtes et les curseurs des
 transactions de campagne. Après sauvegarde des gains d’une manche, le profil
 conserve son reçu jusqu’à l’enregistrement de la progression et des quêtes.
 Le jeu reprend une écriture en attente au démarrage. Un profil d’une version

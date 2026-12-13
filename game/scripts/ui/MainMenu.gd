@@ -189,7 +189,7 @@ func _restore_deck_status() -> void:
 	var deck := PlayerData.get_active_deck()
 	deck_status.text = "Deck %d • %d/%d cartes • %s/%d points" % [
 		PlayerData.get_selected_deck() + 1, deck.size(), DeckRules.DECK_SIZE,
-		UIFormat.cost(DeckRules.deck_cost(deck)), DeckRules.DECK_BUDGET
+		UIFormat.cost(DeckRules.deck_cost(MonsterLoader, deck)), DeckRules.DECK_BUDGET
 	]
 	deck_status.add_theme_color_override("font_color", UITheme.COL_TEXT)
 
@@ -197,7 +197,7 @@ func _restore_deck_status() -> void:
 ## Condition unique, partagée par les deux modes.
 func _deck_is_ready(mode: String = "") -> bool:
 	var deck := PlayerData.get_active_deck()
-	if DeckRules.is_deck_valid(deck, PlayerData.player_god_id):
+	if DeckRules.is_deck_valid(MonsterLoader, deck, PlayerData.player_god_id):
 		return true
 	# Exception d'amorçage unique : le tout premier tutoriel est conçu pour les
 	# cinq cartes du profil neuf. Le PVP et tous les autres niveaux restent à 8.

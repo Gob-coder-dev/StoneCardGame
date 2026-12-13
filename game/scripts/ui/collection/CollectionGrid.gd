@@ -58,7 +58,7 @@ func update_deck(deck: Array) -> void:
 		for wrapper in grid.get_children():
 			var card: MonsterCard = wrapper.get_child(0) as MonsterCard if wrapper.get_child_count() > 0 else null
 			if card != null:
-				wrapper.visible = DeckRules.lineage_index(deck, MonsterLoader.monster_lineage(card.get_monster_id())) < 0
+				wrapper.visible = DeckRules.lineage_index(MonsterLoader, deck, MonsterLoader.monster_lineage(card.get_monster_id())) < 0
 
 
 func set_preview_level(level: int) -> void:
@@ -88,7 +88,7 @@ func _populate_collection() -> void:
 			card.setup(monster, MonsterCard.OWNER_NONE)
 			card.name = "c_" + str(monster["id"])
 		_update_owned_style(wrapper, lineage, str(monster["id"]))
-		wrapper.visible = DeckRules.lineage_index(_current_deck, lineage) < 0
+		wrapper.visible = DeckRules.lineage_index(MonsterLoader, _current_deck, lineage) < 0
 		# La section décrit exactement la variante actuellement affichée. Posséder
 		# la N1 ne rend donc pas sa N2 possédée tant que cette évolution est verrouillée.
 		var unlocked_level := int(PlayerData.card_entry(lineage).get("unlocked_level", 0))

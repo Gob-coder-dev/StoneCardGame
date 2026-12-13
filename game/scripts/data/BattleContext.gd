@@ -2,6 +2,7 @@
 extends Node
 
 const ResultPersistence := preload("res://scripts/application/campaign/CampaignResultPersistence.gd")
+const Quests := preload("res://scripts/application/quests/QuestService.gd")
 const SeriesEngineModel := preload("res://scripts/domain/SeriesEngine.gd")
 const MarathonSession := preload("res://scripts/application/campaign/CampaignMarathonSession.gd")
 
@@ -36,6 +37,7 @@ var campaign_node_id: String = ""
 var campaign_service: CampaignService = null
 ## Conserve les étapes déjà persistées et l'identité de la récompense lors d'un réessai.
 var _result_persistence: ResultPersistence = null
+var _result_quests := Quests.new()
 var last_reward: Dictionary = {}
 
 
@@ -273,7 +275,8 @@ func persist_result() -> Error:
 	if last_result_saved:
 		return OK
 	if _result_persistence == null:
-		_result_persistence = ResultPersistence.new(_result_snapshot(), campaign_service, campaign_node_id)
+		_result_persistence = ResultPersistence.new(PlayerData, _result_snapshot(), campaign_service,
+			campaign_node_id, _result_quests.record_event)
 	last_save_error = _result_persistence.persist()
 	last_reward = _result_persistence.reward.duplicate(true)
 	last_result_saved = last_save_error == OK

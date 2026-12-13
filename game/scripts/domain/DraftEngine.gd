@@ -283,11 +283,11 @@ func _verify_plan(pairs_one: Array, pairs_two: Array, costs: Array) -> bool:
 			var index := 1 if (mask & (1 << pick_index)) != 0 else 0
 			deck_one.append(str((pairs_one[pick_index] as Array)[index]))
 			deck_two.append(str((pairs_two[pick_index] as Array)[index]))
-		if DeckRules.deck_quarters(deck_one) != total or DeckRules.deck_quarters(deck_two) != total:
+		if DeckRules.deck_quarters(MonsterLoader, deck_one) != total or DeckRules.deck_quarters(MonsterLoader, deck_two) != total:
 			return false
-		if not DeckRules.is_deck_valid(deck_one, god_one):
+		if not DeckRules.is_deck_valid(MonsterLoader, deck_one, god_one):
 			return false
-		if not DeckRules.is_deck_valid(deck_two, god_two):
+		if not DeckRules.is_deck_valid(MonsterLoader, deck_two, god_two):
 			return false
 		if not _lineages_unique(deck_one) or not _lineages_unique(deck_two):
 			return false
@@ -431,8 +431,8 @@ func result() -> Dictionary:
 	var valid := generator.deck_cost_sum(_deck_one) == generator.deck_cost_sum(_deck_two) \
 		and _deck_one.size() == _deck_size and _deck_two.size() == _deck_size \
 		and _lineages_unique(_deck_one) and _lineages_unique(_deck_two) \
-		and DeckRules.is_deck_valid(_deck_one, god_one) \
-		and DeckRules.is_deck_valid(_deck_two, god_two)
+		and DeckRules.is_deck_valid(MonsterLoader, _deck_one, god_one) \
+		and DeckRules.is_deck_valid(MonsterLoader, _deck_two, god_two)
 	return {
 		"ok": valid,
 		"reason": "" if valid else "Les deux decks ne sont pas légaux et égaux.",

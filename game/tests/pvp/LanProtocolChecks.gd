@@ -187,7 +187,7 @@ func _test_series_messages() -> void:
 
 	var loadout := ids.duplicate()
 	loadout.merge({"god_id": "veskar", "deck": ProfileFixture.DECK.duplicate(),
-		"total_quarters": DeckRules.deck_quarters(ProfileFixture.DECK)})
+		"total_quarters": DeckRules.deck_quarters(MonsterLoader, ProfileFixture.DECK)})
 	_check(LanProtocol.validate(LanProtocol.KIND_LOADOUT_REVEAL, loadout)["ok"],
 		"protocole : un loadout local complet est accepté")
 	var too_expensive := loadout.duplicate()

@@ -100,7 +100,7 @@ func _test_stone_duels() -> void:
 		_check(BattleContext.effective_opponent_god_id().is_empty()
 			and str(BattleContext.current_opponent().get("name", "")).contains("Pr.Stone")
 			and EncounterPresenter.opponent_kind(node) == EncounterPresenter.OPPONENT_NEUTRAL
-			and DeckRules.affinity_count(deck, "neutral") == DeckRules.DECK_SIZE
+			and DeckRules.affinity_count(MonsterLoader, deck, "neutral") == DeckRules.DECK_SIZE
 			and int(reward["divine"]) == 0 and int(reward["neutral"]) > 0,
 			"Stone : %s annonce et prépare le professeur avec ses récompenses neutres" % node.id)
 		var manager := TurnManager.new()

@@ -4,8 +4,8 @@ extends RefCounted
 
 const Reward := preload("res://scripts/application/campaign/CampaignRewardService.gd")
 const Completion := preload("res://scripts/application/campaign/CampaignCompletionService.gd")
-const Quests := preload("res://scripts/application/quests/QuestService.gd")
 const Gates := preload("res://scripts/data/progression/ContentGateConfig.gd")
+const Profile := preload("res://scripts/data/PlayerData.gd")
 
 var reward: Dictionary = {}
 var _result: Dictionary
@@ -15,15 +15,16 @@ var _first_victory := false
 var _attempt := 1
 var _finished := false
 var _record_quest: Callable
-var _quest_service := Quests.new()
+var _profile: Profile
 
 
-func _init(result: Dictionary, service: CampaignService, node_id: String,
-		quest_recorder: Callable = Callable()) -> void:
+func _init(profile: Profile, result: Dictionary, service: CampaignService, node_id: String,
+		quest_recorder: Callable) -> void:
+	_profile = profile
 	_result = result.duplicate(true)
 	_service = service
 	_node_id = node_id
-	_record_quest = quest_recorder if quest_recorder.is_valid() else _quest_service.record_event
+	_record_quest = quest_recorder
 	if service != null and service.has_node(node_id):
 		_first_victory = not service.is_completed(node_id)
 		_attempt = maxi(1, service.attempts_for(node_id))
@@ -32,29 +33,29 @@ func _init(result: Dictionary, service: CampaignService, node_id: String,
 func persist() -> Error:
 	if _finished:
 		return OK
-	var error := PlayerData.record_match(_result) if _node_id == "" else _persist_campaign()
+	var error := _profile.record_match(_result) if _node_id == "" else _persist_campaign()
 	_finished = error == OK
 	return error
 
 
 func _persist_campaign() -> Error:
-	var error := _check_storage(_service, _node_id)
+	var error := _check_storage(_profile, _service, _node_id)
 	if error != OK:
 		return error
 	var key := _result_key()
-	var pending := PlayerData.pending_campaign_result()
+	var pending := _profile.pending_campaign_result()
 	if pending.is_empty():
 		error = _stage_result(key)
 		if error != OK:
 			return error
-		pending = PlayerData.pending_campaign_result()
+		pending = _profile.pending_campaign_result()
 	elif pending.get("key") != key:
 		return ERR_BUSY
 	var receipt: Variant = pending.get("reward", {})
 	if not receipt is Dictionary:
 		return ERR_INVALID_DATA
 	reward = receipt.duplicate(true)
-	error = _finish_pending(_service, pending, _record_quest)
+	error = _finish_pending(_profile, _service, pending, _record_quest)
 	if bool(reward.get("first_victory", false)) and _service.is_completed(_node_id):
 		reward["unlocks"] = _content_unlocks()
 	return error
@@ -63,7 +64,11 @@ func _persist_campaign() -> Error:
 func _stage_result(key: String) -> Error:
 	var prepared: Dictionary
 	if bool(_result.get("campaign_victory", false)):
-		prepared = Reward.prepare_victory(_service, _node_id, _first_victory, _attempt,
+		var neutral_deck: Variant = null
+		if _profile.player_god_id.is_empty():
+			neutral_deck = _profile.get_active_deck()
+		prepared = Reward.prepare_victory(_profile.inventory_dict(), neutral_deck,
+			_service, _node_id, _first_victory, _attempt,
 			str(_result.get("opponent_god_id", "")))
 		if not prepared["ok"]:
 			return int(prepared.get("error", ERR_INVALID_DATA)) as Error
@@ -71,23 +76,22 @@ func _stage_result(key: String) -> Error:
 		prepared = {"inventory": null, "deck_override": null, "receipt": {}}
 	var pending := {"key": key, "node_id": _node_id, "result": _quest_payload(),
 		"reward": prepared["receipt"]}
-	return PlayerData.stage_campaign_result(pending, prepared["inventory"], prepared["deck_override"])
+	return _profile.stage_campaign_result(pending, prepared["inventory"], prepared["deck_override"])
 
 
-static func resume_pending(service: CampaignService) -> Error:
-	var pending := PlayerData.pending_campaign_result()
+static func resume_pending(profile: Profile, service: CampaignService, quest_recorder: Callable) -> Error:
+	var pending := profile.pending_campaign_result()
 	if pending.is_empty():
 		return OK
-	var error := _check_storage(service, str(pending.get("node_id", "")))
+	var error := _check_storage(profile, service, str(pending.get("node_id", "")))
 	if error != OK:
 		return error
-	var quests := Quests.new()
-	return _finish_pending(service, pending, quests.record_event)
+	return _finish_pending(profile, service, pending, quest_recorder)
 
 
-static func _check_storage(service: CampaignService, node_id: String) -> Error:
-	if PlayerData.profile_load_error != OK:
-		return PlayerData.profile_load_error
+static func _check_storage(profile: Profile, service: CampaignService, node_id: String) -> Error:
+	if profile.profile_load_error != OK:
+		return profile.profile_load_error
 	if service == null:
 		return ERR_UNCONFIGURED
 	if not service.is_ready():
@@ -97,7 +101,8 @@ static func _check_storage(service: CampaignService, node_id: String) -> Error:
 	return service.storage_error()
 
 
-static func _finish_pending(service: CampaignService, pending: Dictionary, record_quest: Callable) -> Error:
+static func _finish_pending(profile: Profile, service: CampaignService, pending: Dictionary,
+		record_quest: Callable) -> Error:
 	var key: Variant = pending.get("key")
 	var result: Variant = pending.get("result")
 	if not key is String or key.is_empty() or not result is Dictionary:
@@ -110,7 +115,7 @@ static func _finish_pending(service: CampaignService, pending: Dictionary, recor
 	var quest_error: Error = record_quest.call("campaign_result", result, key)
 	if quest_error != OK:
 		return quest_error
-	return PlayerData.finish_campaign_result(key)
+	return profile.finish_campaign_result(key)
 
 
 func _result_key() -> String:

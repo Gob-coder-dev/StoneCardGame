@@ -353,7 +353,7 @@ func commit_economy(next: PlayerInventory, neutral_deck_override: Variant = null
 	var neutral_slot := -1
 	if neutral_deck_override is Array:
 		var candidate: Array = neutral_deck_override
-		if not bool(DeckRules.validate_deck(candidate, false, "").get("valid", false)):
+		if not bool(DeckRules.validate_deck(MonsterLoader, candidate, false, "").get("valid", false)):
 			return ERR_INVALID_DATA
 		var neutral_key := SaveCodec.NEUTRAL_DECK_KEY
 		neutral_bank = _decks_by_god[neutral_key]
@@ -391,7 +391,7 @@ func reset_to_starter_profile() -> Error:
 
 
 func _can_store_deck(value: Array, god_id: String) -> bool:
-	if not bool(DeckRules.validate_deck(value, false, god_id)["valid"]):
+	if not bool(DeckRules.validate_deck(MonsterLoader, value, false, god_id)["valid"]):
 		return false
 	for monster_id in value:
 		if not owns_monster(str(monster_id)):

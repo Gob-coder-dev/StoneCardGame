@@ -20,7 +20,7 @@ static func create(p_god_id: String, p_deck: Array, p_side: int = GameState.PLAY
 	loadout.preparation_id = p_preparation_id
 	loadout.round_index = p_round_index
 	loadout.rules_revision = p_rules_revision
-	loadout.total_quarters = DeckRules.deck_quarters(loadout.deck)
+	loadout.total_quarters = DeckRules.deck_quarters(MonsterLoader, loadout.deck)
 	return loadout
 
 
@@ -34,7 +34,7 @@ static func from_dict(data: Dictionary) -> Loadout:
 	loadout.god_id = str(data.get("god_id", ""))
 	loadout.deck = (data.get("deck", []) as Array).duplicate()
 	loadout.total_quarters = int(data.get("total_quarters",
-		DeckRules.deck_quarters(loadout.deck)))
+		DeckRules.deck_quarters(MonsterLoader, loadout.deck)))
 	loadout.generation_seed = int(data.get("seed", 0))
 	return loadout
 

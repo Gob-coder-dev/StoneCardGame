@@ -67,7 +67,7 @@ func _prepare_hands(story: Dictionary, match_setup: Dictionary, player_god_id: S
 		player_hand_size = mini(player_hand_size, deck.size())
 		if player_hand_size <= 0:
 			return {}
-	elif (not allow_incomplete and not DeckRules.is_deck_valid(deck, player_god_id)) \
+	elif (not allow_incomplete and not DeckRules.is_deck_valid(MonsterLoader, deck, player_god_id)) \
 			or deck.size() < player_hand_size:
 		return {}
 	if deck.size() < player_hand_size:

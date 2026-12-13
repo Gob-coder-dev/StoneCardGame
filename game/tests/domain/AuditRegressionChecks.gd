@@ -39,6 +39,7 @@ func run() -> void:
 	_test_ledger_compaction()
 	_test_atomic_upgrade()
 	_test_invalid_deck_rollback()
+	_test_result_with_isolated_profile()
 	_test_result_retry(false)
 	_test_result_retry(true)
 	_test_result_restart("completion")
@@ -156,8 +157,9 @@ func _test_result_retry(fail_completion: bool) -> void:
 	_quest_attempts = 0
 	var result := {"npc_id": "audit", "winner": 1, "score_local": 9,
 		"score_opponent": 4, "captures": 3, "campaign_victory": true, "round_index": 1}
-	var recorder := Persistence.new(result, service, "tuto_01",
-		Callable() if fail_completion else _fail_quest_once)
+	var quests := Quests.new()
+	var recorder := Persistence.new(PlayerData, result, service, "tuto_01",
+		quests.record_event if fail_completion else _fail_quest_once)
 	var first := recorder.persist()
 	var paid := PlayerData.souls()
 	var reward := recorder.reward.duplicate(true)
@@ -186,7 +188,8 @@ func _test_result_restart(checkpoint: String) -> void:
 	service.begin_attempt("tuto_01")
 	CampaignContext.set_service_for_tests(service)
 	var starter_souls := PlayerData.souls()
-	var quest_recorder := Callable()
+	var quests := Quests.new()
+	var quest_recorder := quests.record_event
 	if checkpoint == "completion":
 		store.fail_next = true
 	elif checkpoint == "quest":
@@ -196,7 +199,7 @@ func _test_result_restart(checkpoint: String) -> void:
 		quest_recorder = _save_quest_before_cleanup_failure
 	var result := {"npc_id": "audit", "winner": 1, "score_local": 5,
 		"score_opponent": 4, "captures": 3, "campaign_victory": true, "round_index": 1}
-	var recorder := Persistence.new(result, service, "tuto_01", quest_recorder)
+	var recorder := Persistence.new(PlayerData, result, service, "tuto_01", quest_recorder)
 	var failed := recorder.persist()
 	var awarded_souls := PlayerData.souls() - starter_souls
 	var paid_inventory := PlayerData.inventory_dict()
@@ -232,6 +235,37 @@ func _save_quest_before_cleanup_failure(kind: String, payload: Dictionary, key: 
 	if error == OK:
 		PlayerData.profile_load_error = ERR_FILE_CANT_WRITE
 	return error
+
+
+func _test_result_with_isolated_profile() -> void:
+	var global_profile := PlayerData.get_profile()
+	var path := PATH + ".profile"
+	var profile := Profile.new(path)
+	profile._apply_profile(Codec.starter_profile())
+	var initial_souls := profile.souls()
+	var store := FaultStore.new(PATH)
+	var graph: CampaignGraph = Graph.build(Content.read()["definition"])
+	var service := Service.new(graph, Progress.new(), store, [])
+	service.begin_attempt("tuto_01")
+	store.fail_next = true
+	var recorded: Array[String] = []
+	var quest_recorder := func(_kind: String, _payload: Dictionary, key: String) -> Error:
+		recorded.append(key)
+		return OK
+	var result := {"winner": 1, "campaign_victory": true, "round_index": 1}
+	var recorder := Persistence.new(profile, result, service, "tuto_01", quest_recorder)
+	_check(recorder.persist() == ERR_FILE_CANT_WRITE and profile.souls() > initial_souls
+		and recorded.is_empty(), "résultat isolé : une panne conserve les gains du profil injecté")
+	var paid := profile.souls()
+	profile.load_save()
+	_check(Persistence.resume_pending(profile, service, quest_recorder) == OK
+		and Persistence.resume_pending(profile, service, quest_recorder) == OK
+		and profile.souls() == paid and recorded.size() == 1
+		and int(profile.stats["games_played"]) == 1 and PlayerData.get_profile() == global_profile,
+		"résultat isolé : reprise sans double versement et sans écriture sur le profil global")
+	recorder = null
+	profile.free()
+	DirAccess.remove_absolute(path)
 
 
 func _test_rewards_after_retry() -> void:

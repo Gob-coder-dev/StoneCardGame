@@ -12,7 +12,7 @@ static func create(p_god_id: String, p_deck: Array, p_seed: int = 0) -> GameLoad
 	var loadout := GameLoadout.new()
 	loadout.god_id = p_god_id
 	loadout.deck = p_deck.duplicate()
-	loadout.total_quarters = DeckRules.deck_quarters(loadout.deck)
+	loadout.total_quarters = DeckRules.deck_quarters(MonsterLoader, loadout.deck)
 	loadout.generation_seed = p_seed
 	return loadout
 
@@ -22,7 +22,7 @@ static func from_dict(data: Dictionary) -> GameLoadout:
 	loadout.god_id = str(data.get("god_id", ""))
 	loadout.deck = (data.get("deck", []) as Array).duplicate()
 	loadout.total_quarters = int(data.get("total_quarters",
-		DeckRules.deck_quarters(loadout.deck)))
+		DeckRules.deck_quarters(MonsterLoader, loadout.deck)))
 	loadout.generation_seed = int(data.get("seed", 0))
 	return loadout
 
@@ -45,4 +45,4 @@ func total_points() -> float:
 
 
 func is_valid() -> bool:
-	return DeckRules.is_deck_valid(deck, god_id)
+	return DeckRules.is_deck_valid(MonsterLoader, deck, god_id)

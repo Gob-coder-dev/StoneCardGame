@@ -1,8 +1,8 @@
-# SamStone
+# Beastpact
 
-Ce dépôt est un monorepo contenant le jeu **SamStone** et son environnement
-d'entraînement par renforcement. Les deux projets évoluent ensemble, mais
-gardent leurs dépendances, tests et cycles d'exécution séparés.
+Ce dépôt contient le jeu de cartes **Beastpact** et son environnement Python
+d’entraînement par renforcement. Le jeu et le package `samstone_rl` évoluent
+ensemble et gardent leurs propres dépendances, tests et cycles d’exécution.
 
 ## Projets
 
@@ -55,7 +55,7 @@ les migrations et les validations.
 
 ## Intégration des boss
 
-L'entraînement a lieu hors du jeu avec Python et PyTorch. Les politiques finales
-sont exportées sous forme de poids compacts, puis exécutées localement par Godot.
-L'APK embarquera donc les modèles et les six decks de boss : aucun serveur,
-Python ou entraînement sur le téléphone ne sera nécessaire.
+L’entraînement a lieu hors du jeu avec Python et PyTorch. Les six modèles
+exportés sont suivis dans `game/data/bosses/`. Godot exécute ces modèles
+localement avec les decks associés. Le téléphone peut faire tourner les défis
+hors ligne sans installer Python.

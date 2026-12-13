@@ -32,8 +32,8 @@ func start() -> bool:
 	var two := PvpMatchContext.participant_for_side(GameState.PLAYER_TWO)
 	if one.is_empty() or two.is_empty():
 		return false
-	if not DeckRules.is_deck_valid(one.get("deck", []), str(one.get("god_id", ""))) \
-			or not DeckRules.is_deck_valid(two.get("deck", []), str(two.get("god_id", ""))):
+	if not DeckRules.is_deck_valid(MonsterLoader, one.get("deck", []), str(one.get("god_id", ""))) \
+			or not DeckRules.is_deck_valid(MonsterLoader, two.get("deck", []), str(two.get("god_id", ""))):
 		return false
 
 	_link = LanSessionLink.new()

@@ -268,7 +268,7 @@ func _validate_with_key() -> void:
 
 func _test_collection_swap() -> void:
 	var deck: Array = SWAP_DECK.duplicate()
-	if not DeckRules.is_deck_valid(deck, ""):
+	if not DeckRules.is_deck_valid(MonsterLoader, deck, ""):
 		_check(false, "échange : le deck de test doit être valide")
 		return
 	var previous_profile := PlayerData.get_profile()

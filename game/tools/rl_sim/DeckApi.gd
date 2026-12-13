@@ -34,11 +34,11 @@ static func catalog() -> Dictionary:
 
 
 static func validate_deck(monster_ids: Array, god_id: String) -> Dictionary:
-	var result := DeckRules.validate_deck(monster_ids, true, god_id)
+	var result := DeckRules.validate_deck(MonsterLoader, monster_ids, true, god_id)
 	return {
 		"valid": bool(result.get("valid", false)),
 		"reason": str(result.get("reason", "")),
-		"cost": DeckRules.deck_cost(monster_ids) if bool(result.get("valid", false)) else -1.0
+		"cost": DeckRules.deck_cost(MonsterLoader, monster_ids) if bool(result.get("valid", false)) else -1.0
 	}
 
 

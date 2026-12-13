@@ -117,7 +117,7 @@ func _validate_config(config: Dictionary) -> String:
 		var deck = config.get(deck_key, [])
 		if not deck is Array:
 			return "%s doit etre un tableau" % deck_key
-		var validation := DeckRules.validate_deck(deck, true, str(config[god_key]))
+		var validation := DeckRules.validate_deck(MonsterLoader, deck, true, str(config[god_key]))
 		if not bool(validation["valid"]):
 			return "%s invalide: %s" % [deck_key, validation["reason"]]
 	return ""

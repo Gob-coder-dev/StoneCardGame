@@ -413,13 +413,13 @@ func _refresh_all(preserve_scroll: bool = true, rebuild_collection: bool = false
 		_collection_grid.update_deck(_current_deck)
 	_refresh_god_panel()
 	_refresh_pending_rewards()
-	var cost := DeckRules.deck_cost(_current_deck)
+	var cost := DeckRules.deck_cost(MonsterLoader, _current_deck)
 	deck_count_label.text = "%d/%d  •  %s/%d pts" % [
 		_current_deck.size(), DeckRules.DECK_SIZE, UIFormat.cost(cost), DeckRules.DECK_BUDGET
 	]
 	deck_count_label.add_theme_color_override(
 		"font_color",
-		UITheme.COL_SUCCESS if DeckRules.is_deck_valid(_current_deck, PlayerData.player_god_id) else UITheme.COL_WARNING
+		UITheme.COL_SUCCESS if DeckRules.is_deck_valid(MonsterLoader, _current_deck, PlayerData.player_god_id) else UITheme.COL_WARNING
 	)
 	clear_deck_button.disabled = _current_deck.is_empty()
 	if preserve_scroll:
@@ -566,7 +566,7 @@ func _open_card_in_laboratory(lineage: String) -> void:
 
 func _on_primary_requested(monster_id: String, source: CardActionDrawer.Source) -> void:
 	if source == CardActionDrawer.Source.DECK:
-		_commit_operation(DeckRules.try_remove(_current_deck, monster_id))
+		_commit_operation(DeckRules.try_remove(MonsterLoader, _current_deck, monster_id))
 		return
 	_request_use(monster_id)
 

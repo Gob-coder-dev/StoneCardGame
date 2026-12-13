@@ -4,6 +4,7 @@ const Effects := preload("res://scripts/domain/MonsterEffects.gd")
 const ContentChecks := preload("res://scripts/data/ContentValidator.gd")
 const PlayerSaveCodec := preload("res://scripts/data/PlayerSaveCodec.gd")
 const Board := preload("res://scripts/engine/combat/CombatBoard.gd")
+const Catalogue := preload("res://scripts/data/MonsterLoader.gd")
 
 func run() -> void:
 	await _test_catalog_and_decks()
@@ -11,6 +12,25 @@ func run() -> void:
 	_test_content_validation()
 	_test_active_power_rule()
 	_test_card_texts()
+	_test_deck_rules_with_isolated_catalogue()
+
+
+func _test_deck_rules_with_isolated_catalogue() -> void:
+	var catalogue := Catalogue.new()
+	catalogue._index_monster({"id": "isolated_n1", "god_id": "neutral",
+		"blades": {"top": 1}}, "isolated", 1, 2)
+	catalogue._index_monster({"id": "isolated_n2", "god_id": "neutral",
+		"blades": {"top": 2}}, "isolated", 2, 2)
+	var deck := ["isolated_n1"]
+	var replacement := DeckRules.try_set_level(catalogue, deck, "isolated", 2)
+	var refused := DeckRules.try_add(catalogue, deck, "isolated_n2")
+	_check(DeckRules.validate_deck(catalogue, deck, false)["valid"]
+		and DeckRules.sanitize_deck(catalogue, ["gueule_de_travers_n1", "isolated_n1", "isolated_n2"]) == deck
+		and replacement["deck"] == ["isolated_n2"]
+		and refused["reason"] == DeckRules.REASON_DUPLICATE
+		and refused["cost"] == catalogue.monster_cost("isolated_n1"),
+		"deck isolé : nettoyage, validation, évolution et coût d’un refus utilisent le même catalogue")
+	catalogue.free()
 
 
 func _test_active_power_rule() -> void:
@@ -151,12 +171,12 @@ func _test_catalog_and_decks() -> void:
 	_check(MonsterCostRules.cost(shield_card) == 4.5,
 		"le supplément des boucliers reste lié à la famille de la carte")
 	var veskar_deck := ["de_boiteux_n1", "jumeau_de_cuivre_n1", "valet_a_lenvers_n1", "ogre_a_deux_bouches_n1", "le_nud_hurlant_n2", "croupier_manchot_n1", "griffe_a_jetons_n2", "devoracle_n2"]
-	_check(DeckRules.is_deck_valid(veskar_deck, "veskar"), "un deck dieu + neutres est valide")
-	_check(not DeckRules.is_deck_valid(veskar_deck, "kharun"), "le même deck est refusé par un autre dieu")
-	_check(DeckRules.sanitize_deck(veskar_deck, "kharun") == ["ogre_a_deux_bouches_n1", "le_nud_hurlant_n2"], "le nettoyage d'un deck incompatible conserve les cartes neutres")
+	_check(DeckRules.is_deck_valid(MonsterLoader, veskar_deck, "veskar"), "un deck dieu + neutres est valide")
+	_check(not DeckRules.is_deck_valid(MonsterLoader, veskar_deck, "kharun"), "le même deck est refusé par un autre dieu")
+	_check(DeckRules.sanitize_deck(MonsterLoader, veskar_deck, "kharun") == ["ogre_a_deux_bouches_n1", "le_nud_hurlant_n2"], "le nettoyage d'un deck incompatible conserve les cartes neutres")
 	var npc_decks_valid := true
 	for npc in OpponentFixture.get_npcs_ordered():
-		npc_decks_valid = npc_decks_valid and DeckRules.is_deck_valid(npc["deck"], npc["god_id"])
+		npc_decks_valid = npc_decks_valid and DeckRules.is_deck_valid(MonsterLoader, npc["deck"], npc["god_id"])
 	_check(npc_decks_valid, "chaque adversaire a huit lignées compatibles, dans le budget de 80 points")
 	_check(PlayerSaveCodec.best_god_for_deck(
 		["porte_greffes_n1", "le_demonteur_n2", "la_machine_aux_mille_depouilles_n1", "de_boiteux_n1", "le_nud_hurlant_n2"]) == "enigma",

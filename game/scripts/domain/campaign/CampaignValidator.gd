@@ -468,10 +468,10 @@ static func _marathon_problems(node: CampaignNode, result: Array[String]) -> voi
 		_deck_problems(node, raw["deck"], god_id, MIN_GOD_CARDS, "deck du marathon", result)
 	var stone_deck := node.fixed_deck()
 	for god in gods:
-		if DeckRulesModel.affinity_count(stone_deck, str(god["id"])) != 1:
+		if DeckRulesModel.affinity_count(MonsterLoader, stone_deck, str(god["id"])) != 1:
 			result.append("Marathon '%s' : le deck de Stone doit avoir une carte de '%s'." % [
 				node.id, god["id"]])
-	if DeckRulesModel.affinity_count(stone_deck, "neutral") != 2:
+	if DeckRulesModel.affinity_count(MonsterLoader, stone_deck, "neutral") != 2:
 		result.append("Marathon '%s' : le deck de Stone doit avoir deux cartes neutres." % node.id)
 
 
@@ -513,7 +513,7 @@ static func _deck_problems(node: CampaignNode, deck: Array, god_id: String,
 		result.append("%s de '%s' : au moins %d cartes du dieu '%s' requises (trouvé %d)." % [
 			label, node.id, min_god_cards, god_id, same_god])
 	if deck.size() == DeckRulesModel.DECK_SIZE:
-		var validation := DeckRulesModel.validate_deck(deck, true, god_id)
+		var validation := DeckRulesModel.validate_deck(MonsterLoader, deck, true, god_id)
 		if not bool(validation.get("valid", false)):
 			result.append("%s invalide sur '%s' : %s." % [
 				label, node.id, str(validation.get("reason", ""))])

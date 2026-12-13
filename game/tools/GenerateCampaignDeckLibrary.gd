@@ -25,7 +25,7 @@ func _ready() -> void:
 				if not bool(result.get("ok", false)):
 					continue
 				var deck: Array = result["deck"]
-				var validation := DeckRules.validate_deck(deck, true, god_id)
+				var validation := DeckRules.validate_deck(MonsterLoader, deck, true, god_id)
 				if not bool(validation.get("valid", false)):
 					continue
 				var identity := _identity(deck)
@@ -51,7 +51,7 @@ func _ready() -> void:
 			if not bool(result.get("ok", false)):
 				continue
 			var deck: Array = result["deck"]
-			var validation := DeckRules.validate_deck(deck, true, "")
+			var validation := DeckRules.validate_deck(MonsterLoader, deck, true, "")
 			if not bool(validation.get("valid", false)):
 				continue
 			var identity := _identity(deck)

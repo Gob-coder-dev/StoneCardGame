@@ -138,7 +138,7 @@ static func _decode_decks(raw: Dictionary, active_god: String, legacy_deck: Arra
 		var saved_slots: Array = saved.get(god_id, []) if saved.get(god_id) is Array else []
 		for slot in range(DeckRules.DECKS_PER_GOD):
 			var cards: Array = saved_slots[slot] if slot < saved_slots.size() and saved_slots[slot] is Array else []
-			slots.append(DeckRules.sanitize_deck(cards, god_id))
+			slots.append(DeckRules.sanitize_deck(MonsterLoader, cards, god_id))
 		decks[god_id] = slots
 	var neutral_saved: Array = saved.get(NEUTRAL_DECK_KEY, []) \
 		if saved.get(NEUTRAL_DECK_KEY) is Array else []
@@ -148,7 +148,7 @@ static func _decode_decks(raw: Dictionary, active_god: String, legacy_deck: Arra
 		decks[NEUTRAL_DECK_KEY][slot] = _sanitize_neutral(neutral_cards)
 	# Version 1 et profils sans version : conserver le deck dans l'emplacement 1.
 	if not raw.has("decks_by_god") and decks.has(active_god):
-		decks[active_god][0] = DeckRules.sanitize_deck(legacy_deck, active_god)
+		decks[active_god][0] = DeckRules.sanitize_deck(MonsterLoader, legacy_deck, active_god)
 	return decks
 
 
@@ -167,7 +167,7 @@ static func _empty_selections(decks: Dictionary) -> Dictionary:
 
 
 static func _sanitize_neutral(cards: Array) -> Array:
-	var clean := DeckRules.sanitize_deck(cards)
+	var clean := DeckRules.sanitize_deck(MonsterLoader, cards)
 	return clean.filter(func(monster_id):
 		return MonsterLoader.monster_affinity(str(monster_id)) == "neutral")
 
