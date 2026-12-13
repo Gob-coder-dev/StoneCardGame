@@ -14,6 +14,7 @@ signal launch_requested(node_id: String)
 signal replay_requested(sequence_ids: Array[String])
 signal closed
 
+const EncounterPresenter := preload("res://scripts/ui/campaign/CampaignEncounterPresenter.gd")
 const ModeIcons := preload("res://scripts/ui/campaign/CampaignModeIcons.gd")
 const GodIdentityModel := preload("res://scripts/data/GodIdentity.gd")
 const BotIdentityModel := preload("res://scripts/data/BotIdentity.gd")
@@ -57,7 +58,9 @@ const BotIdentityModel := preload("res://scripts/data/BotIdentity.gd")
 @onready var rewards_panel: PanelContainer = $Panel/Margin/Content/RewardsPanel
 @onready var souls_row: HFlowContainer = \
 	$Panel/Margin/Content/RewardsPanel/RewardsBox/RewardIcons/SoulsRow
-@onready var lab_part: Label = $Panel/Margin/Content/RewardsPanel/RewardsBox/RewardIcons/LabPart
+@onready var lab_upgrade: HBoxContainer = $Panel/Margin/Content/RewardsPanel/RewardsBox/RewardIcons/LabUpgrade
+@onready var lab_upgrade_icon: TextureRect = lab_upgrade.get_node("Icon")
+@onready var lab_part: Label = lab_upgrade.get_node("LabPart")
 @onready var cards_title: Label = \
 	$Panel/Margin/Content/RewardsPanel/RewardsBox/CardsTitle
 @onready var reward_cards: HBoxContainer = \
@@ -143,8 +146,14 @@ func open(summary: Dictionary, state: int, opener: Control = null) -> void:
 	_refresh_rewards(summary)
 	_refresh_technical(summary.get("technical_lines", []))
 	_refresh_replay()
-	launch_button.disabled = state == 0
-	launch_button.text = "REJOUER" if state == 2 else "AFFRONTER"
+	launch_button.disabled = state == CampaignUnlockRules.State.LOCKED
+	match state:
+		CampaignUnlockRules.State.LOCKED:
+			launch_button.text = "NIVEAU VERROUILLÉ"
+		CampaignUnlockRules.State.COMPLETED:
+			launch_button.text = "REJOUER"
+		_:
+			launch_button.text = "AFFRONTER"
 	error_label.visible = false
 	visible = true
 	if launch_button.disabled:
@@ -204,8 +213,15 @@ func _refresh_rewards(summary: Dictionary) -> void:
 		elif bool(summary.get("opponent_god_unknown", false)):
 			souls_row.add_child(SoulDisplay.amount("", divine, 30,
 				"%s · Dieu affronté" % UIFormat.integer(divine)))
-	lab_part.text = str(rewards.get("part", "")) if not replay else ""
-	lab_part.visible = lab_part.text != ""
+	var upgrade: Dictionary = rewards.get("lab_upgrade", {})
+	lab_upgrade.visible = not upgrade.is_empty()
+	if lab_upgrade.visible:
+		lab_upgrade_icon.texture = EncounterPresenter.LAB_UPGRADE_ICON
+		var ink := Color("#beb39a") if replay else Color("#ffdc99")
+		lab_upgrade_icon.modulate = ink
+		lab_part.add_theme_color_override("font_color", ink)
+		var label := EncounterPresenter.lab_upgrade_label(int(upgrade["power"]))
+		lab_part.text = "Obtenu · " + label if replay else label
 	_clear_reward_cards()
 	if not replay:
 		for id in rewards.get("cards", []):
@@ -213,7 +229,7 @@ func _refresh_rewards(summary: Dictionary) -> void:
 	souls_row.visible = souls_row.get_child_count() > 0
 	reward_cards.visible = reward_cards.get_child_count() > 0
 	cards_title.visible = reward_cards.visible
-	rewards_panel.visible = souls_row.visible or reward_cards.visible or lab_part.visible
+	rewards_panel.visible = souls_row.visible or reward_cards.visible or lab_upgrade.visible
 
 
 func _clear_reward_cards() -> void:
@@ -276,6 +292,9 @@ func _refresh_pips(tier: int) -> void:
 ## Sans relancer le combat, la relecture ne consomme pas l'état « vu ».
 func _refresh_replay() -> void:
 	_replay_sequence_ids.clear()
+	if _state == CampaignUnlockRules.State.LOCKED:
+		replay_button.hide()
+		return
 	var replayable := StoryService.replayable_sequences_for_node(_node_id)
 	replay_button.visible = not replayable.is_empty()
 	if not replay_button.visible:

@@ -1264,7 +1264,15 @@ func _check_campaign_map() -> void:
 	await _settle()
 	var locked: Control = map.node_control("tuto_03")
 	await _tap(_center(locked))
-	_check(not dialog.visible, "campagne tactile : un nœud verrouillé n'ouvre pas sa fiche")
+	_check(dialog.visible and dialog.launch_button.disabled,
+		"campagne tactile : un nœud verrouillé ouvre sa fiche en consultation")
+	var active_node := BattleContext.campaign_node_id
+	var attempts := service.progress().attempts_for("tuto_03")
+	await _tap(_center(dialog.launch_button))
+	_check(dialog.visible and BattleContext.campaign_node_id == active_node
+		and service.progress().attempts_for("tuto_03") == attempts,
+		"campagne tactile : la fiche d’un verrou ne peut pas lancer le combat")
+	await _tap(_center(dialog.close_button))
 	var available: Control = map.node_control("tuto_02")
 	await _tap(_center(available))
 	_check(dialog.visible and not dialog.launch_button.disabled,
@@ -1277,14 +1285,21 @@ func _check_campaign_map() -> void:
 		"campagne tactile : un niveau terminé reste rejouable")
 	await _tap(_center(dialog.close_button))
 	await _joy(JOY_BUTTON_DPAD_DOWN)
-	_check(root.gui_get_focus_owner() == available and locked.focus_mode == Control.FOCUS_NONE,
-		"campagne : la manette atteint le niveau accessible et ignore les niveaux verrouillés")
+	_check(root.gui_get_focus_owner() == available,
+		"campagne : la manette atteint le niveau accessible")
 	await _key(KEY_ENTER)
 	_check(dialog.visible and root.gui_get_focus_owner() == dialog.launch_button,
 		"campagne : Entrée ouvre la fiche avec le focus sur Affronter")
 	await _key(KEY_ESCAPE)
 	_check(not dialog.visible and root.gui_get_focus_owner() == available,
 		"campagne : la fermeture rend le focus au niveau ouvert")
+	await _joy(JOY_BUTTON_DPAD_DOWN)
+	_check(root.gui_get_focus_owner() == locked,
+		"campagne : la manette atteint aussi le niveau verrouillé")
+	await _key(KEY_ENTER)
+	_check(dialog.visible and dialog.launch_button.disabled and root.gui_get_focus_owner() == dialog.close_button,
+		"campagne : Entrée consulte un niveau verrouillé et place le focus sur Fermer")
+	await _key(KEY_ESCAPE)
 	scroll.scroll_vertical = 0
 	await _settle()
 	var before := scroll.scroll_vertical

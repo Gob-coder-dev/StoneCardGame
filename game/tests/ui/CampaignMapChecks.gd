@@ -172,8 +172,8 @@ func _test_page(page: Control) -> void:
 		and available.state == UnlockRules.State.AVAILABLE
 		and locked.state == UnlockRules.State.LOCKED,
 		"carte : les états terminé, accessible et verrouillé sont distincts")
-	_check(not completed.disabled and not available.disabled and locked.disabled,
-		"carte : seul un nœud verrouillé est inactif")
+	_check(not completed.disabled and not available.disabled and not locked.disabled,
+		"carte : les trois états donnent accès à la fiche")
 	_check(completed.size.x > 0.0 and absf(completed.size.x - completed.size.y) < 1.0,
 		"carte : les nœuds restent carrés à l'échelle du téléphone")
 
@@ -219,13 +219,35 @@ func _test_encounter_markers() -> void:
 	var outline := view.get_theme_stylebox("normal") as StyleBoxFlat
 	_check(gray == Color("#8d8d8d") and outline.border_color == gray.lightened(0.14),
 		"carte : Choix du miroir a un anneau gris uni")
+	for expected_power in [2, 3]:
+		var gate := _graph.node("r04_gate" if expected_power == 2 else "r07_gate")
+		view.configure(gate, UnlockRules.State.LOCKED, EncounterPresenter.opponent_color(gate))
+		_check(view._lab_power == expected_power and view.state == UnlockRules.State.LOCKED
+			and view.tooltip_text.contains("(puissance %d)" % expected_power),
+			"carte : la puissance %d est annoncée même si le niveau est verrouillé" % expected_power)
+		view.configure(gate, UnlockRules.State.COMPLETED, EncounterPresenter.opponent_color(gate))
+		_check(view._lab_power == expected_power and view.tooltip_text.ends_with("obtenu"),
+			"carte : le badge reste présent quand la récompense est obtenue")
+	view.recycle()
+	view.configure(neutral, UnlockRules.State.AVAILABLE, EncounterPresenter.opponent_color(neutral))
+	_check(view._lab_power == 0 and not view.tooltip_text.contains("Laboratoire"),
+		"carte : un bouton recyclé ne garde pas le badge d’un autre niveau")
 	view.free()
 
 
 func _test_dialog(page: Control) -> void:
+	var selected := _service.last_selected_node_id()
+	var focus_id := CampaignContext.focus_node_id
 	page._on_node_activated("tuto_03")
 	await get_tree().process_frame
-	_check(not page.dialog.visible, "carte : un nœud verrouillé n'ouvre aucune fiche")
+	_check(page.dialog.visible and page.dialog.launch_button.disabled
+		and page.dialog.launch_button.text == "NIVEAU VERROUILLÉ"
+		and not page.dialog.replay_button.visible
+		and page.dialog.mode_icon.texture == ModeIcons.icon(GameModeRules.MODE_CLASSIC),
+		"carte : un niveau verrouillé montre son mode et garde le combat indisponible")
+	_check(_service.last_selected_node_id() == selected and CampaignContext.focus_node_id == focus_id,
+		"carte : consulter un verrou ne change pas la sélection de campagne")
+	page.dialog.close()
 	page._on_node_activated("tuto_02")
 	await get_tree().process_frame
 	_check(page.dialog.visible and not page.dialog.launch_button.disabled,
@@ -273,6 +295,21 @@ func _test_dialog(page: Control) -> void:
 	_check(not page.dialog.cards_title.visible
 		and page.dialog.reward_cards.get_child_count() == 0,
 		"fiche : un niveau terminé ne promet plus les cartes de première victoire")
+	page.dialog.close()
+	var gate_summary := EncounterPresenter.summary(_graph.node("r04_gate"), "veskar")
+	page.dialog.open(gate_summary, UnlockRules.State.LOCKED)
+	await get_tree().process_frame
+	_check(page.dialog.lab_upgrade.visible and page.dialog.launch_button.disabled
+		and page.dialog.lab_upgrade_icon.texture == EncounterPresenter.LAB_UPGRADE_ICON
+		and page.dialog.lab_part.text == "Amélioration du laboratoire (puissance 2)",
+		"fiche : la fiche annonce l’amélioration et sa puissance")
+	page.dialog.open(gate_summary, UnlockRules.State.COMPLETED)
+	await get_tree().process_frame
+	_check(page.dialog.lab_upgrade.visible and page.dialog.lab_part.text.begins_with("Obtenu"),
+		"fiche : une amélioration gagnée est indiquée comme obtenue")
+	page.dialog.open(_reward_probe(), UnlockRules.State.AVAILABLE)
+	_check(not page.dialog.lab_upgrade.visible,
+		"fiche : une rencontre ordinaire n’affiche pas de récompense de laboratoire")
 	page.dialog.close()
 
 

@@ -322,10 +322,23 @@ layout_mode = 2
 theme_override_constants/separation = 10
 tooltip_text = "Âmes"
 
-[node name="LabPart" type="Label" parent="Panel/Margin/Content/RewardsPanel/RewardsBox/RewardIcons"]
+[node name="LabUpgrade" type="HBoxContainer" parent="Panel/Margin/Content/RewardsPanel/RewardsBox/RewardIcons"]
 visible = false
 layout_mode = 2
-theme_override_font_sizes/font_size = 27
+theme_override_constants/separation = 10
+
+[node name="Icon" type="TextureRect" parent="Panel/Margin/Content/RewardsPanel/RewardsBox/RewardIcons/LabUpgrade"]
+custom_minimum_size = Vector2(37, 37)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="LabPart" type="Label" parent="Panel/Margin/Content/RewardsPanel/RewardsBox/RewardIcons/LabUpgrade"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 24
 autowrap_mode = 3
 
 [node name="CardsTitle" type="Label" parent="Panel/Margin/Content/RewardsPanel/RewardsBox"]

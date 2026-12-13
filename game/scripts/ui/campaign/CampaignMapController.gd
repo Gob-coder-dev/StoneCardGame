@@ -98,10 +98,7 @@ func _show_unavailable() -> void:
 
 func _refresh() -> void:
 	var states := _service.states()
-	_keyboard_nodes.clear()
-	for node_id in _service.graph().node_ids():
-		if int(states[node_id]) != CampaignUnlockRules.State.LOCKED:
-			_keyboard_nodes.append(node_id)
+	_keyboard_nodes = _service.graph().node_ids()
 	var anchor := _initial_anchor()
 	var selected := _service.last_selected_node_id()
 	if selected == "" or not _service.has_node(selected):
@@ -180,19 +177,24 @@ func _register_story_anchors() -> void:
 
 
 func _on_node_activated(node_id: String) -> void:
-	if not _service.is_available(node_id):
+	var node := _service.node(node_id)
+	if node == null:
 		return
-	var error := _service.select_node(node_id)
-	if error != OK:
-		status_label.text = "Sélection non enregistrée (%s)." % error_string(error)
-		status_label.add_theme_color_override("font_color", UITheme.COL_ERROR)
-		return
-	CampaignContext.focus_node_id = node_id
-	map_view.set_selected(node_id)
-	dialog.open(EncounterPresenter.summary(_service.node(node_id), PlayerData.player_god_id),
-		_service.state_for(node_id), map_view.node_control(node_id))
-	_register_story_anchors()
-	StoryService.notify_event("campaign_node_opened", {"node_id": node_id})
+	var state := _service.state_for(node_id)
+	var playable := state != CampaignUnlockRules.State.LOCKED
+	if playable:
+		var error := _service.select_node(node_id)
+		if error != OK:
+			status_label.text = "Sélection non enregistrée (%s)." % error_string(error)
+			status_label.add_theme_color_override("font_color", UITheme.COL_ERROR)
+			return
+		CampaignContext.focus_node_id = node_id
+		map_view.set_selected(node_id)
+	dialog.open(EncounterPresenter.summary(node, PlayerData.player_god_id),
+		state, map_view.node_control(node_id))
+	if playable:
+		_register_story_anchors()
+		StoryService.notify_event("campaign_node_opened", {"node_id": node_id})
 
 
 func _on_launch_requested(node_id: String) -> void:

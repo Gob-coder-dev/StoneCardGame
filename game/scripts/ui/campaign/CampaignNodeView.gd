@@ -23,6 +23,7 @@ var node_type: String = NodeModel.TYPE_NORMAL
 var _accent := UITheme.COL_NEON_PINK
 var _opponent_kind := ""
 var _mode_icon: Texture2D
+var _lab_power := 0
 var _style_key: String = ""
 
 
@@ -48,9 +49,15 @@ func configure(node: CampaignNode, node_state: int, accent: Color,
 	_mode_icon = ModeIcons.icon(mode)
 	var opponent := EncounterPresenter.opponent_god_label(node)
 	tooltip_text = "%s • %s • %s" % [node.name, opponent, ModeIcons.label(mode)] if node != null else ""
+	_lab_power = int(EncounterPresenter.lab_upgrade(node_id).get("power", 0))
+	if _lab_power > 0:
+		tooltip_text += " • " + EncounterPresenter.lab_upgrade_label(_lab_power)
+		if state == UnlockRulesModel.State.COMPLETED:
+			tooltip_text += " obtenu"
 	accessibility_name = tooltip_text
 	accessibility_description = UnlockRulesModel.state_label(state)
-	disabled = state == UnlockRulesModel.State.LOCKED
+	# Même verrouillé, le niveau donne accès à sa fiche.
+	disabled = node == null
 	focus_mode = Control.FOCUS_NONE if disabled else Control.FOCUS_ALL
 	_set_pulse(state == UnlockRulesModel.State.AVAILABLE)
 	_refresh()
@@ -66,6 +73,7 @@ func recycle() -> void:
 	disabled = true
 	focus_mode = Control.FOCUS_NONE
 	tooltip_text = ""
+	_lab_power = 0
 	_style_key = ""
 	visible = false
 
@@ -160,8 +168,14 @@ func _draw() -> void:
 			_draw_type_glyph(center, radius, ink)
 		UnlockRulesModel.State.COMPLETED:
 			_draw_check(center, radius, ink)
-			_draw_type_badge(center + Vector2(radius * 0.62, -radius * 0.62), radius, ink)
-	_draw_mode_badge(center + Vector2(0.63, 0.63) * radius, radius * 0.35)
+			var type_side := -0.62 if _lab_power > 0 else 0.62
+			_draw_type_badge(center + Vector2(type_side, -0.62) * radius, radius, ink)
+	var badge_radius := radius * 0.35
+	var mode_ink := Color("#d0c3d6") if state == UnlockRulesModel.State.LOCKED else Color("#ffefdc")
+	_draw_icon_badge(center + Vector2(0.63, 0.63) * radius, badge_radius, _mode_icon,
+		Color("#1b1823"), Color("#63566b"), mode_ink)
+	if _lab_power > 0:
+		_draw_lab_badge(center + Vector2(0.63, -0.63) * radius, badge_radius)
 
 
 func _draw_identity_ring(center: Vector2, radius: float) -> void:
@@ -180,14 +194,34 @@ func _draw_identity_ring(center: Vector2, radius: float) -> void:
 				_accent.darkened(0.30) if locked else _accent, 2.25, true)
 
 
-func _draw_mode_badge(center: Vector2, radius: float) -> void:
-	if _mode_icon == null:
+func _draw_icon_badge(center: Vector2, radius: float, badge_texture: Texture2D,
+		fill: Color, rim: Color, ink: Color) -> void:
+	if badge_texture == null:
 		return
-	draw_circle(center, radius, Color("#1b1823"), true, -1.0, true)
-	draw_circle(center, radius, Color("#63566b"), false, 1.8, true)
+	draw_circle(center, radius, fill, true, -1.0, true)
+	draw_circle(center, radius, rim, false, 1.8, true)
 	var extent := Vector2.ONE * radius * 1.42
-	var ink := Color("#d0c3d6") if disabled else Color("#ffefdc")
-	draw_texture_rect(_mode_icon, Rect2(center - extent * 0.5, extent), false, ink)
+	draw_texture_rect(badge_texture, Rect2(center - extent * 0.5, extent), false, ink)
+
+
+func _draw_lab_badge(center: Vector2, radius: float) -> void:
+	var obtained := state == UnlockRulesModel.State.COMPLETED
+	_draw_icon_badge(center, radius, EncounterPresenter.LAB_UPGRADE_ICON,
+		Color("#24231e") if obtained else Color("#39291d"),
+		Color("#726b52") if obtained else Color("#ab8052"),
+		Color("#beb39a") if obtained else Color("#ffdc99"))
+	if obtained:
+		var check_center := center + Vector2(0.70, 0.65) * radius
+		var check_radius := radius * 0.39
+		draw_circle(check_center, check_radius, Color("#24332b"), true, -1.0, true)
+		draw_circle(check_center, check_radius, Color("#6a8971"), false, 1.5, true)
+		var points := PackedVector2Array([
+			check_center + Vector2(-0.50, 0.02) * check_radius,
+			check_center + Vector2(-0.13, 0.35) * check_radius,
+			check_center + Vector2(0.54, -0.34) * check_radius,
+		])
+		draw_polyline(points, Color("#c4e1bd"), 2.2, true)
+
 
 func _draw_type_glyph(center: Vector2, radius: float, ink: Color) -> void:
 	match node_type:

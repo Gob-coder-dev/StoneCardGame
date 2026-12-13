@@ -4,6 +4,7 @@
 class_name CampaignEncounterPresenter
 extends RefCounted
 
+const LAB_UPGRADE_ICON := preload("res://assets/ui/campaign/lab_upgrade.svg")
 const ModeIcons := preload("res://scripts/ui/campaign/CampaignModeIcons.gd")
 const OPPONENT_FIXED := "fixed"
 const OPPONENT_RANDOM := "random"
@@ -170,6 +171,18 @@ static func ai_stars(node: CampaignNode) -> int:
 	return clampi(stars, 1, 5)
 
 
+## Les mêmes jalons alimentent le badge de carte et la récompense de la fiche.
+static func lab_upgrade(node_id: String) -> Dictionary:
+	for gate in ContentGateConfig.get_config().get("gates", []):
+		if gate.get("required_campaign_node", "") == node_id:
+			return {"power": clampi(int(gate["lab_tier"]) - 1, 1, 3)}
+	return {}
+
+
+static func lab_upgrade_label(power: int) -> String:
+	return "Amélioration du laboratoire (puissance %d)" % power
+
+
 ## Aperçu des deux versements possibles et de la pièce de première victoire.
 static func reward_summary(node: CampaignNode) -> Dictionary:
 	if node == null:
@@ -179,14 +192,9 @@ static func reward_summary(node: CampaignNode) -> Dictionary:
 		var id := MonsterLoader.variant_id(str(raw["lineage_id"]), 1)
 		if id != "":
 			cards.append(id)
-	var part := ""
-	for gate in ContentGateConfig.get_config().get("gates", []):
-		if gate.get("required_campaign_node", "") == node.id:
-			part = str(gate.get("lab_part", ""))
-			break
 	return {"first": CampaignRewardService.amounts(node, true),
 		"replay": CampaignRewardService.amounts(node, false), "cards": cards,
-		"part": part, "marathon": node.is_marathon()}
+		"lab_upgrade": lab_upgrade(node.id), "marathon": node.is_marathon()}
 
 
 ## La fiche masque les valeurs par défaut (FT1, plateau 4 × 4, deck fixe de
