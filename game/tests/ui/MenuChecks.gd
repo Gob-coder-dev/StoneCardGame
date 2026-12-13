@@ -406,8 +406,9 @@ func _test_rules_legends() -> void:
 	_check(all_clips, "chaque pouvoir possède sa propre vidéo et son aperçu dans les règles")
 	var all_text := "\n".join(texts)
 	_check(not all_text.contains("{")
-		and all_text.contains("Chaque membre apporte %d lame" % MonsterEffects.SWARM_BLADES_PER_MEMBER)
-		and all_text.contains("cartes de palier 3 ou 4"),
+		and all_text.contains("gagne %d lame d’attaque par carte reliée" % MonsterEffects.SWARM_BLADES_PER_MEMBER)
+		and all_text.contains("Les lames sont placées au hasard.")
+		and all_text.contains("Les lames sont placées en priorité vers les ennemis."),
 		"les règles affichent la contribution et la priorité de l’Essaim")
 	rules.tabs.get_child(3).pressed.emit()
 	var decks := _rules_text(rules.page)

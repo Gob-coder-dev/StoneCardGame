@@ -10,7 +10,10 @@ extends Control
 
 ## Émis quand le joueur touche une case jouable.
 signal cell_pressed(row: int, col: int)
+signal card_press_started(card: MonsterCard, pointer: int, canvas_position: Vector2)
+signal card_inspected(card: MonsterCard)
 
+const Gesture := preload("res://scripts/ui/input/DragGesture.gd")
 const GAP: float = 16.0
 const SwarmLinks := preload("res://scripts/ui/combat/SwarmLinkLayer.gd")
 const AnimationController := preload("res://scripts/ui/combat/BoardAnimationController.gd")
@@ -24,6 +27,7 @@ var _slots: Array = []        ## Panel par case (index 1D)
 var _cards: Array = []        ## MonsterCard par case (ou null)
 var _swarm_link_layer: Control = null
 var _built: bool = false
+var _input_enabled := true
 ## Portée d'une case pour une carte glissée, en écarts entre deux cases.
 ## Au-delà de la moitié de la diagonale (0,71), tout le plateau est couvert.
 const DROP_RADIUS: float = 0.75
@@ -185,15 +189,21 @@ func _draw_slot_focus(slot: Panel) -> void:
 
 func _on_slot_input(event: InputEvent, row: int, col: int) -> void:
 	var slot := slot_at(row, col)
+	var card := card_at(row, col)
 	if slot.has_focus() and event.is_action_pressed("ui_accept"):
 		slot.accept_event()
-		cell_pressed.emit(row, col)
+		if card != null:
+			card_inspected.emit(card)
+		elif _input_enabled:
+			cell_pressed.emit(row, col)
 		return
-	var clicked: bool = event is InputEventScreenTouch and event.pressed and not event.canceled
-	if event is InputEventMouseButton and event.device != -1:
-		clicked = event.pressed and event.button_index == MOUSE_BUTTON_LEFT
-	if clicked:
-		emit_signal("cell_pressed", row, col)
+	var pointer := Gesture.pressed_pointer(event)
+	if pointer == Gesture.NO_POINTER:
+		return
+	if card != null:
+		card_press_started.emit(card, pointer, slot.get_global_transform_with_canvas() * event.position)
+	elif _input_enabled:
+		cell_pressed.emit(row, col)
 
 
 ## Synchronise l'affichage avec l'état logique.
@@ -208,6 +218,7 @@ func refresh(state: GameState, defer_weakness := false) -> void:
 			var idx := _index(row, col)
 			var cell: Dictionary = state.board[idx]
 			var slot: Panel = _slots[idx]
+			_update_slot_pointer(slot, cell["owner"] != GameState.PLAYER_NONE)
 
 			if cell["cell_type"] == GameState.CELL_BLOCKED:
 				slot.accessibility_description = "Bloquée"
@@ -382,6 +393,12 @@ func swarm_link_count() -> int:
 	return _swarm_link_layer.link_count() if is_instance_valid(_swarm_link_layer) else 0
 
 func set_input_enabled(enabled: bool) -> void:
-	for slot in _slots:
-		slot.mouse_filter = Control.MOUSE_FILTER_STOP if enabled else Control.MOUSE_FILTER_IGNORE
+	_input_enabled = enabled
+	for index in range(_slots.size()):
+		var slot: Panel = _slots[index]
+		_update_slot_pointer(slot, _cards[index] != null)
 		slot.focus_mode = Control.FOCUS_ALL if enabled else Control.FOCUS_NONE
+
+
+func _update_slot_pointer(slot: Panel, occupied: bool) -> void:
+	slot.mouse_filter = Control.MOUSE_FILTER_STOP if _input_enabled or occupied else Control.MOUSE_FILTER_IGNORE

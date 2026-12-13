@@ -74,6 +74,7 @@ const BLADE_MARGIN: float = 0.12  ## proportion réservée aux lames sur les bor
 var _edge_margin_ratio: float = BLADE_MARGIN
 var _marker_scale: float = 1.0
 var _power_badge_scale: float = 1.0
+var _power_badge_art_ratio: float = 0.0
 
 ## ─── API publique ─────────────────────────────────────────────────────────────
 
@@ -330,6 +331,12 @@ func set_power_badge_scale(value: float) -> void:
 	if is_equal_approx(scale_value, _power_badge_scale):
 		return
 	_power_badge_scale = scale_value
+	queue_redraw()
+
+
+## Dimensionne le badge d’après l’espace réellement disponible dans l’illustration.
+func set_power_badge_art_ratio(ratio: float) -> void:
+	_power_badge_art_ratio = ratio
 	queue_redraw()
 
 
@@ -672,6 +679,8 @@ func _draw_broken_blade(points: PackedVector2Array, original_color: Color) -> vo
 
 func _draw_power_badges(art_rect: Rect2, square_side: float, family_color: Color) -> void:
 	var radius := clampf(square_side * 0.064, 7.0, 24.0) * _power_badge_scale
+	if _power_badge_art_ratio > 0.0:
+		radius = maxf(7.0, minf(art_rect.size.x, art_rect.size.y) * _power_badge_art_ratio)
 	var gap := radius * 0.28
 	var right := art_rect.end.x - gap
 	for badge in Symbols.badges_for(_monster):

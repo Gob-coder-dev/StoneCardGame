@@ -22,6 +22,9 @@ const FocusScope := preload("res://scripts/ui/input/FocusScope.gd")
 @onready var error_label: Label = $InfoPanel/InfoContent/Error
 @onready var _power_help := PowerHelpPopover.new()
 @onready var _levels: HBoxContainer = $InfoPanel/InfoContent/Levels
+@onready var _panel: PanelContainer = $InfoPanel
+@onready var _scroll: ScrollContainer = $InfoPanel/InfoContent/Scroll
+@onready var _page: VBoxContainer = $InfoPanel/InfoContent/Scroll/Page
 
 const Gesture := preload("res://scripts/ui/input/TapGesture.gd")
 var _backdrop_tap := Gesture.new()
@@ -35,6 +38,8 @@ var _god_label: Label
 var _power_button: Button
 var _focus := FocusScope.new()
 var _focus_controls: Array[Control] = []
+var _combat := false
+var _appear: Tween
 
 
 func _ready() -> void:
@@ -75,8 +80,92 @@ func _build_god_help() -> void:
 ## La hauteur participe réellement au VBox et au défilement de la fiche.
 func _fit_card() -> void:
 	var side := card_container.size.x
+	if _combat:
+		var horizontal_padding := _panel.get_theme_stylebox("panel").get_minimum_size().x
+		var scrollbar_width := _scroll.get_v_scroll_bar().get_combined_minimum_size().x
+		var available_width := _combat_panel_width() - horizontal_padding - scrollbar_width
+		side = maxf(0.0, minf(available_width, minf(620.0, size.y * 0.42)))
+		if not is_equal_approx(_card.custom_minimum_size.x, side):
+			_card.custom_minimum_size.x = side
 	if side > 0 and not is_equal_approx(card_container.custom_minimum_size.y, side):
 		card_container.custom_minimum_size.y = side
+
+
+## Présentation en lecture seule de la forme réellement jouée.
+func configure_combat() -> void:
+	_combat = true
+	_levels.hide()
+	use_button.hide()
+	_god_help.hide()
+	_panel.set_anchors_preset(Control.PRESET_CENTER)
+	var panel_style := UITheme.panel_style(UITheme.COL_PANEL_BG, UITheme.COL_BORDER, 3, 22)
+	panel_style.set_content_margin_all(26.0)
+	_panel.add_theme_stylebox_override("panel", panel_style)
+	$Backdrop.color = Color(0.03, 0.02, 0.035, 0.60)
+	close_button.accessibility_name = "Fermer la fiche"
+	close_button.tooltip_text = "Fermer la fiche"
+	_card.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_card.set_edge_margin_ratio(MonsterCard.BLADE_MARGIN)
+	_card.set_power_badge_art_ratio(0.06)
+	_card.set_show_cost(false)
+	_page.move_child(card_container, 1)
+	_page.move_child(power_row, 2)
+	stats_label.hide()
+	resized.connect(_fit_combat_panel, CONNECT_DEFERRED)
+	_page.minimum_size_changed.connect(_fit_combat_panel, CONNECT_DEFERRED)
+
+
+func open_in_combat(source: MonsterCard) -> void:
+	var monster_id := source.get_monster_id()
+	var monster := MonsterLoader.get_monster(monster_id)
+	if monster.is_empty():
+		return
+	_focus.capture(self, source)
+	_focus_controls.assign([close_button])
+	_shown_variant = monster_id
+	title_label.text = str(monster.get("name", monster_id))
+	summary_label.text = "%s  •  Niv. %d" % [
+		UIFormat.rarity_label(monster.get("rarity", "")), MonsterLoader.monster_level(monster_id)
+	]
+	_refresh_power_row(monster, MonsterLoader.get_god(str(monster.get("god_id", "neutral"))))
+	_card.setup(monster, MonsterCard.OWNER_NONE)
+	_card.clear_visual_weakness()
+	update_combat_card(source)
+	visible = true
+	_fit_combat_panel()
+	_scroll.set_deferred("scroll_vertical", 0)
+	close_button.grab_focus()
+	if not Accessibility.reduced_motion:
+		modulate.a = 0.0
+		_appear = create_tween()
+		_appear.tween_property(self, "modulate:a", 1.0, 0.16)
+
+
+func update_combat_card(source: MonsterCard) -> void:
+	var current := source.displayed_monster()
+	if current == null:
+		return
+	_card.set_battle_monster(current)
+	_card.set_visual_weakness(source.displayed_weakness())
+
+
+func _combat_panel_width() -> float:
+	return minf(860.0, size.x * 0.88)
+
+
+func _fit_combat_panel() -> void:
+	if not visible or size.x <= 0.0 or size.y <= 0.0:
+		return
+	_fit_card()
+	var width := _combat_panel_width()
+	var chrome: float = _panel.get_theme_stylebox("panel").get_minimum_size().y \
+		+ close_button.get_parent().get_combined_minimum_size().y + 20.0
+	var height := minf(size.y * 0.84, chrome + _page.get_combined_minimum_size().y)
+	_panel.offset_left = -width * 0.5
+	_panel.offset_right = width * 0.5
+	_panel.offset_top = -height * 0.5
+	_panel.offset_bottom = height * 0.5
+
 
 
 func open_for(monster_id: String, deck: Array = [], opener: Control = null) -> void:
@@ -177,17 +266,24 @@ func _refresh_power_row(monster: Dictionary, god: Dictionary) -> void:
 		power_badges.remove_child(child)
 		child.queue_free()
 	var titles: Array[String] = []
+	var power_text := str(monster.get("power_text", "")).strip_edges()
 	for definition in Symbols.badges_for(monster):
 		var kind := str(definition["kind"])
 		var count := int(definition.get("count", 0))
+		if _combat and kind in ["swarm", "swarm_advanced"]:
+			power_text = PowerHelp.description(kind)
 		titles.append(PowerHelp.title(kind))
-		power_badges.add_child(PowerHelp.make_badge(kind, family_color, count, 96.0))
+		power_badges.add_child(PowerHelp.make_badge(kind, family_color, count, 68.0 if _combat else 96.0))
 	power_label.text = "Sans pouvoir de famille." if titles.is_empty() else " • ".join(titles)
 	power_label.add_theme_color_override("font_color", family_color.lightened(0.2))
 	power_badges.visible = not titles.is_empty()
 	_god_label.text = str(god.get("name", ""))
 	_god_label.add_theme_color_override("font_color", family_color.lightened(0.2))
-	_god_help.visible = PowerHelp.BY_GOD.has(str(god.get("id", "")))
+	_god_help.visible = not _combat and PowerHelp.BY_GOD.has(str(god.get("id", "")))
+	if _combat:
+		power_row.visible = not titles.is_empty()
+		description_label.text = power_text
+		description_label.visible = not power_text.is_empty()
 
 
 func _open_power_help() -> void:
@@ -204,6 +300,10 @@ func show_error(message: String) -> void:
 
 
 func close_sheet() -> void:
+	if _appear != null:
+		_appear.kill()
+		_appear = null
+		modulate.a = 1.0
 	_power_help.close(false)
 	visible = false
 	_focus.restore()
@@ -214,6 +314,10 @@ func close_sheet() -> void:
 
 func _input(event: InputEvent) -> void:
 	if is_visible_in_tree() and not _power_help.visible:
+		if _combat and event.is_action_pressed("ui_cancel"):
+			get_viewport().set_input_as_handled()
+			close_sheet()
+			return
 		_focus.handle(event, _focus_controls, get_viewport())
 
 

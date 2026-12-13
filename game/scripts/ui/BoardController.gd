@@ -12,6 +12,7 @@ extends Control
 
 const CombatResolverModel := preload("res://scripts/engine/CombatResolver.gd")
 const Symbols := preload("res://scripts/ui/MonsterSymbols.gd")
+const CardInspector := preload("res://scripts/ui/combat/BattleCardInspector.gd")
 const CardDragController := preload("res://scripts/ui/CardDragController.gd")
 const CampaignDriver := preload("res://scripts/ui/match/CampaignMatchDriver.gd")
 const LanDriver := preload("res://scripts/ui/match/LanMatchDriver.gd")
@@ -29,6 +30,7 @@ const FocusScope := preload("res://scripts/ui/input/FocusScope.gd")
 @onready var hud: BattleHUD = $Root/HUD
 @onready var background: MenuBackground = $Background
 @onready var _power_help := PowerHelpPopover.new()
+@onready var _card_inspector := CardInspector.new()
 
 var _driver: MatchDriver = null
 var _selected_monster_id: String = ""
@@ -184,16 +186,25 @@ func _connect_signals() -> void:
 	add_child(_power_help)
 	_power_help.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	hud.god_help_requested.connect(_open_god_help)
+	_card_inspector.name = "CardInspector"
+	add_child(_card_inspector)
+	_card_inspector.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_card_inspector.setup(_can_inspect_card)
+	_card_inspector.opened.connect(_card_drag.cancel)
+	board_view.card_press_started.connect(_card_inspector.begin)
+	board_view.card_inspected.connect(_card_inspector.inspect)
 
 
 func _open_god_help(god_id: String, anchor: Button) -> void:
+	_card_inspector.close()
 	_card_drag.cancel()
 	_power_help.open_for_god(god_id, anchor)
 
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST and is_node_ready():
-		_power_help.close()
+		if not _card_inspector.close():
+			_power_help.close()
 
 
 ## ─── Gestes du joueur ─────────────────────────────────────────────────────────
@@ -264,8 +275,15 @@ func _focus_hand() -> void:
 			return
 
 
+func _can_inspect_card() -> bool:
+	var state := turn_manager.get_state()
+	return state != null and not state.is_game_over and not _leaving and not _power_help.visible \
+		and not StoryService.is_playing()
+
+
 ## Le glissement n'est suivi que lorsque le joueur peut réellement jouer.
 func _on_card_press_started(monster_id: String, card: MonsterCard, pointer: int, canvas_position: Vector2) -> void:
+	_card_inspector.begin(card, pointer, canvas_position)
 	if _human_can_play():
 		_keyboard_play = false
 		_card_drag.begin(monster_id, card, pointer, canvas_position)

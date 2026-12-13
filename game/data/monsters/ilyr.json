@@ -12,7 +12,7 @@
                          "effects":  [
 
                                      ],
-                         "power_text":  "Les lames bleues attaquent à distance, traversent les alliées et les ennemies capturées ; une résistance ou une case bloquée arrête le tir.",
+                         "power_text":  "Les lames bleues attaquent à distance, traversent les alliées et les ennemies capturées. Une résistance ou une case bloquée arrête le tir.",
                          "levels":  [
                                         {
                                             "id":  "longuepine_n1",
@@ -79,7 +79,7 @@
                          "effects":  [
 
                                      ],
-                         "power_text":  "Les lames bleues attaquent à distance, traversent les alliées et les ennemies capturées ; une résistance ou une case bloquée arrête le tir.",
+                         "power_text":  "Les lames bleues attaquent à distance, traversent les alliées et les ennemies capturées. Une résistance ou une case bloquée arrête le tir.",
                          "levels":  [
                                         {
                                             "id":  "pique_en_haut_n1",
@@ -146,7 +146,7 @@
                          "effects":  [
 
                                      ],
-                         "power_text":  "Les lames bleues attaquent à distance, traversent les alliées et les ennemies capturées ; une résistance ou une case bloquée arrête le tir.",
+                         "power_text":  "Les lames bleues attaquent à distance, traversent les alliées et les ennemies capturées. Une résistance ou une case bloquée arrête le tir.",
                          "levels":  [
                                         {
                                             "id":  "fauche_fond_n1",
@@ -213,7 +213,7 @@
                          "effects":  [
 
                                      ],
-                         "power_text":  "Les lames bleues attaquent à distance, traversent les alliées et les ennemies capturées ; une résistance ou une case bloquée arrête le tir.",
+                         "power_text":  "Les lames bleues attaquent à distance, traversent les alliées et les ennemies capturées. Une résistance ou une case bloquée arrête le tir.",
                          "levels":  [
                                         {
                                             "id":  "bouche_arbalete_n1",
@@ -281,7 +281,7 @@
                          "effects":  [
 
                                      ],
-                         "power_text":  "Les lames bleues attaquent à distance, traversent les alliées et les ennemies capturées ; une résistance ou une case bloquée arrête le tir.",
+                         "power_text":  "Les lames bleues attaquent à distance, traversent les alliées et les ennemies capturées. Une résistance ou une case bloquée arrête le tir.",
                          "levels":  [
                                         {
                                             "id":  "echassier_des_brumes_n1",
@@ -334,7 +334,7 @@
                          "effects":  [
 
                                      ],
-                         "power_text":  "Les lames bleues attaquent à distance, traversent les alliées et les ennemies capturées ; une résistance ou une case bloquée arrête le tir.",
+                         "power_text":  "Les lames bleues attaquent à distance, traversent les alliées et les ennemies capturées. Une résistance ou une case bloquée arrête le tir.",
                          "levels":  [
                                         {
                                             "id":  "veilleur_bifurque_n1",
@@ -390,7 +390,7 @@
                          "effects":  [
 
                                      ],
-                         "power_text":  "Les lames bleues attaquent à distance, traversent les alliées et les ennemies capturées ; une résistance ou une case bloquée arrête le tir.",
+                         "power_text":  "Les lames bleues attaquent à distance, traversent les alliées et les ennemies capturées. Une résistance ou une case bloquée arrête le tir.",
                          "levels":  [
                                         {
                                             "id":  "perce_voute_n1",
@@ -444,7 +444,7 @@
                          "effects":  [
 
                                      ],
-                         "power_text":  "Les lames bleues attaquent à distance, traversent les alliées et les ennemies capturées ; une résistance ou une case bloquée arrête le tir.",
+                         "power_text":  "Les lames bleues attaquent à distance, traversent les alliées et les ennemies capturées. Une résistance ou une case bloquée arrête le tir.",
                          "levels":  [
                                         {
                                             "id":  "dard_de_traverse_n1",
@@ -497,7 +497,7 @@
                          "effects":  [
 
                                      ],
-                         "power_text":  "Les lames bleues attaquent à distance, traversent les alliées et les ennemies capturées ; une résistance ou une case bloquée arrête le tir.",
+                         "power_text":  "Les lames bleues attaquent à distance, traversent les alliées et les ennemies capturées. Une résistance ou une case bloquée arrête le tir.",
                          "levels":  [
                                         {
                                             "id":  "lil_empale_n1",
@@ -539,7 +539,7 @@
                          "effects":  [
 
                                      ],
-                         "power_text":  "Les lames bleues attaquent à distance, traversent les alliées et les ennemies capturées ; une résistance ou une case bloquée arrête le tir.",
+                         "power_text":  "Les lames bleues attaquent à distance, traversent les alliées et les ennemies capturées. Une résistance ou une case bloquée arrête le tir.",
                          "levels":  [
                                         {
                                             "id":  "le_guetteur_trifide_n1",
@@ -583,7 +583,7 @@
                          "effects":  [
 
                                      ],
-                         "power_text":  "Les lames bleues attaquent à distance, traversent les alliées et les ennemies capturées ; une résistance ou une case bloquée arrête le tir.",
+                         "power_text":  "Les lames bleues attaquent à distance, traversent les alliées et les ennemies capturées. Une résistance ou une case bloquée arrête le tir.",
                          "levels":  [
                                         {
                                             "id":  "le_traverse_nuit_n1",
@@ -611,7 +611,7 @@
                          "effects":  [
 
                                      ],
-                         "power_text":  "Les lames bleues attaquent à distance, traversent les alliées et les ennemies capturées ; une résistance ou une case bloquée arrête le tir.",
+                         "power_text":  "Les lames bleues attaquent à distance, traversent les alliées et les ennemies capturées. Une résistance ou une case bloquée arrête le tir.",
                          "levels":  [
                                         {
                                             "id":  "la_croisee_des_regards_n1",

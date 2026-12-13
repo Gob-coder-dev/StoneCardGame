@@ -81,6 +81,7 @@ func _run() -> void:
 	await _check_battle_touch()
 	await _check_battle_power_help()
 	await _check_battle_drag()
+	await _check_battle_card_inspection()
 	_finish()
 
 
@@ -1090,6 +1091,103 @@ func _check_battle_drag() -> void:
 		"glisser : aucune carte ne peut être posée pendant le tour adverse")
 	await _remove(board)
 
+	BattleContext.selected_npc_id = saved_npc
+	BattleContext.forced_first_player = saved_first
+
+
+func _check_battle_card_inspection() -> void:
+	var saved_npc := BattleContext.selected_npc_id
+	var saved_first := BattleContext.forced_first_player
+	BattleContext.select_opponent(preload("res://tests/support/OpponentFixture.gd").get_npc("disciple_muraille"))
+	var board := await _open_battle(GameState.PLAYER_HUMAN)
+	var state: GameState = board.turn_manager.get_state()
+	var card: MonsterCard = board.hand_view.card_for_monster("devoracle_n2")
+	var sheet: MonsterInfoSheet = board._card_inspector._sheet
+	var origin := _center(card)
+	_press(origin)
+	await get_tree().create_timer(0.52).timeout
+	_check(sheet.visible and sheet._shown_variant == card.get_monster_id()
+		and sheet.description_label.text == MonsterLoader.get_monster(card.get_monster_id())["power_text"]
+		and not sheet.use_button.visible and board._selected_monster_id == "",
+		"inspection : un appui long affiche le pouvoir de la forme en main sans la sélectionner")
+	_release(origin)
+	await _settle()
+	_check(sheet.visible and not board._card_drag.is_dragging() and board._selected_monster_id == "",
+		"inspection : le relâchement laisse la fiche ouverte sans déclencher le glissement")
+	_check(sheet._panel.get_rect().get_center().is_equal_approx(board.size * 0.5)
+		and Rect2(Vector2.ZERO, board.size).encloses(sheet._panel.get_rect()),
+		"inspection : la fiche est centrée et tient dans le plateau")
+	await _tap(_center(sheet.close_button))
+	_check(not sheet.visible, "inspection : la croix ferme la fiche")
+
+	_press(origin)
+	_drag(origin + Vector2(0, -90), Vector2(0, -90))
+	await get_tree().create_timer(0.52).timeout
+	_check(not sheet.visible and board._card_drag.is_dragging(),
+		"inspection : un déplacement annule l'appui long et amorce le glissement")
+	_release(origin, true)
+	await _settle()
+
+	var cell := _free_cell(state)
+	var variant := MonsterLoader.get_monster("devoracle_n2")
+	var placed := BattleMonster.new()
+	placed.configure("devoracle_n2", variant)
+	placed.temporary_weakness = 1
+	_check(state.place_initial_monster(cell.x, cell.y, placed, GameState.PLAYER_AI),
+		"inspection : un monstre adverse peut servir de cible de consultation")
+	state.current_player = GameState.PLAYER_AI
+	board.board_view.refresh(state)
+	board._update_interaction()
+	await _settle()
+	var target := _center(board.board_view.slot_at(cell.x, cell.y))
+	_mouse_button(target, true)
+	await get_tree().create_timer(0.52).timeout
+	_mouse_button(target, false)
+	await _settle()
+	_check(sheet.visible and sheet._shown_variant == "devoracle_n2"
+		and not sheet.stats_label.visible and sheet._card.displayed_weakness() == 1
+		and sheet._card.get_battle_monster() == placed,
+		"inspection : un clic maintenu montre le monstre adverse et son état en combat")
+	placed.temporary_weakness = 2
+	await _settle()
+	_check(sheet._card.displayed_weakness() == 2,
+		"inspection : les valeurs se mettent à jour pendant que la fiche reste ouverte")
+	await _tap(Vector2(15.0, 15.0))
+	_check(not sheet.visible and state.human_hand.size() == DeckRules.DECK_SIZE,
+		"inspection : toucher à côté ferme la fiche sans poser de carte")
+
+	var ally_cell := _free_cell(state)
+	var ally := BattleMonster.new()
+	ally.configure("mache_mur_n1", MonsterLoader.get_monster("mache_mur_n1"))
+	state.place_initial_monster(ally_cell.x, ally_cell.y, ally, GameState.PLAYER_HUMAN)
+	board.board_view.refresh(state)
+	target = _center(board.board_view.slot_at(ally_cell.x, ally_cell.y))
+	_press(target)
+	await get_tree().create_timer(0.52).timeout
+	_release(target)
+	await _settle()
+	_check(sheet.visible and sheet._shown_variant == "mache_mur_n1"
+		and not sheet.description_label.visible and not sheet.power_row.visible,
+		"inspection : une carte alliée sans pouvoir ne réserve pas d'espace pour un pouvoir")
+	await _tap(_center(sheet.close_button))
+	for monster_id: String in ["nud_vivant_n1", "nud_vivant_n3"]:
+		var swarm_cell := _free_cell(state)
+		var swarm := BattleMonster.new()
+		swarm.configure(monster_id, MonsterLoader.get_monster(monster_id))
+		state.place_initial_monster(swarm_cell.x, swarm_cell.y, swarm, GameState.PLAYER_HUMAN)
+		board.board_view.refresh(state)
+		target = _center(board.board_view.slot_at(swarm_cell.x, swarm_cell.y))
+		_press(target)
+		await get_tree().create_timer(0.52).timeout
+		_release(target)
+		await _settle()
+		var placement := "au hasard" if monster_id.ends_with("n1") else "en priorité vers les ennemis"
+		_check(sheet.visible and sheet.description_label.text.contains("1 lame d’attaque par carte reliée")
+			and sheet.description_label.text.contains(placement)
+			and not sheet.stats_label.visible,
+			"inspection : un texte Essaim court correspondant au pouvoir de la forme")
+		await _tap(_center(sheet.close_button))
+	await _remove(board)
 	BattleContext.selected_npc_id = saved_npc
 	BattleContext.forced_first_player = saved_first
 
