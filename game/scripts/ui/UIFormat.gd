@@ -26,6 +26,7 @@ static func rarity_label(rarity: String) -> String:
 		"uncommon": return "Peu commune"
 		"rare": return "Rare"
 		"epic": return "Épique"
+		"secret": return "Secrète"
 		"legendary": return "Légendaire"
 	return ""
 

@@ -9,7 +9,7 @@ static func resolve(state: GameState, source: BattleMonster, row: int, col: int,
 	var events: Array = []
 	# Une source capturée perd son Miasme. Ses cibles gardent les autres malus.
 	events.append_array(Weakness.update_miasma(state, row, col))
-	if MonsterLoader.has_effect(source.monster_id, Effects.SHIELD_THEFT):
+	if not source.neutralized and MonsterLoader.has_effect(source.monster_id, Effects.SHIELD_THEFT):
 		var origins: Array = attack_plan["captures"] + attack_plan.get("pillage_ties", [])
 		events.append_array(Theft.resolve(state, source, row, col, origins))
 	return events

@@ -9,6 +9,7 @@
 ## Le service est consommé par `preload` : aucun nom global n'est nécessaire.
 extends RefCounted
 
+const Secrets := preload("res://scripts/domain/quests/PantheonSecrets.gd")
 const ConfigModel := preload("res://scripts/data/quests/QuestConfig.gd")
 const StateModel := preload("res://scripts/domain/quests/QuestState.gd")
 const Rules := preload("res://scripts/domain/quests/QuestRules.gd")
@@ -44,7 +45,7 @@ func view(day: int = -1, persist: bool = true) -> Dictionary:
 		var definition := ConfigModel.definition(quest_id)
 		if not definition.is_empty():
 			daily.append(_entry(definition, state, true, inventory))
-	var unique: Array = []
+	var unique := Secrets.entries(PlayerData.pantheon_results(), inventory.unlocked_level(MonsterLoader.SECRET_LINEAGE))
 	for definition in ConfigModel.uniques():
 		if definition is Dictionary and _is_accessible(definition, access):
 			unique.append(_entry(definition, state, false, inventory))
@@ -79,7 +80,9 @@ func badge(day: int = -1) -> Dictionary:
 	for definition in ConfigModel.uniques():
 		if definition is Dictionary and _is_accessible(definition, access):
 			count += _available_tiers(definition, state, false)
-	return {"ok": true, "claimable": count}
+	var level := int(PlayerData.card_entry(MonsterLoader.SECRET_LINEAGE)["unlocked_level"])
+	var secret := Secrets.pending(PlayerData.pantheon_results(), level)
+	return {"ok": true, "claimable": count + int(secret > 0), "secret": secret}
 
 
 func _synchronize(state: StateModel, access: ContentAccessState, day: int, persist: bool) -> Error:
@@ -107,7 +110,28 @@ func record_pvp_result(result: Dictionary, key: String) -> Error:
 	return PlayerData.record_match_with_quests(result, key, next, state.to_dict())
 
 
+func _claim_secret(quest_id: String, expected_tier: int) -> Dictionary:
+	var next := InventoryModel.from_dict(PlayerData.inventory_dict())
+	var owned := next.unlocked_level(MonsterLoader.SECRET_LINEAGE)
+	var level := Secrets.IDS.find(quest_id) + 1
+	if expected_tier > 0 or Secrets.pending(PlayerData.pantheon_results(), owned) != level:
+		return _fail("Récompense indisponible.")
+	var state := StateModel.from_dict(PlayerData.quests_dict())
+	if state.claimed_tier(quest_id, false) > 0 or not next.set_level(MonsterLoader.SECRET_LINEAGE, level):
+		return _fail("Récompense déjà récupérée.")
+	state.mark_claimed(quest_id, 1, false)
+	next.mark_transaction("%s%s:0" % [TRANSACTION_PREFIX, quest_id])
+	var error := PlayerData.commit_economy(next, null, state.to_dict())
+	if error != OK:
+		return _fail("Récompense non enregistrée (%s)." % error_string(error))
+	var id := MonsterLoader.variant_id(MonsterLoader.SECRET_LINEAGE, level)
+	return {"ok": true, "reason": "", "secret": id, "souls": {},
+		"cards": [MonsterLoader.get_monster(id)]}
+
+
 func claim(quest_id: String, expected_tier: int = -1) -> Dictionary:
+	if quest_id in Secrets.IDS:
+		return _claim_secret(quest_id, expected_tier)
 	var definition := ConfigModel.definition(quest_id)
 	if definition.is_empty():
 		return _fail("Quête inconnue.")
@@ -138,10 +162,12 @@ func claim(quest_id: String, expected_tier: int = -1) -> Dictionary:
 			return _fail("Récompense d’âmes invalide.")
 		for raw in reward["cards"]:
 			var card := _card_entry(raw, next)
-			var monster := MonsterLoader.variant_id(str(card.get("lineage_id", "")), 1)
 			if card.is_empty() or not access.allows_rarity(str(card["rarity"])) \
-					or MonsterLoader.monster_power_tier(monster) > access.lab_tier:
+					or MonsterLoader.monster_power_tier(card["id"]) > access.lab_tier:
 				return _fail("Cette carte demande un meilleur laboratoire.")
+			# Après l'attribution, les cartes neuves et les doublons seraient indiscernables.
+			card["already_received"] = next.owns_monster(card["id"]) \
+				or next.pending_card_rewards.has(card["lineage_id"])
 			var applied := CardGrant.apply(next, raw)
 			if not bool(applied.get("ok", false)):
 				return applied
@@ -170,7 +196,7 @@ static func _sort_uniques(a: Variant, b: Variant) -> bool:
 
 static func _unique_rank(entry: Dictionary) -> int:
 	if bool(entry.get("claimable", false)):
-		return 0
+		return -1 if entry.get("kind") == "secret" else 0
 	return 2 if bool(entry.get("finished", false)) else 1
 
 
@@ -262,7 +288,7 @@ func _card_entry(raw: Variant, inventory: PlayerInventory) -> Dictionary:
 		return {}
 	var monster := MonsterLoader.get_monster(id)
 	var family := MonsterLoader.monster_affinity(id)
-	return {"lineage_id": lineage, "name": str(monster.get("name", lineage)),
+	return {"id": id, "lineage_id": lineage, "name": str(monster.get("name", lineage)),
 		"asset": str(monster.get("asset", "")), "rarity": MonsterLoader.monster_rarity(id),
 		"god_id": family, "deferred": not inventory.has_section(family)}
 

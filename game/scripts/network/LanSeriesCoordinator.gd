@@ -53,7 +53,7 @@ var _remote_profile: Dictionary = {}
 var _continuation := Continuation.new()
 ## Collaborateur conservé pour toute la série : ses index du catalogue sont
 ## réutilisés entre les manches au lieu d'être reconstruits à chaque fois.
-var _loadout_factory: PvpLoadoutFactory = LoadoutFactoryModel.new()
+var _loadout_factory: PvpLoadoutFactory
 
 
 ## Branche la série sur la session déjà ouverte par le salon. `rules` doit être
@@ -68,6 +68,10 @@ func attach(transport: LanTransportLink, host_role: bool, participant_side: int,
 	_local_side = participant_side
 	_client_peer = client_peer
 	_rules = RulesModel.normalized(series_rules)
+	if _is_host:
+		_rules["secret_level"] = mini(int(_rules["secret_level"]),
+			int(PlayerData.card_entry(MonsterLoader.SECRET_LINEAGE)["unlocked_level"]))
+	_loadout_factory = LoadoutFactoryModel.new(int(_rules["secret_level"]))
 	_rules["locked"] = true
 	_series_seed = series_seed
 	_local_profile = (local_snapshot as Dictionary).duplicate(true)
@@ -659,7 +663,7 @@ func _on_loadout(payload: Dictionary) -> void:
 		return
 	var side := _local_side
 	var loadout := LoadoutFactoryModel.from_payload(payload, side)
-	if loadout == null:
+	if loadout == null or not LoadoutFactoryModel.permits_cards(loadout.deck, _rules):
 		return
 	if side == GameState.PLAYER_ONE:
 		_loadout_one = loadout
@@ -686,6 +690,9 @@ func _on_draft_offers(payload: Dictionary) -> void:
 		return
 	if int(payload.get("viewer_side", 0)) != _local_side:
 		return
+	for key in ["offers_one", "offers_two"]:
+		if not LoadoutFactoryModel.permits_cards(payload.get(key, []), _rules):
+			return
 	# Chaque nouvelle paire resynchronise le compte à rebours du client sans
 	# nécessiter un paquet réseau par seconde.
 	_draft_deadline_ms = int(payload.get("deadline_unix_ms", _draft_deadline_ms))
@@ -742,7 +749,7 @@ func _on_draft_progress(payload: Dictionary) -> void:
 	if own_step < int(_client_draft.get("own_step", 0)):
 		return
 	var deck: Array = (payload.get("own_deck", []) as Array).duplicate(true)
-	if deck.size() != own_step:
+	if deck.size() != own_step or not LoadoutFactoryModel.permits_cards(deck, _rules):
 		return
 	_client_draft["own_step"] = own_step
 	_client_draft["step"] = own_step
@@ -794,6 +801,10 @@ func _on_round_start(payload: Dictionary) -> void:
 		_prep_id = str(payload.get("preparation_id", ""))
 	if not _ids_match(payload, false):
 		return
+	for participant in payload.get("participants", []):
+		if not LoadoutFactoryModel.permits_cards(participant["deck"], _rules):
+			_fail("Carte absente des règles du salon.")
+			return
 	_phase = RulesModel.PHASE_IN_MATCH
 	round_ready.emit(payload.duplicate(true))
 	_emit_state()
@@ -840,6 +851,7 @@ func _reset_for_new_series(payload: Dictionary) -> void:
 		"mode": str(payload.get("mode", RulesModel.MODE_CLASSIC)),
 		"series": str(payload.get("series", RulesModel.SERIES_FT1)),
 		"power_tier": int(payload.get("power_tier", RulesModel.DEFAULT_POWER_TIER)),
+		"secret_level": int(_rules.get("secret_level", 0)),
 		"revision": int(payload.get("rules_revision", 0)),
 		"locked": true,
 	})

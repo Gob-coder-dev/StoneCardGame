@@ -2,6 +2,7 @@
 class_name MonsterCostRules
 extends RefCounted
 
+const MonsterEffects := preload("res://scripts/domain/MonsterEffects.gd")
 const NORMAL_BLADE_COST := 1.0
 const RANDOM_BLADE_COST := 0.75
 const SHIELD_COST := 0.75
@@ -9,6 +10,7 @@ const SHIELD_COST := 0.75
 ## sont facturés uniquement à l'unité.
 ## Le pile ou face coûte uniquement les symboles portés par la carte.
 const FAMILY_POWER_COST := 1.0
+const ANTI_POWER_COST := 4.0
 ## Les lames longues valent une lame normale. Horizon conserve le supplément fixe.
 const LONG_BLADE_COST := 1.0
 
@@ -32,7 +34,9 @@ static func cost(monster: Dictionary) -> float:
 		total += float(value) * SHIELD_COST
 	for value in monster.get("long_blades", {}).values():
 		total += float(value) * LONG_BLADE_COST
-	if _has_family_power(monster):
+	if monster.get("effects", []).has(MonsterEffects.ANTI_POWER):
+		total += ANTI_POWER_COST
+	elif _has_family_power(monster):
 		total += FAMILY_POWER_COST
 	return maxf(0.0, total)
 

@@ -224,7 +224,7 @@ func _refresh_reward() -> void:
 	for child in reward_cards.get_children():
 		reward_cards.remove_child(child)
 		child.queue_free()
-	if _challenge and BattleContext.earned_pantheon_medal():
+	if _challenge and (BattleContext.earned_pantheon_medal() or BattleContext.completed_secret_quest()):
 		_show_medal()
 		return
 	if not _campaign or BattleContext.last_winner != GameState.PLAYER_HUMAN \
@@ -260,6 +260,18 @@ func _show_medal() -> void:
 	reward_soul_row.hide()
 	reward_cards.show()
 	$VBoxCenter/ResultCard/Content/Rewards/Title.text = "NOUVELLE MÉDAILLE"
+	if BattleContext.completed_secret_quest():
+		var title: Label = $VBoxCenter/ResultCard/Content/Rewards/Title
+		title.text = "QUÊTE SECRÈTE ACCOMPLIE"
+		title.add_theme_color_override("font_color", Color("#ffd55a"))
+		if not Accessibility.reduced_motion:
+			var flash := title.create_tween().set_loops(2)
+			flash.tween_property(title, "modulate", Color(1.4, 1.3, 1.0), 0.4)
+			flash.tween_property(title, "modulate", Color.WHITE, 0.4)
+		if not BattleContext.earned_pantheon_medal():
+			reward_cards.hide()
+			Audio.play_sfx(AudioCatalog.SFX_MEDAL)
+			return
 	var medal := Medal.new(MonsterLoader.get_god(BattleContext.effective_player_god_id()), true)
 	medal.custom_minimum_size = Vector2(130, 182)
 	reward_cards.add_child(medal)

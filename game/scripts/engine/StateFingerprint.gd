@@ -54,7 +54,7 @@ static func _monster(monster: BattleMonster) -> String:
 		_sides(monster.random_blades), _sides(monster.long_blades), _sides(monster.shields),
 		_sides(monster.swarm_blades), monster.miasma_weakness, monster.temporary_weakness,
 		monster.temporary_weakness_owner, 1 if monster.coin_flipped else 0,
-		monster.miasma_targets, "|".join(placements),
+		monster.miasma_targets, ("!" if monster.neutralized else "") + "|".join(placements),
 	]
 
 

@@ -42,6 +42,7 @@ const SUITES: Array[String] = [
 	"res://tests/domain/CampaignEncounterChecks.gd",
 	"res://tests/domain/CampaignFlowChecks.gd",
 	"res://tests/domain/PantheonChecks.gd",
+	"res://tests/domain/SecretChecks.gd",
 	"res://tests/ui/CampaignMapChecks.gd",
 	"res://tests/ui/CampaignMapStreamingChecks.gd",
 	"res://tests/pvp/LanProtocolChecks.gd",

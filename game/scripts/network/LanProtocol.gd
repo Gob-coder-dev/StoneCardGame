@@ -128,7 +128,7 @@ static func rules_fingerprint() -> String:
 
 
 static func _catalogue_paths() -> Array[String]:
-	var paths: Array[String] = ["res://data/monsters/manifest.json", "res://data/gods.json"]
+	var paths: Array[String] = ["res://data/monsters/manifest.json", "res://data/gods.json", MonsterLoader.SECRET_PATH]
 	var file := FileAccess.open(paths[0], FileAccess.READ)
 	if file == null:
 		return paths
@@ -359,6 +359,10 @@ static func _validate_lobby_state(payload: Dictionary) -> Dictionary:
 	var legacy := ["host", "client", "status"]
 	var extended := legacy + ["mode", "series", "power_tier", "rules_revision",
 		"phase", "series_id", "preparation_id"]
+	if payload.has("secret_level"):
+		extended.append("secret_level")
+		if not _valid_secret_level(payload):
+			return _verdict(false, "Niveau de carte invalide.")
 	if not _shape(payload, legacy) and not _shape(payload, extended):
 		return _verdict(false, "État du salon incomplet.")
 	if not _participant_summary(payload.get("host")):
@@ -464,8 +468,17 @@ static func _validate_turn_proof(payload: Dictionary) -> Dictionary:
 	return _verdict(true, "")
 
 
+static func _valid_secret_level(payload: Dictionary) -> bool:
+	var level := _integer(payload.get("secret_level", 0))
+	return level == 0 or (level in [1, 2] and _mode(payload.get("mode")) and _power_tier(payload.get("power_tier"))
+		and PvpLobbyRules.allows_secrets(payload))
+
+
 static func _validate_rules_update(payload: Dictionary) -> Dictionary:
-	if not _shape(payload, ["mode", "series", "power_tier", "rules_revision"]):
+	var keys := ["mode", "series", "power_tier", "rules_revision"]
+	if payload.has("secret_level"):
+		keys.append("secret_level")
+	if not _shape(payload, keys) or not _valid_secret_level(payload):
 		return _verdict(false, "Mise à jour des règles incomplète.")
 	if not _mode(payload.get("mode")) or not _series_format(payload.get("series")) \
 			or not _power_tier(payload.get("power_tier")) \
@@ -575,9 +588,12 @@ static func _validate_draft_offers(payload: Dictionary) -> Dictionary:
 		else int(payload.get("step_two"))
 	if offers_step != viewer_step:
 		return _verdict(false, "Étape des offres incohérente avec le destinataire.")
-	if not _draft_offers_at_step(payload.get("offers_one"), offers_step) \
-			or not _draft_offers_at_step(payload.get("offers_two"), offers_step):
-		return _verdict(false, "Propositions de draft invalides.")
+	for side in [GameState.PLAYER_ONE, GameState.PLAYER_TWO]:
+		var offers: Variant = payload.get("offers_one" if side == GameState.PLAYER_ONE else "offers_two")
+		if offers_step == 1 and side != viewer_side and offers is Array and offers.is_empty():
+			continue
+		if not _draft_offers_at_step(offers, offers_step):
+			return _verdict(false, "Propositions de draft invalides.")
 	if not _deadline(payload.get("deadline_unix_ms")):
 		return _verdict(false, "Échéance de draft invalide.")
 	return _verdict(true, "")

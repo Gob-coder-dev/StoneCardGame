@@ -43,7 +43,7 @@ func _refresh() -> void:
 	primary_button.theme_type_variation = &"DangerButton" if _source == Source.DECK else &"PrimaryButton"
 	var lineage_id := MonsterLoader.monster_lineage(_monster_id)
 	var level := int(PlayerData.card_entry(lineage_id).get("unlocked_level", 0))
-	upgrade_button.visible = level > 0 and level < MonsterLoader.lineage_max_level(lineage_id)
+	upgrade_button.visible = lineage_id != MonsterLoader.SECRET_LINEAGE and level > 0 and level < MonsterLoader.lineage_max_level(lineage_id)
 	upgrade_button.set_content("LABORATOIRE", false, 0, UITheme.COL_WARNING)
 
 

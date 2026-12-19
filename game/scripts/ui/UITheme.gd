@@ -162,6 +162,7 @@ static func rarity_color(rarity: String) -> Color:
 	match rarity.to_lower():
 		"rare", "uncommon": return COL_RARITY_RARE
 		"epic": return COL_RARITY_EPIC
+		"secret": return Color("#ff334d")
 		"legendary": return COL_RARITY_LEGENDARY
 		_: return COL_RARITY_COMMON
 

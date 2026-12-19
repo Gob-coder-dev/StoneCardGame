@@ -3,7 +3,7 @@ class_name MonsterEvolutionRules
 extends RefCounted
 
 const MAX_PREVIEW_LEVEL := 4
-const LEVELS_BY_RARITY := {"common": 4, "rare": 3, "epic": 2, "legendary": 1}
+const LEVELS_BY_RARITY := {"common": 4, "rare": 3, "epic": 2, "legendary": 1, "secret": 2}
 
 static func max_level(rarity: String) -> int:
 	return int(LEVELS_BY_RARITY.get(rarity, 0))

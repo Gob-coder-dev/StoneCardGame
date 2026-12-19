@@ -15,6 +15,7 @@ const SUITES: Array[String] = [
 	"res://tests/domain/CampaignEncounterChecks.gd",
 	"res://tests/domain/CampaignFlowChecks.gd",
 	"res://tests/domain/PantheonChecks.gd",
+	"res://tests/domain/SecretChecks.gd",
 ]
 
 var _log := TestLog.new()

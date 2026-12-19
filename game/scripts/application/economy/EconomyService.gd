@@ -44,6 +44,8 @@ static func _reward_deck(inventory: PlayerInventory, neutral_deck: Variant, star
 
 func card_offer(lineage: String, inventory: PlayerInventory,
 		access: ContentAccessState, config: Dictionary) -> Dictionary:
+	if lineage == MonsterLoader.SECRET_LINEAGE:
+		return _fail("Récompense de quête uniquement.")
 	var level := inventory.unlocked_level(lineage)
 	var offer := CardProgressionRules.next_form(lineage, level, config)
 	if offer.is_empty():

@@ -131,6 +131,10 @@ func open_in_combat(source: MonsterCard) -> void:
 	_card.setup(monster, MonsterCard.OWNER_NONE)
 	_card.clear_visual_weakness()
 	update_combat_card(source)
+	if source.displayed_monster() != null and source.displayed_monster().neutralized and power_row.visible:
+		power_row.hide()
+		description_label.text = "Pouvoir neutralisé pour cette manche."
+		description_label.show()
 	visible = true
 	_fit_combat_panel()
 	_scroll.set_deferred("scroll_vertical", 0)
@@ -171,13 +175,19 @@ func _fit_combat_panel() -> void:
 func open_for(monster_id: String, deck: Array = [], opener: Control = null) -> void:
 	if not MonsterLoader.has_monster(monster_id):
 		return
+	if MonsterLoader.monster_rarity(monster_id) == "secret" and not PlayerData.owns_monster(monster_id):
+		return
 	_focus.capture(self, opener)
 	_lineage = MonsterLoader.monster_lineage(monster_id)
 	_deck = deck.duplicate()
 	for button in _levels.get_children():
 		_levels.remove_child(button)
 		button.queue_free()
-	_selector = NumberedSelector.new(_levels, MonsterLoader.lineage_max_level(_lineage))
+	var maximum := MonsterLoader.lineage_max_level(_lineage)
+	if _lineage == MonsterLoader.SECRET_LINEAGE:
+		maximum = int(PlayerData.card_entry(_lineage).get("unlocked_level", 0))
+	_levels.visible = maximum > 1
+	_selector = NumberedSelector.new(_levels, maximum)
 	_selector.value_selected.connect(_select_level)
 	_selector.show_unlocked_through(int(PlayerData.card_entry(_lineage).get("unlocked_level", 0)))
 	_refresh_form(monster_id)
@@ -189,6 +199,8 @@ func open_for(monster_id: String, deck: Array = [], opener: Control = null) -> v
 
 func _select_level(level: int) -> void:
 	var id := MonsterLoader.variant_id(_lineage, level)
+	if _lineage == MonsterLoader.SECRET_LINEAGE and not PlayerData.owns_monster(id):
+		return
 	if id != "":
 		_refresh_form(id)
 
@@ -217,6 +229,8 @@ func _refresh_form(monster_id: String) -> void:
 		UIFormat.cost(MonsterLoader.monster_cost(monster_id))
 	]
 	description_label.text = monster.get("description", "")
+	if monster.get("effects", []).has("anti_power"):
+		description_label.text += "\n" + str(monster["power_text"])
 	_refresh_power_row(monster, god)
 	var blades: Dictionary = monster.get("blades", {})
 	stats_label.text = "H %d   •   B %d   •   G %d   •   D %d%s" % [

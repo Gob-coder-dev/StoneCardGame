@@ -20,6 +20,7 @@ func run() -> void:
 	_test_defeat_and_abandon()
 	await _test_medal_retry()
 	_test_replay_and_godless()
+	_test_secret_discovery()
 	BattleContext.clear_campaign_node()
 	ProjectSettings.set_setting(Challenges.PREVIEW_SETTING, preview)
 	fixture.restore()
@@ -154,3 +155,25 @@ func _test_replay_and_godless() -> void:
 		_play(1)
 	_check(BattleContext.earned_pantheon_medal() and PlayerData.pantheon_results()["kharun"] == ["veskar"],
 		"Panthéon : la victoire Sans dieu peut ensuite être complétée avec le dieu de la session")
+
+
+func _test_secret_discovery() -> void:
+	var profile := PlayerData.get_profile()
+	for god in MonsterLoader.get_all_gods():
+		if god["id"] != "ilyr":
+			profile["pantheon"][god["id"]] = []
+	PlayerData._apply_profile(profile)
+	PlayerData.set_player_god("")
+	PlayerData.set_player_deck(NEUTRAL)
+	if not _begin("ilyr"):
+		return
+	for i in 3:
+		_play(1)
+	_check(BattleContext.completed_secret_quest() and not BattleContext.earned_pantheon_medal()
+		and not PlayerData.owns_monster("chamallow_n1"),
+		"Panthéon : la sixième victoire Sans dieu annonce la quête et attend la récolte")
+	if not _begin("ilyr"):
+		return
+	for i in 3:
+		_play(1)
+	_check(not BattleContext.completed_secret_quest(), "Panthéon : une revanche ne répète pas la découverte")

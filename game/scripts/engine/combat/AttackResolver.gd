@@ -47,7 +47,7 @@ static func resolve(state: GameState, row: int, col: int, player: int, source: B
 			if success:
 				captures.append(_capture_result(target_row, target_col, direction, distance, target, defense_side))
 			elif (distance == 1 and strength > 0 and strength == defense
-					and MonsterLoader.has_effect(source.monster_id, Effects.SHIELD_THEFT)):
+					and not source.neutralized and MonsterLoader.has_effect(source.monster_id, Effects.SHIELD_THEFT)):
 				var tied := _capture_result(target_row, target_col, direction, distance, target, defense_side)
 				tied["stolen_markers"] = tied["stolen_markers"].slice(0, ceili(defense / 2.0))
 				tied["stolen_strength"] = tied["stolen_markers"].size()

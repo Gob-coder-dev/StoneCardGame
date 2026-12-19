@@ -10,6 +10,7 @@ const ProfileFixture := preload("res://tests/support/PlayerProfileFixture.gd")
 
 func run() -> void:
 	_test_full_handshake()
+	_test_secret_rule()
 	_test_invalid_deck()
 	_test_version_mismatch()
 	_test_third_player()
@@ -82,6 +83,26 @@ func _pair(host_deck: Array = [], client_deck: Array = []) -> Dictionary:
 func _connect(pair: Dictionary) -> void:
 	pair["host_transport"].peer_joined.emit(2)
 	pair["client_transport"].connected_to_host.emit()
+
+
+func _test_secret_rule() -> void:
+	var fixture := ProfileFixture.new()
+	var pair := _pair()
+	_connect(pair)
+	var host: LanLobbyCoordinator = pair["host"]
+	var client: LanLobbyCoordinator = pair["client"]
+	host.set_rule("mode", "mirror")
+	_check(not host.set_rule("secret_level", 1)["ok"], "PvP : partage refusé sans carte")
+	var inventory := PlayerInventory.from_dict(PlayerData.inventory_dict())
+	inventory.set_level("chamallow", 1)
+	PlayerData.commit_economy(inventory)
+	_check(not host.set_rule("secret_level", 2)["ok"] and not client.set_rule("secret_level", 1)["ok"],
+		"PvP : seul le niveau possédé par l’hôte est partageable")
+	_check(host.set_rule("secret_level", 1)["ok"] and client.rules()["secret_level"] == 1,
+		"PvP : le client reçoit l’option du salon")
+	host.set_rule("power_tier", 3)
+	_check(client.rules()["secret_level"] == 0, "PvP : un palier inférieur coupe le partage")
+	fixture.restore()
 
 
 func _test_full_handshake() -> void:

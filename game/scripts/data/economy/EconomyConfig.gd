@@ -27,6 +27,8 @@ static func problems(config: Dictionary = {}) -> Array[String]:
 	if repeat <= 0.0 or repeat >= 1.0:
 		result.append("Le multiplicateur de revanche doit être compris entre 0 et 1.")
 	for rarity in CardPowerTierRules.RARITIES:
+		if rarity == "secret":
+			continue
 		if int(value.get("creation_prices", {}).get(rarity, 0)) <= 0:
 			result.append("Prix de création invalide pour '%s'." % rarity)
 	var previous := 0

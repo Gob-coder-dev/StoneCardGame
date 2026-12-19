@@ -1,0 +1,27 @@
+{
+  "id": "chamallow",
+  "god_id": "neutral",
+  "rarity": "secret",
+  "power_tier": 4,
+  "levels": [
+    {
+      "id": "chamallow_n1",
+      "asset": "res://assets/cards/n/chamallow_n1.png",
+      "illustration_scale": 0.60,
+      "name": "Chamallow",
+      "description": "Il est là.",
+      "blades": {"top": 0, "bottom": 0, "left": 0, "right": 0},
+      "effects": []
+    },
+    {
+      "id": "chamallow_n2",
+      "asset": "res://assets/cards/n/chamallow_n2.png",
+      "illustration_scale": 0.94,
+      "name": "Chamallow costaud",
+      "description": "Il est toujours là. Il s’est entraîné.",
+      "power_text": "À la pose, avant l’attaque, neutralise pour la manche les pouvoirs des quatre voisins.",
+      "blades": {"top": 4, "bottom": 4, "left": 4, "right": 4},
+      "effects": ["anti_power"]
+    }
+  ]
+}

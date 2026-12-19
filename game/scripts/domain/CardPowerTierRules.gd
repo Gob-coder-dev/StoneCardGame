@@ -28,9 +28,10 @@ const RARITY_OFFSET := {
 	"rare": 1,
 	"epic": 2,
 	"legendary": 3,
+	"secret": 3,
 }
 
-const RARITIES: Array[String] = ["common", "rare", "epic", "legendary"]
+const RARITIES: Array[String] = ["common", "rare", "epic", "legendary", "secret"]
 
 
 ## Nom complet pour une liste déroulante ou un sous-titre.
@@ -57,7 +58,7 @@ static func computed_tier(rarity: String, form_level: int) -> int:
 	var offset := rarity_offset(rarity)
 	if offset < 0 or form_level < 1:
 		return -1
-	return form_level + offset
+	return MAX_TIER if rarity == "secret" else form_level + offset
 
 
 ## Palier effectif : le champ explicite `power_tier` s'il est valide, sinon la

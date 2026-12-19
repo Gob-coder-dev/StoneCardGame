@@ -3,7 +3,21 @@
 class_name PvpLoadoutFactory
 extends RefCounted
 
-var preparation := ModePreparationService.new()
+var preparation: ModePreparationService
+
+
+func _init(secret_level: int = 0) -> void:
+	preparation = ModePreparationService.new(MonsterLoader.get_all_monsters(secret_level))
+
+
+static func permits_cards(cards: Array, rules: Dictionary) -> bool:
+	if rules.get("mode", "") == GameModeRules.MODE_CLASSIC:
+		return true
+	for id in cards:
+		if MonsterLoader.monster_rarity(str(id)) == "secret" \
+				and MonsterLoader.monster_level(str(id)) > int(rules.get("secret_level", 0)):
+			return false
+	return true
 
 
 func generate(mode: String, generation_seed: int, power_tier: int) -> Dictionary:

@@ -283,6 +283,10 @@ func persist_result() -> Error:
 	return last_save_error
 
 
+func completed_secret_quest() -> bool:
+	return last_result_saved and _result_persistence != null and _result_persistence.new_secret
+
+
 func earned_pantheon_medal() -> bool:
 	return last_result_saved and _result_persistence != null and _result_persistence.new_medal
 

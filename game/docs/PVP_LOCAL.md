@@ -68,6 +68,20 @@ soit seize lignées disponibles par dieu. Le catalogue du palier 1 n'en contient
 que treize ; l'interface désactive donc ce choix au lieu de générer un draft
 impossible ou de modifier les offres selon les décisions secrètes.
 
+### Partage des cartes secrètes
+
+En Aléatoire, Miroir et Sélection de puissance 4, un hôte ayant obtenu
+Chamallow peut activer le partage. Le niveau du salon vaut zéro par défaut.
+La règle secret_level limite les deux joueurs aux formes de l’hôte, sans
+modifier leurs inventaires. Passer en Classique ou diminuer la puissance
+désactive le partage. Les decks classiques conservent leurs cartes acquises.
+
+En Sélection avec partage, une ouverture sur trois en moyenne propose
+une forme secrète aux deux camps. Le second choix compense le premier
+pour que les deux branches aient exactement le même coût total. La deuxième
+paire de l’adversaire est masquée afin de protéger son premier choix.
+Les six autres étapes suivent les règles ordinaires.
+
 ## Ports
 
 | Usage | Protocole | Port |

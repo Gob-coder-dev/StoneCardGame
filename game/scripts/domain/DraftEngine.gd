@@ -6,11 +6,12 @@
 ## Chaque camp possède son propre curseur. Un choix valide avance immédiatement
 ## ce camp et publie sa paire suivante ; l'autre camp n'est jamais attendu entre
 ## deux cartes. Le plan complet est construit et vérifié au démarrage : seize
-## lignées distinctes par camp, deux par étape, un coût commun aux quatre cartes
-## d'une même position et un total final identique quelle que soit la branche.
+## lignées distinctes par camp et un total final identique quelle que soit la
+## branche. L'ouverture secrète équilibre ses deux premières étapes ensemble.
 class_name DraftEngine
 extends RefCounted
 
+const Opening := preload("res://scripts/domain/SecretDraftOpening.gd")
 const Shuffle := preload("res://scripts/domain/SeededShuffle.gd")
 
 const GeneratorModel := preload("res://scripts/domain/LoadoutGenerator.gd")
@@ -28,6 +29,7 @@ var _deck_size: int = DeckRules.DECK_SIZE
 var _duration: float = DEFAULT_DURATION_SECONDS
 var _elapsed: float = 0.0
 var _started := false
+var _opening := {}
 var _costs: Array = []
 var _plan_one: Array = []
 var _plan_two: Array = []
@@ -106,6 +108,7 @@ func _started_result() -> Dictionary:
 func _reset() -> void:
 	_started = false
 	_elapsed = 0.0
+	_opening = {}
 	_costs = []
 	_plan_one = []
 	_plan_two = []
@@ -143,7 +146,7 @@ func _costs_by_lineage(god_id: String, tier: int) -> Dictionary:
 		var card_data: Dictionary = card_value
 		var cost := int(card_data.get("cost_q", -1))
 		var lineage := str(card_data.get("lineage", ""))
-		if cost <= 0 or lineage == "":
+		if cost <= 0 or lineage == "" or card_data["rarity"] == "secret":
 			continue
 		if not search_result.has(cost):
 			search_result[cost] = {}
@@ -162,7 +165,16 @@ func _build_plan(costs_one: Dictionary, costs_two: Dictionary,
 	var pairs_two: Array = []
 	var chosen_costs: Array = []
 	var total := 0
-	for pick_index in range(_deck_size):
+	_opening = Opening.build(generator.cards_for_god(god_one, max_tier), rng) if _deck_size >= 2 else {}
+	if not _opening.is_empty():
+		for lineage in _opening["reserved"]:
+			used_one[lineage] = true
+			used_two[lineage] = true
+		pairs_one = [_opening["first"], _opening["normal"]]
+		pairs_two = pairs_one.duplicate(true)
+		chosen_costs = _opening["costs"].duplicate()
+		total = int(_opening["total"])
+	for pick_index in range(pairs_one.size(), _deck_size):
 		var candidates: Array = []
 		for cost_value in common_costs:
 			var candidate_cost := int(cost_value)
@@ -262,6 +274,8 @@ func _verify_plan(pairs_one: Array, pairs_two: Array, costs: Array) -> bool:
 		if str(pair_one[0]) == str(pair_one[1]) or str(pair_two[0]) == str(pair_two[1]):
 			return false
 		for monster_id in pair_one + pair_two:
+			if pick_index == 0 and not _opening.is_empty() and monster_id == _opening["first"][1]:
+				continue
 			if generator.cost_quarters(str(monster_id)) != cost:
 				return false
 		for monster_id in pair_one:
@@ -281,6 +295,10 @@ func _verify_plan(pairs_one: Array, pairs_two: Array, costs: Array) -> bool:
 		var deck_two: Array = []
 		for pick_index in range(_deck_size):
 			var index := 1 if (mask & (1 << pick_index)) != 0 else 0
+			if pick_index == 1 and not _opening.is_empty() and (mask & 1) != 0:
+				deck_one.append(_opening["secret"][index])
+				deck_two.append(_opening["secret"][index])
+				continue
 			deck_one.append(str((pairs_one[pick_index] as Array)[index]))
 			deck_two.append(str((pairs_two[pick_index] as Array)[index]))
 		if DeckRules.deck_quarters(MonsterLoader, deck_one) != total or DeckRules.deck_quarters(MonsterLoader, deck_two) != total:
@@ -313,6 +331,9 @@ func choose(side: int, monster_id: String) -> Dictionary:
 		return {"ok": false, "reason": "Joueur inconnu."}
 	if not offers_for(side).has(monster_id):
 		return {"ok": false, "reason": "Carte hors proposition."}
+	if not _opening.is_empty() and monster_id == _opening["first"][1]:
+		var plan := _plan_one if side == GameState.PLAYER_ONE else _plan_two
+		plan[1] = _opening["secret"].duplicate()
 	if side == GameState.PLAYER_ONE:
 		_deck_one.append(monster_id)
 		_step_one += 1
@@ -492,6 +513,8 @@ func public_state(viewer_side: int) -> Dictionary:
 	var own_side := GameState.PLAYER_ONE if viewer_side == GameState.PLAYER_ONE else GameState.PLAYER_TWO
 	var other_side := GameState.PLAYER_TWO if own_side == GameState.PLAYER_ONE else GameState.PLAYER_ONE
 	var view_step := step_for(own_side)
+	# Montrer la paire de compensation adverse dévoilerait son premier choix.
+	var private_step := view_step == 1 and not _opening.is_empty()
 	# Les deux paires sont indexées sur l'étape du lecteur. L'adversaire peut
 	# être en avance ou avoir terminé : sa paire affichée reste celle de cette
 	# même position logique, jamais ses offres courantes.
@@ -507,8 +530,8 @@ func public_state(viewer_side: int) -> Dictionary:
 		"total_steps": _deck_size,
 		"cost_quarters": _offer_cost(own_side),
 		"total_quarters": _total_quarters,
-		"offers_one": offers_for_step(GameState.PLAYER_ONE, view_step),
-		"offers_two": offers_for_step(GameState.PLAYER_TWO, view_step),
+		"offers_one": [] if private_step and own_side == GameState.PLAYER_TWO else offers_for_step(GameState.PLAYER_ONE, view_step),
+		"offers_two": [] if private_step and own_side == GameState.PLAYER_ONE else offers_for_step(GameState.PLAYER_TWO, view_step),
 		"own_side": own_side,
 		"own_offers": offers_for_step(own_side, view_step),
 		"own_deck": deck(own_side),

@@ -11,6 +11,7 @@ const WEAKEN_COLUMN := "weaken_column"
 ## Essaim : aura de groupe entre monstres Essaim alliées reliées.
 const SWARM := "swarm"
 ## Pillage : la force vaincue ou une partie de la force égalée donne des boucliers.
+const ANTI_POWER := "anti_power"
 const SHIELD_THEFT := "shield_theft"
 
 ## Valeurs de gameplay partagées par les systèmes et leurs légendes visuelles.
@@ -18,7 +19,7 @@ const SWARM_BLADES_PER_MEMBER := 1
 
 ## Pouvoirs de la famille Déclin : une carte n'en porte qu'un seul.
 const DECLINE: Array[String] = [WEAKEN_ADJACENT, WEAKEN_ROW, WEAKEN_COLUMN]
-const ALL: Array[String] = [WEAKEN_ADJACENT, WEAKEN_ROW, WEAKEN_COLUMN, SWARM, SHIELD_THEFT]
+const ALL: Array[String] = [WEAKEN_ADJACENT, WEAKEN_ROW, WEAKEN_COLUMN, SWARM, SHIELD_THEFT, ANTI_POWER]
 
 
 static func swarm_prioritizes_attack(tier: int) -> bool:

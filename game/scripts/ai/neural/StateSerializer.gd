@@ -60,6 +60,9 @@ static func _definition(monster_id: String) -> Dictionary:
 
 static func _battle_monster(monster: BattleMonsterModel, monster_id: String) -> Dictionary:
 	var data := _definition(monster_id)
+	if monster.neutralized:
+		data["effects"] = []
+		data["neutralized"] = true
 	data.merge({
 		"instance_id": monster.instance_id,
 		"base_blades": monster.base_blades.duplicate(),

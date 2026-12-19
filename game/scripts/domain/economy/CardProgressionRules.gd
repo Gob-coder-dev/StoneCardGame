@@ -4,6 +4,8 @@ extends RefCounted
 
 
 static func next_form(lineage: String, level: int, config: Dictionary) -> Dictionary:
+	if lineage == MonsterLoader.SECRET_LINEAGE:
+		return {}
 	var monster := MonsterLoader.variant_id(lineage, level + 1)
 	if monster == "":
 		return {}

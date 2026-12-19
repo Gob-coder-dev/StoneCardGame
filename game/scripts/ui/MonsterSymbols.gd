@@ -34,6 +34,7 @@ static func badges_for(monster: Dictionary) -> Array[Dictionary]:
 			Effects.SWARM:
 				var tier := CardPowerTierRules.effective_tier(monster)
 				result.append({"kind": "swarm_advanced" if Effects.swarm_prioritizes_attack(tier) else "swarm"})
+			Effects.ANTI_POWER: result.append({"kind": "anti_power"})
 			Effects.SHIELD_THEFT: result.append({"kind": "theft"})
 	return result
 
@@ -69,6 +70,11 @@ static func draw_badge(canvas: CanvasItem, center: Vector2, radius: float, kind:
 static func draw_icon(canvas: CanvasItem, center: Vector2, radius: float, kind: String) -> void:
 	var line_width := maxf(1.2, radius * 0.20)
 	match kind:
+		"anti_power", "disabled":
+			var ink := Color("#ff5368") if kind == "anti_power" else Color("#bab7c3")
+			canvas.draw_arc(center, radius * 0.88, 0, TAU, 28, ink, line_width, true)
+			var slash := Vector2(0.61, 0.61) * radius
+			canvas.draw_line(center - slash, center + slash, ink, line_width, true)
 		"fortune":
 			for direction in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
 				var tangent := Vector2(-direction.y, direction.x)

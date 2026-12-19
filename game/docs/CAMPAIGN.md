@@ -405,6 +405,11 @@ sont réduites, il apparaît immédiatement. Une couronne distingue
 les fiches complètes. Les combats de campagne et de PVP ne donnent aucune
 médaille, tout comme les abandons et les séries perdues.
 
+Les six coches puis les 36 médaillons déclenchent les deux quêtes secrètes.
+Le journal lit les résultats déjà enregistrés, y compris ceux des anciennes
+parties. La campagne utilise les formes obtenues dans les decks manuels.
+Les tirages Aléatoire, Miroir et Sélection de campagne les excluent.
+
 La révélation se joue au retour à l’accueil après la première victoire.
 Le réglage `beastpact/extra_content/preview` est désactivé par défaut. Il
 permet de rejouer la séquence à chaque démarrage pour la prévisualiser.

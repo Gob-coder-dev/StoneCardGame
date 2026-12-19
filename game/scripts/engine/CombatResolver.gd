@@ -4,6 +4,7 @@ class_name CombatResolver
 extends RefCounted
 const BattleMonsterModel := preload("res://scripts/engine/BattleMonster.gd")
 const Board := preload("res://scripts/engine/combat/CombatBoard.gd")
+const Effects := preload("res://scripts/domain/MonsterEffects.gd")
 const PlacementEffects := preload("res://scripts/engine/effects/PlacementEffectResolver.gd")
 const Attack := preload("res://scripts/engine/combat/AttackResolver.gd")
 const PostAttackEffects := preload("res://scripts/engine/effects/PostAttackEffectResolver.gd")
@@ -33,6 +34,8 @@ static func place_monster(state: GameState, row: int, col: int, monster_id: Stri
 	state.board[index]["monster"] = battle_monster
 	state.empty_playable_cells -= 1
 	state.hand_of(player).erase(monster_id)
+	if definition.get("effects", []).has(Effects.ANTI_POWER):
+		PlacementEffects.neutralize_neighbors(state, row, col, player)
 	var pre_attack_effects := Weakness.update_miasma(state, row, col, true)
 	Swarm.recalculate(state)
 	var swarm_events := Swarm.transitions(

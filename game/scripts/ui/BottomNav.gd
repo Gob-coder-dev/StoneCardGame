@@ -13,6 +13,7 @@ const RULES_TAB := 4
 
 @export var current_tab: Tab = Tab.PLAY
 var _read_day: Callable = Calendar.today
+var _badge_pulse: Tween
 var _badge_day := -1
 var _badge_revision := -1
 var _refreshing_badge := false
@@ -150,6 +151,26 @@ func _refresh_badge() -> void:
 		_badge_revision = PlayerData.profile_revision()
 	var count := int(view["claimable"])
 	badge.visible = count > 0
+	var secret := int(view.get("secret", 0)) > 0
+	if _badge_pulse != null:
+		_badge_pulse.kill()
+	badge.scale = Vector2.ONE
+	badge.offset_right = -16 if secret else -4
+	badge.offset_left = -86 if secret else -62
+	badge.z_index = 1 if secret else 0
+	var style := UITheme.panel_style(UITheme.COL_ACCENT, UITheme.COL_ACCENT_LIGHT, 2, 20)
+	if secret:
+		style.bg_color = Color("#ffda38")
+		style.border_color = Color("#fff9be")
+		style.shadow_color = Color("#ffb600bd")
+		style.shadow_size = 16
+		style.set_content_margin_all(4)
+		if not Accessibility.reduced_motion:
+			badge.pivot_offset = Vector2(35, 21)
+			_badge_pulse = badge.create_tween().set_loops().set_trans(Tween.TRANS_SINE)
+			_badge_pulse.tween_property(badge, "scale", Vector2.ONE * 1.16, 0.6)
+			_badge_pulse.tween_property(badge, "scale", Vector2.ONE, 0.6)
+	badge.add_theme_stylebox_override("panel", style)
 	var label := badge.get_node_or_null("Count") as Label
 	if label != null:
 		label.text = "99+" if count > 99 else str(count)

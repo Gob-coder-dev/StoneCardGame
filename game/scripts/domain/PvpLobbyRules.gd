@@ -33,6 +33,7 @@ static func default_config() -> Dictionary:
 		"mode": GameModeRules.MODE_CLASSIC,
 		"series": SeriesRules.SERIES_FT1,
 		"power_tier": GameModeRules.DEFAULT_POWER_TIER,
+		"secret_level": 0,
 		"revision": 0,
 		"locked": false,
 		"ready_one": false,
@@ -46,11 +47,16 @@ static func normalized(config: Dictionary) -> Dictionary:
 		"mode": mode_config["mode"],
 		"series": SeriesRules.normalized(str(config.get("series", SeriesRules.SERIES_FT1))),
 		"power_tier": mode_config["power_tier"],
+		"secret_level": clampi(int(config.get("secret_level", 0)), 0, 2) if allows_secrets(mode_config) else 0,
 		"revision": maxi(0, int(config.get("revision", 0))),
 		"locked": bool(config.get("locked", false)),
 		"ready_one": bool(config.get("ready_one", false)),
 		"ready_two": bool(config.get("ready_two", false)),
 	}
+
+
+static func allows_secrets(config: Dictionary) -> bool:
+	return config["mode"] != GameModeRules.MODE_CLASSIC and int(config["power_tier"]) == GameModeRules.MAX_POWER_TIER
 
 
 static func validation_problem(config: Dictionary) -> String:
@@ -92,6 +98,10 @@ static func apply_change(config: Dictionary, key: String, value: Variant,
 			if not SeriesRules.FORMATS.has(str(value)):
 				return {"ok": false, "reason": "Format de série inconnu.", "config": current}
 			next["series"] = str(value)
+		"secret_level":
+			if not allows_secrets(current) or int(value) < 0 or int(value) > 2:
+				return {"ok": false, "reason": "Option de cartes indisponible.", "config": current}
+			next["secret_level"] = int(value)
 		"power_tier":
 			var tier := int(value)
 			if tier < GameModeRules.minimum_power_tier(str(next["mode"])) \
@@ -100,6 +110,8 @@ static func apply_change(config: Dictionary, key: String, value: Variant,
 			next["power_tier"] = tier
 		_:
 			return {"ok": false, "reason": "Option inconnue.", "config": current}
+	if not allows_secrets(next):
+		next["secret_level"] = 0
 	if next[key] == current[key]:
 		return {"ok": true, "changed": false, "reason": "", "config": current}
 	next["revision"] = int(current["revision"]) + 1

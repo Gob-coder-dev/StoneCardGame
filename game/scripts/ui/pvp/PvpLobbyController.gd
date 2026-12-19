@@ -60,6 +60,7 @@ const MODE_JOIN := FlowModel.MODE_JOIN
 	$Root/Scroll/Content/LobbyScreen/RulesPanel/RulesBox/SeriesGroup/SeriesRow/SeriesOption
 @onready var series_hint: Label = \
 	$Root/Scroll/Content/LobbyScreen/RulesPanel/RulesBox/SeriesGroup/SeriesHint
+@onready var _secret_toggle := CheckButton.new()
 @onready var tier_option: OptionButton = \
 	$Root/Scroll/Content/LobbyScreen/RulesPanel/RulesBox/TierGroup/TierRow/TierOption
 @onready var tier_row: HBoxContainer = \
@@ -536,6 +537,13 @@ func _build_rule_options() -> void:
 	mode_option.item_selected.connect(_on_mode_selected)
 	series_option.item_selected.connect(_on_series_selected)
 	tier_option.item_selected.connect(_on_tier_selected)
+	_secret_toggle.text = "Inclure les cartes secrètes"
+	_secret_toggle.custom_minimum_size.y = 88
+	_secret_toggle.add_theme_font_size_override("font_size", 32)
+	tier_row.get_parent().add_child(_secret_toggle)
+	_secret_toggle.toggled.connect(func(enabled: bool) -> void:
+		var level := int(PlayerData.card_entry(MonsterLoader.SECRET_LINEAGE)["unlocked_level"])
+		_apply_rule("secret_level", level if enabled else 0))
 
 
 ## Seul l'hôte peut modifier ; le verrouillage intervient après le double PRÊT.
@@ -554,6 +562,11 @@ func _sync_rules(lobby: Dictionary) -> void:
 		tier_option.set_item_disabled(index,
 			int(tier_option.get_item_metadata(index)) < minimum_tier)
 	tier_row.visible = uses_power_tier
+	var shared := int(rules.get("secret_level", 0)) > 0
+	var owned := int(PlayerData.card_entry(MonsterLoader.SECRET_LINEAGE)["unlocked_level"])
+	_secret_toggle.visible = uses_power_tier and (shared or (bool(lobby["is_host"]) and owned > 0))
+	_secret_toggle.disabled = not editable or not PvpLobbyRules.allows_secrets(rules)
+	_secret_toggle.set_pressed_no_signal(shared)
 	mode_hint.text = GameModeRules.mode_description(mode)
 	mode_hint.visible = mode_hint.text != ""
 	series_hint.text = SeriesRules.description(

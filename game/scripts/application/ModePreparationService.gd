@@ -3,11 +3,13 @@
 class_name ModePreparationService
 extends RefCounted
 
+var _pool: Array
 var _generator: LoadoutGenerator
 var _god_ids: Array = []
 
 
 func _init(pool: Array = [], god_ids: Array = []) -> void:
+	_pool = pool
 	_generator = LoadoutGenerator.new(pool)
 	_god_ids = god_ids.duplicate()
 	if _god_ids.is_empty():
@@ -39,7 +41,7 @@ func create_draft(generation_seed: int, max_tier: int, profile_one: Dictionary,
 	var god_two := str(profile_two.get("god_id", ""))
 	if god_one == "" or god_two == "":
 		return {"ok": false, "reason": "Dieu manquant pour le mode Sélection."}
-	var draft := DraftEngine.new()
+	var draft := DraftEngine.new(_pool)
 	var started := draft.start(generation_seed, god_one, god_two, max_tier, duration_seconds)
 	if not bool(started.get("ok", false)):
 		return {"ok": false, "reason": str(started.get("reason", "Draft impossible."))}

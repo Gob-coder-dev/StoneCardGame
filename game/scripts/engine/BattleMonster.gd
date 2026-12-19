@@ -26,11 +26,13 @@ var miasma_weakness: int = 0
 var miasma_targets: int = 0
 var temporary_weakness: int = 0
 var temporary_weakness_owner: int = 0
+var neutralized := false
 var coin_flipped: bool = false
 
 
 func configure(id: String, definition: Dictionary, uid: int = 0) -> void:
 	instance_id = uid
+	neutralized = false
 	monster_id = id
 	base_blades = _side_map(definition.get("blades", {}))
 	long_blades = _side_map(definition.get("long_blades", {}))
@@ -56,8 +58,19 @@ func clone():
 	result.miasma_targets = miasma_targets
 	result.temporary_weakness = temporary_weakness
 	result.temporary_weakness_owner = temporary_weakness_owner
+	result.neutralized = neutralized
 	result.coin_flipped = coin_flipped
 	return result
+
+
+## La pose adverse ne réinitialise ni les lames ordinaires ni le tirage pile ou face.
+func neutralize() -> void:
+	neutralized = true
+	random_blades = _side_map({})
+	long_blades = _side_map({})
+	shields = _side_map({})
+	miasma_targets = 0
+	# Les bonus d'Essaim sont retirés par le recalcul du groupe.
 
 
 func normal_blades(side: String) -> int:

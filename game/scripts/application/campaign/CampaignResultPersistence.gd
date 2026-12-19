@@ -6,9 +6,11 @@ const Reward := preload("res://scripts/application/campaign/CampaignRewardServic
 const Completion := preload("res://scripts/application/campaign/CampaignCompletionService.gd")
 const Gates := preload("res://scripts/data/progression/ContentGateConfig.gd")
 const Profile := preload("res://scripts/data/PlayerData.gd")
+const Secrets := preload("res://scripts/domain/quests/PantheonSecrets.gd")
 
 var reward: Dictionary = {}
 var new_medal := false
+var new_secret := false
 var _result: Dictionary
 var _service: CampaignService
 var _node_id: String
@@ -42,9 +44,13 @@ func persist() -> Error:
 func _persist_match() -> Error:
 	if not _result.get("pantheon_victory", false):
 		return _profile.record_match(_result)
-	var winners: Array = _profile.pantheon_results().get(_result["opponent_god_id"], [])
+	var progress := _profile.pantheon_results()
+	var owned := int(_profile.card_entry(MonsterLoader.SECRET_LINEAGE)["unlocked_level"])
+	var winners: Array = progress.get(_result["opponent_god_id"], [])
 	var player: String = _result["player_god_id"]
 	var error := _profile.record_match(_result)
+	new_secret = error == OK and Secrets.pending(progress, owned) == 0 \
+		and Secrets.pending(_profile.pantheon_results(), owned) > 0
 	new_medal = error == OK and player != "" and not winners.has(player)
 	return error
 

@@ -245,6 +245,8 @@ func set_rule(key: String, value: Variant) -> Dictionary:
 		return {"ok": false, "reason": "Les règles sont verrouillées."}
 	if _remote_in_game() or (_presence != null and _presence.local_presence() != LanPvpPresence.LOBBY):
 		return {"ok": false, "reason": "Attendez le retour des deux joueurs au salon."}
+	if key == "secret_level" and int(value) > int(PlayerData.card_entry(MonsterLoader.SECRET_LINEAGE)["unlocked_level"]):
+		return {"ok": false, "reason": "Carte indisponible."}
 	var result := MatchRules.apply_change(_rules, key, value, true, bool(_rules.get("locked", false)))
 	if not bool(result.get("ok", false)):
 		return result
@@ -484,6 +486,7 @@ func _broadcast_lobby() -> void:
 		"mode": str(_rules["mode"]),
 		"series": str(_rules["series"]),
 		"power_tier": int(_rules["power_tier"]),
+		"secret_level": int(_rules["secret_level"]),
 		"rules_revision": int(_rules["revision"]),
 		"phase": _phase,
 		"series_id": _series_flow.series_id() if _series_flow != null else "",
@@ -578,6 +581,7 @@ func _on_rules_update(payload: Dictionary) -> void:
 		"mode": str(payload.get("mode", _rules["mode"])),
 		"series": str(payload.get("series", _rules["series"])),
 		"power_tier": int(payload.get("power_tier", _rules["power_tier"])),
+		"secret_level": int(payload.get("secret_level", 0)),
 		"revision": int(payload.get("rules_revision", _rules["revision"])),
 		"locked": false,
 	})
@@ -611,6 +615,7 @@ func _broadcast_rules_update() -> void:
 		"mode": str(_rules["mode"]),
 		"series": str(_rules["series"]),
 		"power_tier": int(_rules["power_tier"]),
+		"secret_level": int(_rules["secret_level"]),
 		"rules_revision": int(_rules["revision"]),
 	}
 	if LanProtocol.validate(LanProtocol.KIND_RULES_UPDATE, payload)["ok"]:
@@ -684,6 +689,7 @@ func _on_lobby_state(payload: Dictionary) -> void:
 			"mode": str(payload.get("mode", _rules["mode"])),
 			"series": str(payload.get("series", _rules["series"])),
 			"power_tier": int(payload.get("power_tier", _rules["power_tier"])),
+			"secret_level": int(payload.get("secret_level", 0)),
 			"revision": int(payload.get("rules_revision", _rules["revision"])),
 			"locked": bool(_rules.get("locked", false)),
 			"ready_one": bool(host.get("ready", false)),

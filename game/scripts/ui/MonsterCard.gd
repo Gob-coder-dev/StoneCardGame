@@ -197,7 +197,7 @@ static func _monster_state(monster: BattleMonsterModel) -> Array:
 		return []
 	return [monster.base_blades.duplicate(), monster.random_blades.duplicate(),
 		monster.swarm_blades.duplicate(), monster.long_blades.duplicate(),
-		monster.shields.duplicate(), monster.weakness()]
+		monster.shields.duplicate(), monster.neutralized, monster.weakness()]
 
 
 ## Aperçu visuel seulement : le moteur a déjà calculé le résultat.
@@ -440,11 +440,30 @@ func _draw_artwork(art_rect: Rect2, square_side: float, family_color: Color) -> 
 	if _texture != null:
 		draw_rect(art_rect, COL_ILLUSTRATION_BG, true)
 		draw_texture_rect(_texture, _illustration_rect(art_rect), false)
+	elif _monster.get("rarity") == "secret":
+		_draw_secret_seal(art_rect)
 	else:
 		_draw_missing_artwork(art_rect)
 	_draw_power_badges(art_rect, square_side, family_color)
 	if int(_monster.get("max_level", 1)) > 1:
 		_draw_level_badge(art_rect, square_side)
+
+
+## Sceau temporaire commun aux cartes secrètes sans illustration.
+func _draw_secret_seal(rect: Rect2) -> void:
+	var center := rect.get_center()
+	var radius := rect.size.y * 0.41
+	var red := UITheme.rarity_color("secret")
+	draw_rect(rect, Color("#240e1a"))
+	for i in 4:
+		draw_circle(center, radius * (1.16 - 0.14 * i), Color(red, 0.08))
+	draw_arc(center, radius, 0, TAU, 48, red, radius * 0.034, true)
+	draw_arc(center, radius * 0.86, 0, TAU, 48, Color(red, 0.54), radius * 0.021, true)
+	var star := PackedVector2Array()
+	for i in 8:
+		star.append(center + Vector2.from_angle(PI * i / 4) * radius * (0.72 if i % 2 == 0 else 0.23))
+	draw_colored_polygon(star, Color("#ffb5ad"))
+	draw_circle(center, radius * 0.14, red)
 
 
 func _draw_level_badge(art_rect: Rect2, square_side: float) -> void:
@@ -492,7 +511,8 @@ func _level_badge_rect(art_rect: Rect2, square_side: float) -> Rect2:
 func _illustration_rect(bounds: Rect2) -> Rect2:
 	var image_size := _texture.get_size()
 	var ratio := minf(bounds.size.x / image_size.x, bounds.size.y / image_size.y)
-	var drawn_size := image_size * ratio
+	var art_scale := clampf(float(_monster.get("illustration_scale", 1.0)), 0.0, 1.0)
+	var drawn_size := image_size * ratio * art_scale
 	return Rect2(bounds.get_center() - drawn_size * 0.5, drawn_size)
 
 
@@ -683,7 +703,11 @@ func _draw_power_badges(art_rect: Rect2, square_side: float, family_color: Color
 		radius = maxf(7.0, minf(art_rect.size.x, art_rect.size.y) * _power_badge_art_ratio)
 	var gap := radius * 0.28
 	var right := art_rect.end.x - gap
-	for badge in Symbols.badges_for(_monster):
+	var badges := Symbols.badges_for(_monster)
+	var active := displayed_monster()
+	if active != null and active.neutralized and not badges.is_empty():
+		badges.assign([{"kind": "disabled"}])
+	for badge in badges:
 		var count := int(badge.get("count", 0))
 		var width := Symbols.badge_width(radius, count)
 		var center := Vector2(right - width + radius, art_rect.position.y + radius + gap)

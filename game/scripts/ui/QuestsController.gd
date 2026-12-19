@@ -18,6 +18,10 @@ const TouchButtonScript := preload("res://scripts/ui/input/TouchButton.gd")
 @onready var status_label: Label = $Root/Status
 @onready var claimed_souls: HFlowContainer = $Root/ClaimedSouls
 
+const SecretBanner := preload("res://scripts/ui/SecretQuestBanner.gd")
+const CardRewardReveal := preload("res://scripts/ui/CardRewardReveal.gd")
+var _secret_list: VBoxContainer
+var _reveal: CardRewardReveal
 var _service := QuestServiceModel.new()
 var _read_calendar: Callable = Calendar.current
 var _displayed_day := -1
@@ -62,7 +66,14 @@ func _notification(what: int) -> void:
 		_check_calendar()
 
 
+func menu_swipe_allowed() -> bool:
+	return not is_instance_valid(_reveal) or not _reveal.visible
+
+
 func _close() -> void:
+	if not menu_swipe_allowed():
+		_reveal.dismiss()
+		return
 	Routes.go(get_tree(), Routes.MAIN_MENU)
 
 
@@ -89,6 +100,9 @@ func _section_style(accent: Color) -> StyleBoxFlat:
 ## Un seul constructeur pour les deux en-têtes : alignement et typographie
 ## restent identiques, seule la couleur distingue les familles.
 func _build_headers() -> void:
+	_secret_list = VBoxContainer.new()
+	content.add_child(_secret_list)
+	content.move_child(_secret_list, 0)
 	var daily := _make_header("QUÊTES QUOTIDIENNES", UITheme.COL_ACCENT)
 	var daily_root := daily["root"] as Control
 	content.add_child(daily_root)
@@ -137,6 +151,8 @@ func _build(date: Dictionary = {}) -> void:
 	if date.is_empty():
 		date = _read_calendar.call()
 	_card_art.clear()
+	_clear(_secret_list)
+	_secret_list.hide()
 	_clear(daily_list)
 	_clear(unique_list)
 	var view := _service.view(int(date["day_index"]), not get_meta("menu_preview", false))
@@ -153,7 +169,13 @@ func _build(date: Dictionary = {}) -> void:
 	for entry in daily:
 		daily_list.add_child(_quest_card(entry))
 	for entry in unique:
-		unique_list.add_child(_quest_card(entry))
+		if entry.get("kind") == "secret" and entry["claimable"]:
+			var banner := SecretBanner.new()
+			banner.setup(entry, _claim)
+			_secret_list.add_child(banner)
+			_secret_list.show()
+		else:
+			unique_list.add_child(_quest_card(entry))
 	var finished := 0
 	for entry in unique:
 		if bool(entry.get("finished", false)):
@@ -203,7 +225,7 @@ func _quest_card(entry: Dictionary) -> PanelContainer:
 	card_content.add_theme_constant_override("separation", 8)
 	row.add_child(card_content)
 	card_content.add_child(_label(str(entry["title"]), UITheme.FONT_SUBTITLE - 6,
-		UITheme.COL_ACCENT_LIGHT))
+		SecretBanner.GOLD if entry.get("kind") == "secret" else UITheme.COL_ACCENT_LIGHT))
 	var description := _label(str(entry["description"]), UITheme.FONT_SMALL - 4,
 		UITheme.COL_TEXT_DIM)
 	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -212,6 +234,8 @@ func _quest_card(entry: Dictionary) -> PanelContainer:
 	var rewards := _reward_row(entry)
 	if rewards.get_child_count() > 0:
 		card_content.add_child(rewards)
+	else:
+		rewards.free()
 
 	var action := VBoxContainer.new()
 	action.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -377,6 +401,8 @@ func _clear(node: Node) -> void:
 ## ─── Réclamation ─────────────────────────────────────────────────────────────
 
 func _claim(quest_id: String, tier: int) -> void:
+	if not menu_swipe_allowed():
+		return
 	var date: Dictionary = _read_calendar.call()
 	if int(date["day_index"]) > _displayed_day:
 		_rebuild_for_date(date)
@@ -389,10 +415,20 @@ func _claim(quest_id: String, tier: int) -> void:
 		await _restore_scroll(offset)
 		return
 	_build()
-	_show_status(_reward_message(result))
-	_fill_souls(claimed_souls, result.get("souls", {}), true)
-	claimed_souls.visible = claimed_souls.get_child_count() > 0
-	await _restore_scroll(offset)
+	if not result.has("secret"):
+		_show_status(_reward_message(result))
+		_fill_souls(claimed_souls, result.get("souls", {}), true)
+		claimed_souls.visible = claimed_souls.get_child_count() > 0
+	_restore_scroll(0 if result.has("secret") else offset)
+	await _reveal_cards(result.get("cards", []))
+
+
+func _reveal_cards(cards: Array) -> void:
+	for card in cards:
+		_reveal = CardRewardReveal.new()
+		add_child(_reveal)
+		_reveal.present(card["id"], card.get("deferred", false), card.get("already_received", false))
+		await _reveal.dismissed
 
 
 func _restore_scroll(offset: int) -> void:

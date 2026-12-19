@@ -7,7 +7,7 @@ signal card_requested(monster_id: String, wrapper: VBoxContainer, source: int)
 ## au plus cher. Chaque tri départage les
 ## ex aequo par le nom, pour un ordre toujours identique.
 enum SortMode { FAMILY, COST, RARITY, NAME }
-const RARITY_ORDER := {"legendary": 0, "epic": 1, "rare": 2, "uncommon": 3, "common": 4}
+const RARITY_ORDER := {"secret": -1, "legendary": 0, "epic": 1, "rare": 2, "uncommon": 3, "common": 4}
 const CARDS_PER_ROW := 3
 ## Espace entre deux cartes, horizontalement et verticalement.
 const CARD_SPACING := 18
@@ -111,6 +111,10 @@ func _displayed_monsters() -> Array:
 	var monsters: Array = []
 	var lineages := MonsterLoader.get_neutral_lineages() if _god_id == "" \
 		else MonsterLoader.get_lineages_for_god(_god_id)
+	var secret := MonsterLoader.SECRET_LINEAGE
+	var level := int(PlayerData.card_entry(secret).get("unlocked_level", 0))
+	if level > 0:
+		monsters.append(MonsterLoader.get_monster(MonsterLoader.variant_id(secret, mini(_preview_level, level))))
 	for base in lineages:
 		var monster_id := MonsterLoader.preview_variant(str(base["id"]), _preview_level)
 		monsters.append(MonsterLoader.get_monster(monster_id))

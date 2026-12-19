@@ -216,9 +216,12 @@ func _build_collection() -> void:
 	var evolved := 0
 	var evolvable := 0
 	var lineages := MonsterLoader.lineage_ids()
+	var secret_level := int(PlayerData.card_entry(MonsterLoader.SECRET_LINEAGE)["unlocked_level"])
+	if secret_level > 0:
+		lineages.append(MonsterLoader.SECRET_LINEAGE)
 	for lineage_id in lineages:
 		var level := int(PlayerData.card_entry(lineage_id).get("unlocked_level", 0))
-		var maximum := MonsterLoader.lineage_max_level(lineage_id)
+		var maximum := secret_level if lineage_id == MonsterLoader.SECRET_LINEAGE else MonsterLoader.lineage_max_level(lineage_id)
 		owned += 1 if level > 0 else 0
 		if maximum > 1:
 			evolvable += 1

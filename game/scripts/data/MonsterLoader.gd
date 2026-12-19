@@ -10,6 +10,8 @@ extends Node
 const ContentChecks := preload("res://scripts/data/ContentValidator.gd")
 
 const MONSTERS_MANIFEST_PATH: String = "res://data/monsters/manifest.json"
+const SECRET_PATH := "res://data/monsters/chamallow.json"
+const SECRET_LINEAGE := "chamallow"
 const GODS_PATH: String = "res://data/gods.json"
 
 ## Dictionnaire indexé par monster_id -> dict complet du monstre
@@ -46,6 +48,7 @@ func _load_monsters() -> void:
 	for entry in families:
 		_load_monster_family(entry, seen_families)
 
+	_index_lineage(_read_json_dictionary(SECRET_PATH))
 	print("MonsterLoader: %d monstres chargés." % _monsters_list.size())
 
 
@@ -90,7 +93,8 @@ func _index_monster(definition: Dictionary, lineage: String, level: int, maximum
 	monster["level"] = level
 	monster["max_level"] = maximum
 	_monsters[monster["id"]] = monster
-	_monsters_list.append(monster)
+	if monster.get("rarity", "") != "secret":
+		_monsters_list.append(monster)
 	if not _lineages.has(lineage):
 		_lineages[lineage] = []
 	_lineages[lineage].append(monster["id"])
@@ -185,9 +189,12 @@ func has_effect(monster_id: String, effect: String) -> bool:
 	return effects is Array and effects.has(effect)
 
 
-## Retourne toutes les monstres sous forme de liste.
-func get_all_monsters() -> Array:
-	return _monsters_list.duplicate(true)
+## Par défaut, ni le labo, ni les anciens profils, ni les tirages ne voient les secrets.
+func get_all_monsters(secret_level: int = 0) -> Array:
+	var result := _monsters_list.duplicate(true)
+	for level in range(1, mini(secret_level, lineage_max_level(SECRET_LINEAGE)) + 1):
+		result.append(get_monster(variant_id(SECRET_LINEAGE, level)))
+	return result
 
 
 func get_all_monster_ids() -> Array[String]:
@@ -202,6 +209,8 @@ func get_all_monster_ids() -> Array[String]:
 func lineage_ids() -> Array[String]:
 	var result: Array[String] = []
 	for lineage_id in _lineages:
+		if lineage_id == SECRET_LINEAGE:
+			continue
 		result.append(str(lineage_id))
 	return result
 
@@ -287,7 +296,10 @@ func get_lineages_for_god(god_id: String) -> Array:
 	var result: Array = []
 	# L'index contient déjà une entrée par lignée : seules ses premières formes
 	# sont copiées, au lieu de copier puis dédupliquer toutes les évolutions.
-	for forms in _lineages.values():
+	for lineage in _lineages:
+		if lineage == SECRET_LINEAGE:
+			continue
+		var forms: Array = _lineages[lineage]
 		if not forms.is_empty() and is_monster_available_to_god(str(forms[0]), god_id):
 			result.append(get_monster(str(forms[0])))
 	return result

@@ -34,6 +34,7 @@ func run() -> void:
 	_test_recurring_daily_rewards()
 	_test_claim()
 	_test_rewards()
+	await _test_card_reveals()
 	_test_sorting()
 	_test_card_tiers()
 	_test_badge_projection()
@@ -239,19 +240,24 @@ func _test_recurring_daily_rewards() -> void:
 		"quotidiennes : reculer l'horloge ne rouvre pas une journée réclamée")
 
 
-func _test_rewards() -> void:
+func _prepare_card_rewards(already_received := false) -> void:
 	PlayerData._apply_profile(Codec.starter_profile())
 	var inventory := InventoryModel.from_dict(PlayerData.inventory_dict())
 	inventory.unlocked_gods.erase("kharun")
-	PlayerData.commit_economy(inventory, null, StateModel.from_dict({}).to_dict())
-	var state := StateModel.from_dict(PlayerData.quests_dict())
+	if already_received:
+		inventory.set_level("la_veuve_suspendue", 2)
+		inventory.pending_card_rewards["le_reliquaire_ambulant"] = true
+	var state := StateModel.new()
 	state.day_index = Calendar.today()
 	state.bump("pvp_matches", 25, false)
 	state.bump("campaign_wins", 40, false)
 	state.bump("boss_wins", 15, false)
 	state.activate("boss_cards", 0)
-	PlayerData.commit_economy(InventoryModel.from_dict(PlayerData.inventory_dict()),
-		null, state.to_dict())
+	PlayerData.commit_economy(inventory, null, state.to_dict())
+
+
+func _test_rewards() -> void:
+	_prepare_card_rewards()
 	var service := Service.new()
 	var card_claim := service.claim("pvp_cards")
 	_check(bool(card_claim.get("ok", false)), "une carte exclusive s’obtient en solo")
@@ -261,6 +267,77 @@ func _test_rewards() -> void:
 		"une carte divine attend l’ouverture de sa section")
 	_check(not service.claim("boss_cards", 0).get("ok", false),
 		"le même palier exclusif ne paie qu’une fois")
+
+
+func _test_card_reveals() -> void:
+	_prepare_card_rewards()
+	var reduced := Accessibility.reduced_motion
+	Accessibility.reduced_motion = true
+	var page := QuestScene.instantiate()
+	add_child(page)
+	await get_tree().process_frame
+	page._claim("pvp_cards", 0)
+	_check(not page.menu_swipe_allowed() and PlayerData.owns_monster("la_veuve_suspendue_n1")
+		and _has_text(page._reveal, "NOUVELLE CARTE") and _has_text(page._reveal, "RARE   •   N1")
+		and not _has_text(page._reveal, "Placé dans le coffre"),
+		"Quêtes : révélation après attribution, sans mention du coffre pour une carte reçue")
+	page._claim("boss_cards", 0)
+	_check(PlayerData.pending_card_reward_count() == 0, "Quêtes : pas de deuxième récolte sous la révélation")
+	page._close()
+	await get_tree().process_frame
+	page._claim("boss_cards", 0)
+	_check(not page.menu_swipe_allowed() and _has_text(page._reveal, "Placé dans le coffre")
+		and _has_text(page._reveal, "Le Reliquaire ambulant") and PlayerData.pending_card_reward_count() == 1
+		and not PlayerData.owns_monster("le_reliquaire_ambulant_n1"),
+		"Quêtes : une carte réservée est révélée dès sa récolte, même en mouvement réduit")
+	page._close()
+	await get_tree().process_frame
+	_prepare_card_rewards(true)
+	page._build()
+	await get_tree().process_frame
+	var saved_cards: Dictionary = PlayerData.inventory_dict()["cards"]
+	var title := str(Config.definition("pvp_cards")["title"])
+	for row in page.unique_list.get_children():
+		if _has_text(row, title):
+			var button := row.find_children("*", "Button", true, false)[0] as Button
+			if not button.disabled:
+				button.pressed.emit()
+			break
+	_check(not page.menu_swipe_allowed() and _has_text(page._reveal, "CARTE DE QUÊTE")
+		and _has_text(page._reveal, "La Veuve suspendue")
+		and PlayerData.inventory_dict()["cards"] == saved_cards,
+		"Quêtes : Récolter révèle aussi une carte déjà évoluée et préserve son niveau")
+	if not page.menu_swipe_allowed():
+		page._close()
+	await get_tree().process_frame
+	page._claim("pvp_cards", 0)
+	_check(page.menu_swipe_allowed(), "Quêtes : aucun rejeu pour un palier déjà récolté")
+	page._claim("boss_cards", 0)
+	_check(not page.menu_swipe_allowed() and _has_text(page._reveal, "Placé dans le coffre")
+		and PlayerData.pending_card_reward_count() == 1,
+		"Quêtes : une carte déjà réservée se révèle sans doublon dans le coffre")
+	if not page.menu_swipe_allowed():
+		page._close()
+	await get_tree().process_frame
+	page._reveal_cards([{"id": "le_roi_des_oubliettes_n1"}, {"id": "chamallow_n2"}])
+	_check(_has_text(page._reveal, "LÉGENDAIRE   •   N1"), "Quêtes : première carte de la série")
+	page._close()
+	_check(_has_text(page._reveal, "QUÊTE SECRÈTE") and _has_text(page._reveal, "Chamallow costaud"),
+		"Quêtes : la carte suivante conserve sa présentation secrète")
+	page._close()
+	_check(page.menu_swipe_allowed(), "Quêtes : retour au journal après la dernière carte")
+	page.queue_free()
+	Accessibility.reduced_motion = reduced
+	await get_tree().process_frame
+
+
+func _has_text(panel: Control, text: String) -> bool:
+	if not is_instance_valid(panel):
+		return false
+	for label in panel.find_children("*", "Label", true, false):
+		if label.is_visible_in_tree() and label.text == text:
+			return true
+	return false
 
 
 func _test_sorting() -> void:

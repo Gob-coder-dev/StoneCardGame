@@ -21,7 +21,7 @@ static func is_enemy(cell: Dictionary, player: int) -> bool:
 static func has_active_power(state: GameState, cell: Dictionary, effect: String) -> bool:
 	var owner := int(cell["owner"])
 	var monster := monster_at(cell)
-	if owner == GameState.PLAYER_NONE or monster == null or not MonsterLoader.has_effect(monster.monster_id, effect):
+	if owner == GameState.PLAYER_NONE or monster == null or monster.neutralized or not MonsterLoader.has_effect(monster.monster_id, effect):
 		return false
 	var affinity := MonsterLoader.monster_affinity(monster.monster_id)
 	return affinity != "" and (affinity == "neutral" or affinity == state.god_of(owner))

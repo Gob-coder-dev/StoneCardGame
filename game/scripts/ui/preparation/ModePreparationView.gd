@@ -139,6 +139,8 @@ func _render_draft() -> void:
 	var opponent_step := clampi(int(_draft.get("opponent_step", 0)), 0, total)
 	var own_deck: Array = (_draft.get("own_deck", []) as Array).duplicate(true)
 	opponent_info.text = "Adversaire : %d / %d cartes choisies" % [opponent_step, total]
+	if step == 1 and opponent_offers.is_empty():
+		opponent_info.text = "Choix adverse masqué"
 	opponent_grid.show_cards(opponent_offers, _opponent_card_size, 2, false, "",
 		_opponent_card_size)
 	local_grid.show_cards(own_offers, _local_card_size, 2,
