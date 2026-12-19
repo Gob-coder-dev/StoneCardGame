@@ -312,7 +312,8 @@ valeurs par défaut restent un plateau 4 × 4 et huit cartes par camp.
 Les nœuds définissent un montant d’âmes neutres et un montant d’âmes du dieu
 affronté. Les profils de récompense augmentent avec l’avancement et la
 difficulté. Les mini-boss et boss donnent une prime. Une revanche victorieuse
-rapporte 25 % des gains de première victoire. Le premier tutoriel donne les
+rapporte 25 % du barème de base, hors prime de première victoire du marathon.
+Le premier tutoriel donne les
 cartes nécessaires au deck de départ. Le duel simple, la série et le marathon
 versent leurs récompenses à leur victoire finale. Le détail de la progression
 économique est décrit dans [ECONOMY.md](ECONOMY.md).

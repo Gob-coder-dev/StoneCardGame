@@ -1,6 +1,7 @@
 ## Format de sauvegarde et évolution des profils, sans lecture/écriture disque.
 extends RefCounted
-const VERSION := 15
+const VERSION := 16
+const MigrationV16 := preload("res://scripts/data/economy/EconomyMigrationV16.gd")
 const ChallengeProgress := preload("res://scripts/domain/BossChallengeProgress.gd")
 const Integer := preload("res://scripts/domain/IntegerValue.gd")
 const StatsRules := preload("res://scripts/domain/ProfileStatsRules.gd")
@@ -92,7 +93,9 @@ static func decode(raw: Dictionary) -> Dictionary:
 		if raw.has("inventory") else _legacy_inventory()
 	if god != "" and not inventory.has_god(god):
 		god = ""
-	var quests: Dictionary = raw.get("quests", {}) if raw.get("quests") is Dictionary else {}
+	var quests: Dictionary = raw["quests"].duplicate(true) if raw.get("quests") is Dictionary else {}
+	if Integer.read(raw.get("save_version")) < 16 and raw.has("inventory"):
+		MigrationV16.apply(inventory, quests)
 	var pending: Variant = raw.get("pending_campaign_result", {})
 	var pantheon := ChallengeProgress.normalize(raw.get("pantheon"), MonsterLoader.get_all_gods())
 	return encode(decks, selections, god, player_name, stats, inventory.to_dict(), quests, legacy,

@@ -44,9 +44,12 @@ func run() -> void:
 	var ready := CampaignContext.get_service()
 	var first := CampaignRewardService.amounts(ready.node("init_veskar"), true)
 	var replay := CampaignRewardService.amounts(ready.node("init_veskar"), false)
-	_check(first["divine"] == 18 and replay["divine"] == 5, "la revanche réduit le gain divin")
+	_check(first == {"neutral": 8, "divine": 36} and replay == {"neutral": 2, "divine": 9},
+		"une revanche verse le quart du nouveau barème")
 	var late := CampaignRewardService.amounts(ready.node("final_01"), true)
-	_check(late["neutral"] > first["neutral"], "le marathon verse davantage au joueur")
+	_check(late == {"neutral": 150, "divine": 100}
+		and CampaignRewardService.amounts(ready.node("final_01"), false) == {"neutral": 14, "divine": 8},
+		"la prime du marathon est exclue des revanches")
 	var reward := CampaignRewardService.prepare_victory(PlayerData.inventory_dict(), null,
 		ready, "init_veskar", true, 1, "veskar")
 	_check(PlayerData.commit_inventory(reward["inventory"]) == OK,
@@ -57,6 +60,6 @@ func run() -> void:
 		"le résultat de la première tentative ne paie pas une seconde fois au tarif de revanche")
 	var new_attempt := CampaignRewardService.prepare_victory(PlayerData.inventory_dict(), null,
 		ready, "init_veskar", false, 2, "veskar")
-	_check(int(new_attempt["receipt"]["souls"]["veskar"]) == 5,
+	_check(int(new_attempt["receipt"]["souls"]["veskar"]) == 9,
 		"une vraie revanche possède un paiement distinct")
 	fixture.restore()

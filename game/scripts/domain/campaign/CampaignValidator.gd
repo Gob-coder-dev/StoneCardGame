@@ -427,6 +427,11 @@ static func _reward_problems(node: CampaignNode, result: Array[String]) -> void:
 		return
 	if int(reward.get("neutral_souls", 0)) <= 0 or int(reward.get("divine_souls", -1)) < 0:
 		result.append("Montants d’âmes invalides pour '%s'." % node.id)
+	if reward.has("first_victory"):
+		var first: Variant = reward["first_victory"]
+		if not first is Dictionary or int(first.get("neutral_souls", 0)) <= 0 \
+				or int(first.get("divine_souls", -1)) < 0:
+			result.append("Prime de première victoire invalide pour '%s'." % node.id)
 	var cards: Variant = reward.get("card_rewards", [])
 	if not cards is Array:
 		result.append("récompenses de cartes invalides sur '%s'." % node.id)

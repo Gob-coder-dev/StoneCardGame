@@ -21,9 +21,12 @@ et \`data/progression/content_gates.json\`.
 ## Campagne et quêtes
 
 Les profils de récompense augmentent au fil de la campagne, avec une prime
-de difficulté et de boss. Les revanches rapportent le quart, arrondi à
-l’entier le plus proche par type d’âme. Une série verse ses gains à la
-victoire finale. Le marathon verse des âmes des six dieux et des âmes neutres.
+de difficulté et de boss. Le générateur applique un coefficient de 0,8 aux
+âmes neutres et de 2 aux âmes divines après conversion des lots du Pr. Stone
+en âmes neutres. Les revanches rapportent le quart du barème de base, arrondi
+à l’entier le plus proche par type d’âme. Une série verse ses gains à la
+victoire finale. Le marathon donne 150 âmes neutres et 100 par dieu à la
+première victoire, puis 14 neutres et 8 par dieu en revanche.
 Le premier tutoriel donne les quatre cartes neutres nécessaires au départ
 et complète le deck actif. Le fichier d’édition des gains est
 \`data/campaign/authoring/reward_profiles.json\`. Le script
@@ -32,6 +35,37 @@ et complète le deck actif. Le fichier d’édition des gains est
 Une lignée nommée dans une récompense de quête unique se découvre via la
 quête, puis évolue au labo. Pour une famille fermée, le coffre réserve une
 attribution par lignée et la libère à l’ouverture de la section.
+
+Le journal présente 22 quêtes classiques, dont 10 attribuent chacune une carte.
+Les modes partagent un objectif avec trois indicateurs. Chaque famille du
+bestiaire divin a un reçu distinct et verse 80 âmes à sa complétion.
+Les objectifs à paliers progressent depuis le début du profil, sauf « La
+couronne des oubliettes » qui demande dix découvertes après le palier légendaire.
+Les quêtes terminées se consultent dans la section repliable du journal.
+
+### Budget de la collection
+
+Le calcul inclut les six sections, 77 créations et 179 évolutions. Les cinq
+lignées de départ, les quatre du tutoriel et les dix de quête sont gratuites
+à leur premier niveau. Les 18 niveaux à dieu variable peuvent ajouter jusqu’à
+1 740 âmes au total. Le tableau les exclut des gains divins et ignore les
+quotidiennes et les revanches. Il inclut les 40 âmes neutres de la quête PvP.
+
+| Famille | Campagne fixe | Quêtes uniques | Dépenses | Solde |
+|---|---:|---:|---:|---:|
+| Neutres | 4 172 | 900 | 4 618 | 454 |
+| Véskar | 1 528 | 930 | 2 254 | 204 |
+| Nérava | 1 724 | 780 | 2 289 | 215 |
+| Kharûn | 1 816 | 680 | 2 289 | 207 |
+| Ilyr | 1 748 | 730 | 2 289 | 189 |
+| Sylkha | 1 546 | 930 | 2 289 | 187 |
+| Énigma | 1 770 | 730 | 2 289 | 211 |
+| Total | 14 304 | 5 680 | 18 317 | 1 667 |
+
+Le test `QuestChecks._test_solo_budget` simule une victoire par niveau et
+les objectifs de combat solo, puis alterne les achats réels et les récoltes.
+Il vérifie les dix cartes exclusives et le solde de chaque famille au niveau
+maximal. Sans PvP, la marge totale est de 1 627 âmes.
 
 Après l’enregistrement d’une récolte, le journal révèle chaque carte du
 palier avec les couleurs de sa rareté. Une carte déjà possédée conserve son
@@ -62,12 +96,17 @@ ultérieures restent libres de déclencher de nouveaux effets.
 
 ## Sauvegarde et profil de test
 
-Le profil version 15 stocke les soldes, les dieux ouverts, le plus haut
+Le profil version 16 stocke les soldes, les dieux ouverts, le plus haut
 niveau acquis de chaque lignée, le coffre et les reçus de transaction.
 Les médailles du Panthéon restent distinctes des gains économiques.
 Un achat du laboratoire enregistre également l’événement de quête dans
 la même écriture atomique. Le reçu de combat permet de reprendre une
 finalisation interrompue sans verser à nouveau les gains.
+
+Les anciens profils conservent leurs soldes et leurs cartes. La migration
+complète les gains fixes sur preuve de paiement et reporte les récompenses
+déjà reçues sur les nouveaux paliers. Les anciens tirages variables ne sont
+pas recalculés, car leur reçu ne précise pas le dieu affronté.
 
 La scène de développement \`res://tools/SeedLaboratoryProfile.tscn\`, lancée
 avec l’exécutable de Godot Editor dans un répertoire utilisateur neuf, crée

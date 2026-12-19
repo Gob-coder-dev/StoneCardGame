@@ -59,7 +59,7 @@
         "forced_first_player": 1
       },
       "rewards": {
-        "neutral_souls": 14,
+        "neutral_souls": 11,
         "divine_souls": 0,
         "card_rewards": [
           {
@@ -128,7 +128,7 @@
         "blocked_cells": []
       },
       "rewards": {
-        "neutral_souls": 14,
+        "neutral_souls": 11,
         "divine_souls": 0,
         "card_rewards": []
       },
@@ -193,7 +193,7 @@
         ]
       },
       "rewards": {
-        "neutral_souls": 14,
+        "neutral_souls": 11,
         "divine_souls": 0,
         "card_rewards": []
       },
@@ -248,7 +248,7 @@
         "forced_first_player": 1
       },
       "rewards": {
-        "neutral_souls": 14,
+        "neutral_souls": 11,
         "divine_souls": 0,
         "card_rewards": []
       },
@@ -303,7 +303,7 @@
         "forced_first_player": 1
       },
       "rewards": {
-        "neutral_souls": 14,
+        "neutral_souls": 11,
         "divine_souls": 0,
         "card_rewards": []
       },
@@ -358,8 +358,8 @@
         "forced_first_player": 1
       },
       "rewards": {
-        "neutral_souls": 10,
-        "divine_souls": 18,
+        "neutral_souls": 8,
+        "divine_souls": 36,
         "card_rewards": []
       },
       "visual": {
@@ -413,8 +413,8 @@
         "forced_first_player": 1
       },
       "rewards": {
-        "neutral_souls": 10,
-        "divine_souls": 18,
+        "neutral_souls": 8,
+        "divine_souls": 36,
         "card_rewards": []
       },
       "visual": {
@@ -468,8 +468,8 @@
         "forced_first_player": 1
       },
       "rewards": {
-        "neutral_souls": 10,
-        "divine_souls": 18,
+        "neutral_souls": 8,
+        "divine_souls": 36,
         "card_rewards": []
       },
       "visual": {
@@ -523,8 +523,8 @@
         "forced_first_player": 1
       },
       "rewards": {
-        "neutral_souls": 10,
-        "divine_souls": 18,
+        "neutral_souls": 8,
+        "divine_souls": 36,
         "card_rewards": []
       },
       "visual": {
@@ -578,8 +578,8 @@
         "forced_first_player": 1
       },
       "rewards": {
-        "neutral_souls": 10,
-        "divine_souls": 18,
+        "neutral_souls": 8,
+        "divine_souls": 36,
         "card_rewards": []
       },
       "visual": {
@@ -633,8 +633,8 @@
         "forced_first_player": 1
       },
       "rewards": {
-        "neutral_souls": 10,
-        "divine_souls": 18,
+        "neutral_souls": 8,
+        "divine_souls": 36,
         "card_rewards": []
       },
       "visual": {
@@ -687,8 +687,8 @@
         "legacy_opponent_id": "bot_veskar_n2_facile"
       },
       "rewards": {
-        "neutral_souls": 11,
-        "divine_souls": 17,
+        "neutral_souls": 9,
+        "divine_souls": 34,
         "card_rewards": []
       },
       "visual": {
@@ -741,8 +741,8 @@
         "legacy_opponent_id": "bot_nerava_n2_facile"
       },
       "rewards": {
-        "neutral_souls": 11,
-        "divine_souls": 17,
+        "neutral_souls": 9,
+        "divine_souls": 34,
         "card_rewards": []
       },
       "visual": {
@@ -795,8 +795,8 @@
         "legacy_opponent_id": "bot_kharun_n2_facile"
       },
       "rewards": {
-        "neutral_souls": 10,
-        "divine_souls": 16,
+        "neutral_souls": 8,
+        "divine_souls": 32,
         "card_rewards": []
       },
       "visual": {
@@ -849,8 +849,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 19,
-        "divine_souls": 29,
+        "neutral_souls": 15,
+        "divine_souls": 58,
         "card_rewards": []
       },
       "visual": {
@@ -903,8 +903,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 11,
-        "divine_souls": 17,
+        "neutral_souls": 9,
+        "divine_souls": 34,
         "card_rewards": []
       },
       "visual": {
@@ -957,8 +957,8 @@
         "legacy_opponent_id": "bot_ilyr_n2_facile"
       },
       "rewards": {
-        "neutral_souls": 11,
-        "divine_souls": 17,
+        "neutral_souls": 9,
+        "divine_souls": 34,
         "card_rewards": []
       },
       "visual": {
@@ -1011,8 +1011,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 11,
-        "divine_souls": 17,
+        "neutral_souls": 9,
+        "divine_souls": 34,
         "card_rewards": []
       },
       "visual": {
@@ -1065,8 +1065,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 11,
-        "divine_souls": 17,
+        "neutral_souls": 9,
+        "divine_souls": 34,
         "card_rewards": []
       },
       "visual": {
@@ -1119,8 +1119,8 @@
         "legacy_opponent_id": "bot_sylkha_n34_moyen"
       },
       "rewards": {
-        "neutral_souls": 11,
-        "divine_souls": 17,
+        "neutral_souls": 9,
+        "divine_souls": 34,
         "card_rewards": []
       },
       "visual": {
@@ -1173,8 +1173,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 12,
-        "divine_souls": 18,
+        "neutral_souls": 10,
+        "divine_souls": 36,
         "card_rewards": []
       },
       "visual": {
@@ -1227,8 +1227,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 11,
-        "divine_souls": 17,
+        "neutral_souls": 9,
+        "divine_souls": 34,
         "card_rewards": []
       },
       "visual": {
@@ -1281,8 +1281,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 19,
-        "divine_souls": 29,
+        "neutral_souls": 15,
+        "divine_souls": 58,
         "card_rewards": []
       },
       "visual": {
@@ -1335,8 +1335,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 15,
-        "divine_souls": 23,
+        "neutral_souls": 12,
+        "divine_souls": 46,
         "card_rewards": []
       },
       "visual": {
@@ -1389,8 +1389,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 15,
-        "divine_souls": 23,
+        "neutral_souls": 12,
+        "divine_souls": 46,
         "card_rewards": []
       },
       "visual": {
@@ -1434,8 +1434,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 15,
-        "divine_souls": 23,
+        "neutral_souls": 12,
+        "divine_souls": 46,
         "card_rewards": []
       },
       "visual": {
@@ -1488,8 +1488,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 15,
-        "divine_souls": 23,
+        "neutral_souls": 12,
+        "divine_souls": 46,
         "card_rewards": []
       },
       "visual": {
@@ -1542,7 +1542,7 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 38,
+        "neutral_souls": 30,
         "divine_souls": 0,
         "card_rewards": []
       },
@@ -1596,7 +1596,7 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 40,
+        "neutral_souls": 32,
         "divine_souls": 0,
         "card_rewards": []
       },
@@ -1650,8 +1650,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 16,
-        "divine_souls": 24,
+        "neutral_souls": 13,
+        "divine_souls": 48,
         "card_rewards": []
       },
       "visual": {
@@ -1704,8 +1704,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 16,
-        "divine_souls": 24,
+        "neutral_souls": 13,
+        "divine_souls": 48,
         "card_rewards": []
       },
       "visual": {
@@ -1758,8 +1758,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 16,
-        "divine_souls": 24,
+        "neutral_souls": 13,
+        "divine_souls": 48,
         "card_rewards": []
       },
       "visual": {
@@ -1803,8 +1803,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 27,
-        "divine_souls": 40,
+        "neutral_souls": 22,
+        "divine_souls": 80,
         "card_rewards": []
       },
       "visual": {
@@ -1857,8 +1857,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 15,
-        "divine_souls": 23,
+        "neutral_souls": 12,
+        "divine_souls": 46,
         "card_rewards": []
       },
       "visual": {
@@ -1911,8 +1911,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 15,
-        "divine_souls": 23,
+        "neutral_souls": 12,
+        "divine_souls": 46,
         "card_rewards": []
       },
       "visual": {
@@ -1965,8 +1965,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 16,
-        "divine_souls": 24,
+        "neutral_souls": 13,
+        "divine_souls": 48,
         "card_rewards": []
       },
       "visual": {
@@ -2019,8 +2019,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 27,
-        "divine_souls": 40,
+        "neutral_souls": 22,
+        "divine_souls": 80,
         "card_rewards": []
       },
       "visual": {
@@ -2073,8 +2073,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 16,
-        "divine_souls": 24,
+        "neutral_souls": 13,
+        "divine_souls": 48,
         "card_rewards": []
       },
       "visual": {
@@ -2127,7 +2127,7 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 40,
+        "neutral_souls": 32,
         "divine_souls": 0,
         "card_rewards": []
       },
@@ -2181,7 +2181,7 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 40,
+        "neutral_souls": 32,
         "divine_souls": 0,
         "card_rewards": []
       },
@@ -2235,8 +2235,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 16,
-        "divine_souls": 24,
+        "neutral_souls": 13,
+        "divine_souls": 48,
         "card_rewards": []
       },
       "visual": {
@@ -2289,8 +2289,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 16,
-        "divine_souls": 24,
+        "neutral_souls": 13,
+        "divine_souls": 48,
         "card_rewards": []
       },
       "visual": {
@@ -2343,8 +2343,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 26,
-        "divine_souls": 38,
+        "neutral_souls": 21,
+        "divine_souls": 76,
         "card_rewards": []
       },
       "visual": {
@@ -2397,8 +2397,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 20,
-        "divine_souls": 32,
+        "neutral_souls": 16,
+        "divine_souls": 64,
         "card_rewards": []
       },
       "visual": {
@@ -2451,8 +2451,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 20,
-        "divine_souls": 32,
+        "neutral_souls": 16,
+        "divine_souls": 64,
         "card_rewards": []
       },
       "visual": {
@@ -2505,8 +2505,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 20,
-        "divine_souls": 32,
+        "neutral_souls": 16,
+        "divine_souls": 64,
         "card_rewards": []
       },
       "visual": {
@@ -2550,8 +2550,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 20,
-        "divine_souls": 32,
+        "neutral_souls": 16,
+        "divine_souls": 64,
         "card_rewards": []
       },
       "visual": {
@@ -2604,7 +2604,7 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 52,
+        "neutral_souls": 42,
         "divine_souls": 0,
         "card_rewards": []
       },
@@ -2658,8 +2658,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 20,
-        "divine_souls": 32,
+        "neutral_souls": 16,
+        "divine_souls": 64,
         "card_rewards": []
       },
       "visual": {
@@ -2703,8 +2703,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 20,
-        "divine_souls": 32,
+        "neutral_souls": 16,
+        "divine_souls": 64,
         "card_rewards": []
       },
       "visual": {
@@ -2757,8 +2757,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 20,
-        "divine_souls": 32,
+        "neutral_souls": 16,
+        "divine_souls": 64,
         "card_rewards": []
       },
       "visual": {
@@ -2802,8 +2802,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 21,
-        "divine_souls": 33,
+        "neutral_souls": 17,
+        "divine_souls": 66,
         "card_rewards": []
       },
       "visual": {
@@ -2847,8 +2847,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 34,
-        "divine_souls": 53,
+        "neutral_souls": 27,
+        "divine_souls": 106,
         "card_rewards": []
       },
       "visual": {
@@ -2901,8 +2901,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 21,
-        "divine_souls": 34,
+        "neutral_souls": 17,
+        "divine_souls": 68,
         "card_rewards": []
       },
       "visual": {
@@ -2946,8 +2946,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 21,
-        "divine_souls": 34,
+        "neutral_souls": 17,
+        "divine_souls": 68,
         "card_rewards": []
       },
       "visual": {
@@ -2991,8 +2991,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 21,
-        "divine_souls": 34,
+        "neutral_souls": 17,
+        "divine_souls": 68,
         "card_rewards": []
       },
       "visual": {
@@ -3045,8 +3045,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 21,
-        "divine_souls": 34,
+        "neutral_souls": 17,
+        "divine_souls": 68,
         "card_rewards": []
       },
       "visual": {
@@ -3090,8 +3090,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 37,
-        "divine_souls": 58,
+        "neutral_souls": 30,
+        "divine_souls": 116,
         "card_rewards": []
       },
       "visual": {
@@ -3144,8 +3144,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 22,
-        "divine_souls": 35,
+        "neutral_souls": 18,
+        "divine_souls": 70,
         "card_rewards": []
       },
       "visual": {
@@ -3198,7 +3198,7 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 57,
+        "neutral_souls": 46,
         "divine_souls": 0,
         "card_rewards": []
       },
@@ -3243,8 +3243,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 22,
-        "divine_souls": 35,
+        "neutral_souls": 18,
+        "divine_souls": 70,
         "card_rewards": []
       },
       "visual": {
@@ -3297,8 +3297,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 22,
-        "divine_souls": 35,
+        "neutral_souls": 18,
+        "divine_souls": 70,
         "card_rewards": []
       },
       "visual": {
@@ -3351,8 +3351,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 22,
-        "divine_souls": 35,
+        "neutral_souls": 18,
+        "divine_souls": 70,
         "card_rewards": []
       },
       "visual": {
@@ -3405,7 +3405,7 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 60,
+        "neutral_souls": 48,
         "divine_souls": 0,
         "card_rewards": []
       },
@@ -3459,8 +3459,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 24,
-        "divine_souls": 38,
+        "neutral_souls": 19,
+        "divine_souls": 76,
         "card_rewards": []
       },
       "visual": {
@@ -3504,8 +3504,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 24,
-        "divine_souls": 38,
+        "neutral_souls": 19,
+        "divine_souls": 76,
         "card_rewards": []
       },
       "visual": {
@@ -3558,8 +3558,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 24,
-        "divine_souls": 38,
+        "neutral_souls": 19,
+        "divine_souls": 76,
         "card_rewards": []
       },
       "visual": {
@@ -3613,7 +3613,7 @@
         "generator_min_power_cards": {}
       },
       "rewards": {
-        "neutral_souls": 62,
+        "neutral_souls": 50,
         "divine_souls": 0,
         "card_rewards": []
       },
@@ -3658,8 +3658,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 24,
-        "divine_souls": 38,
+        "neutral_souls": 19,
+        "divine_souls": 76,
         "card_rewards": []
       },
       "visual": {
@@ -3712,7 +3712,7 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 62,
+        "neutral_souls": 50,
         "divine_souls": 0,
         "card_rewards": []
       },
@@ -3766,8 +3766,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 24,
-        "divine_souls": 38,
+        "neutral_souls": 19,
+        "divine_souls": 76,
         "card_rewards": []
       },
       "visual": {
@@ -3820,8 +3820,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 24,
-        "divine_souls": 38,
+        "neutral_souls": 19,
+        "divine_souls": 76,
         "card_rewards": []
       },
       "visual": {
@@ -3865,8 +3865,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 38,
-        "divine_souls": 61,
+        "neutral_souls": 30,
+        "divine_souls": 122,
         "card_rewards": []
       },
       "visual": {
@@ -3919,8 +3919,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 27,
-        "divine_souls": 43,
+        "neutral_souls": 22,
+        "divine_souls": 86,
         "card_rewards": []
       },
       "visual": {
@@ -3964,8 +3964,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 27,
-        "divine_souls": 43,
+        "neutral_souls": 22,
+        "divine_souls": 86,
         "card_rewards": []
       },
       "visual": {
@@ -4018,8 +4018,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 27,
-        "divine_souls": 43,
+        "neutral_souls": 22,
+        "divine_souls": 86,
         "card_rewards": []
       },
       "visual": {
@@ -4063,8 +4063,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 27,
-        "divine_souls": 43,
+        "neutral_souls": 22,
+        "divine_souls": 86,
         "card_rewards": []
       },
       "visual": {
@@ -4117,8 +4117,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 27,
-        "divine_souls": 43,
+        "neutral_souls": 22,
+        "divine_souls": 86,
         "card_rewards": []
       },
       "visual": {
@@ -4172,7 +4172,7 @@
         "generator_min_power_cards": {}
       },
       "rewards": {
-        "neutral_souls": 70,
+        "neutral_souls": 56,
         "divine_souls": 0,
         "card_rewards": []
       },
@@ -4226,7 +4226,7 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 70,
+        "neutral_souls": 56,
         "divine_souls": 0,
         "card_rewards": []
       },
@@ -4271,8 +4271,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 28,
-        "divine_souls": 44,
+        "neutral_souls": 22,
+        "divine_souls": 88,
         "card_rewards": []
       },
       "visual": {
@@ -4316,8 +4316,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 28,
-        "divine_souls": 44,
+        "neutral_souls": 22,
+        "divine_souls": 88,
         "card_rewards": []
       },
       "visual": {
@@ -4370,8 +4370,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 28,
-        "divine_souls": 44,
+        "neutral_souls": 22,
+        "divine_souls": 88,
         "card_rewards": []
       },
       "visual": {
@@ -4424,7 +4424,7 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 76,
+        "neutral_souls": 61,
         "divine_souls": 0,
         "card_rewards": []
       },
@@ -4469,8 +4469,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 29,
-        "divine_souls": 47,
+        "neutral_souls": 23,
+        "divine_souls": 94,
         "card_rewards": []
       },
       "visual": {
@@ -4523,8 +4523,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 29,
-        "divine_souls": 47,
+        "neutral_souls": 23,
+        "divine_souls": 94,
         "card_rewards": []
       },
       "visual": {
@@ -4577,8 +4577,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 29,
-        "divine_souls": 47,
+        "neutral_souls": 23,
+        "divine_souls": 94,
         "card_rewards": []
       },
       "visual": {
@@ -4631,8 +4631,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 48,
-        "divine_souls": 77,
+        "neutral_souls": 38,
+        "divine_souls": 154,
         "card_rewards": []
       },
       "visual": {
@@ -4676,8 +4676,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 48,
-        "divine_souls": 77,
+        "neutral_souls": 38,
+        "divine_souls": 154,
         "card_rewards": []
       },
       "visual": {
@@ -4730,8 +4730,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 29,
-        "divine_souls": 47,
+        "neutral_souls": 23,
+        "divine_souls": 94,
         "card_rewards": []
       },
       "visual": {
@@ -4775,8 +4775,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 29,
-        "divine_souls": 47,
+        "neutral_souls": 23,
+        "divine_souls": 94,
         "card_rewards": []
       },
       "visual": {
@@ -4820,8 +4820,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 30,
-        "divine_souls": 48,
+        "neutral_souls": 24,
+        "divine_souls": 96,
         "card_rewards": []
       },
       "visual": {
@@ -4874,8 +4874,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 30,
-        "divine_souls": 48,
+        "neutral_souls": 24,
+        "divine_souls": 96,
         "card_rewards": []
       },
       "visual": {
@@ -4928,8 +4928,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 32,
-        "divine_souls": 51,
+        "neutral_souls": 26,
+        "divine_souls": 102,
         "card_rewards": []
       },
       "visual": {
@@ -4982,8 +4982,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 33,
-        "divine_souls": 52,
+        "neutral_souls": 26,
+        "divine_souls": 104,
         "card_rewards": []
       },
       "visual": {
@@ -5036,8 +5036,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 33,
-        "divine_souls": 52,
+        "neutral_souls": 26,
+        "divine_souls": 104,
         "card_rewards": []
       },
       "visual": {
@@ -5091,7 +5091,7 @@
         "generator_min_power_cards": {}
       },
       "rewards": {
-        "neutral_souls": 85,
+        "neutral_souls": 68,
         "divine_souls": 0,
         "card_rewards": []
       },
@@ -5145,8 +5145,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 33,
-        "divine_souls": 52,
+        "neutral_souls": 26,
+        "divine_souls": 104,
         "card_rewards": []
       },
       "visual": {
@@ -5200,7 +5200,7 @@
         "generator_min_power_cards": {}
       },
       "rewards": {
-        "neutral_souls": 85,
+        "neutral_souls": 68,
         "divine_souls": 0,
         "card_rewards": []
       },
@@ -5254,8 +5254,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 33,
-        "divine_souls": 52,
+        "neutral_souls": 26,
+        "divine_souls": 104,
         "card_rewards": []
       },
       "visual": {
@@ -5299,8 +5299,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 33,
-        "divine_souls": 52,
+        "neutral_souls": 26,
+        "divine_souls": 104,
         "card_rewards": []
       },
       "visual": {
@@ -5344,8 +5344,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 53,
-        "divine_souls": 83,
+        "neutral_souls": 42,
+        "divine_souls": 166,
         "card_rewards": []
       },
       "visual": {
@@ -5389,8 +5389,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 54,
-        "divine_souls": 85,
+        "neutral_souls": 43,
+        "divine_souls": 170,
         "card_rewards": []
       },
       "visual": {
@@ -5443,8 +5443,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 33,
-        "divine_souls": 52,
+        "neutral_souls": 26,
+        "divine_souls": 104,
         "card_rewards": []
       },
       "visual": {
@@ -5488,8 +5488,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 33,
-        "divine_souls": 52,
+        "neutral_souls": 26,
+        "divine_souls": 104,
         "card_rewards": []
       },
       "visual": {
@@ -5533,8 +5533,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 33,
-        "divine_souls": 52,
+        "neutral_souls": 26,
+        "divine_souls": 104,
         "card_rewards": []
       },
       "visual": {
@@ -5587,7 +5587,7 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 85,
+        "neutral_souls": 68,
         "divine_souls": 0,
         "card_rewards": []
       },
@@ -5632,8 +5632,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 33,
-        "divine_souls": 52,
+        "neutral_souls": 26,
+        "divine_souls": 104,
         "card_rewards": []
       },
       "visual": {
@@ -5686,7 +5686,7 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 85,
+        "neutral_souls": 68,
         "divine_souls": 0,
         "card_rewards": []
       },
@@ -5731,8 +5731,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 33,
-        "divine_souls": 52,
+        "neutral_souls": 26,
+        "divine_souls": 104,
         "card_rewards": []
       },
       "visual": {
@@ -5785,8 +5785,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 33,
-        "divine_souls": 52,
+        "neutral_souls": 26,
+        "divine_souls": 104,
         "card_rewards": []
       },
       "visual": {
@@ -5839,8 +5839,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 54,
-        "divine_souls": 85,
+        "neutral_souls": 43,
+        "divine_souls": 170,
         "card_rewards": []
       },
       "visual": {
@@ -5893,7 +5893,7 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 85,
+        "neutral_souls": 68,
         "divine_souls": 0,
         "card_rewards": []
       },
@@ -5947,7 +5947,7 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 92,
+        "neutral_souls": 74,
         "divine_souls": 0,
         "card_rewards": []
       },
@@ -6001,8 +6001,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 36,
-        "divine_souls": 56,
+        "neutral_souls": 29,
+        "divine_souls": 112,
         "card_rewards": []
       },
       "visual": {
@@ -6046,8 +6046,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 36,
-        "divine_souls": 56,
+        "neutral_souls": 29,
+        "divine_souls": 112,
         "card_rewards": []
       },
       "visual": {
@@ -6100,8 +6100,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 36,
-        "divine_souls": 56,
+        "neutral_souls": 29,
+        "divine_souls": 112,
         "card_rewards": []
       },
       "visual": {
@@ -6145,8 +6145,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 36,
-        "divine_souls": 56,
+        "neutral_souls": 29,
+        "divine_souls": 112,
         "card_rewards": []
       },
       "visual": {
@@ -6190,8 +6190,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 36,
-        "divine_souls": 56,
+        "neutral_souls": 29,
+        "divine_souls": 112,
         "card_rewards": []
       },
       "visual": {
@@ -6245,7 +6245,7 @@
         "generator_min_power_cards": {}
       },
       "rewards": {
-        "neutral_souls": 92,
+        "neutral_souls": 74,
         "divine_souls": 0,
         "card_rewards": []
       },
@@ -6290,8 +6290,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 36,
-        "divine_souls": 56,
+        "neutral_souls": 29,
+        "divine_souls": 112,
         "card_rewards": []
       },
       "visual": {
@@ -6345,7 +6345,7 @@
         "generator_min_power_cards": {}
       },
       "rewards": {
-        "neutral_souls": 92,
+        "neutral_souls": 74,
         "divine_souls": 0,
         "card_rewards": []
       },
@@ -6399,8 +6399,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 36,
-        "divine_souls": 56,
+        "neutral_souls": 29,
+        "divine_souls": 112,
         "card_rewards": []
       },
       "visual": {
@@ -6444,8 +6444,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 37,
-        "divine_souls": 57,
+        "neutral_souls": 30,
+        "divine_souls": 114,
         "card_rewards": []
       },
       "visual": {
@@ -6489,8 +6489,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 37,
-        "divine_souls": 57,
+        "neutral_souls": 30,
+        "divine_souls": 114,
         "card_rewards": []
       },
       "visual": {
@@ -6543,8 +6543,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 37,
-        "divine_souls": 57,
+        "neutral_souls": 30,
+        "divine_souls": 114,
         "card_rewards": []
       },
       "visual": {
@@ -6597,8 +6597,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 59,
-        "divine_souls": 91,
+        "neutral_souls": 47,
+        "divine_souls": 182,
         "card_rewards": []
       },
       "visual": {
@@ -6731,9 +6731,13 @@
         ]
       },
       "rewards": {
-        "neutral_souls": 70,
-        "divine_souls": 16,
-        "card_rewards": []
+        "neutral_souls": 56,
+        "divine_souls": 32,
+        "card_rewards": [],
+        "first_victory": {
+          "neutral_souls": 150,
+          "divine_souls": 100
+        }
       },
       "visual": {
         "scale": 1.0
@@ -6785,8 +6789,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 36,
-        "divine_souls": 56,
+        "neutral_souls": 29,
+        "divine_souls": 112,
         "card_rewards": []
       },
       "visual": {
@@ -6839,8 +6843,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 36,
-        "divine_souls": 56,
+        "neutral_souls": 29,
+        "divine_souls": 112,
         "card_rewards": []
       },
       "visual": {
@@ -6893,8 +6897,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 37,
-        "divine_souls": 57,
+        "neutral_souls": 30,
+        "divine_souls": 114,
         "card_rewards": []
       },
       "visual": {
@@ -6947,8 +6951,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 37,
-        "divine_souls": 57,
+        "neutral_souls": 30,
+        "divine_souls": 114,
         "card_rewards": []
       },
       "visual": {
@@ -7001,8 +7005,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 37,
-        "divine_souls": 57,
+        "neutral_souls": 30,
+        "divine_souls": 114,
         "card_rewards": []
       },
       "visual": {
@@ -7055,8 +7059,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 33,
-        "divine_souls": 52,
+        "neutral_souls": 26,
+        "divine_souls": 104,
         "card_rewards": []
       },
       "visual": {
@@ -7109,8 +7113,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 33,
-        "divine_souls": 52,
+        "neutral_souls": 26,
+        "divine_souls": 104,
         "card_rewards": []
       },
       "visual": {
@@ -7163,8 +7167,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 33,
-        "divine_souls": 52,
+        "neutral_souls": 26,
+        "divine_souls": 104,
         "card_rewards": []
       },
       "visual": {
@@ -7217,8 +7221,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 34,
-        "divine_souls": 53,
+        "neutral_souls": 27,
+        "divine_souls": 106,
         "card_rewards": []
       },
       "visual": {
@@ -7262,8 +7266,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 33,
-        "divine_souls": 52,
+        "neutral_souls": 26,
+        "divine_souls": 104,
         "card_rewards": []
       },
       "visual": {
@@ -7307,8 +7311,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 33,
-        "divine_souls": 52,
+        "neutral_souls": 26,
+        "divine_souls": 104,
         "card_rewards": []
       },
       "visual": {
@@ -7352,8 +7356,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 33,
-        "divine_souls": 52,
+        "neutral_souls": 26,
+        "divine_souls": 104,
         "card_rewards": []
       },
       "visual": {
@@ -7397,8 +7401,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 33,
-        "divine_souls": 52,
+        "neutral_souls": 26,
+        "divine_souls": 104,
         "card_rewards": []
       },
       "visual": {
@@ -7442,8 +7446,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 30,
-        "divine_souls": 48,
+        "neutral_souls": 24,
+        "divine_souls": 96,
         "card_rewards": []
       },
       "visual": {
@@ -7487,8 +7491,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 30,
-        "divine_souls": 48,
+        "neutral_souls": 24,
+        "divine_souls": 96,
         "card_rewards": []
       },
       "visual": {
@@ -7532,8 +7536,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 30,
-        "divine_souls": 48,
+        "neutral_souls": 24,
+        "divine_souls": 96,
         "card_rewards": []
       },
       "visual": {
@@ -7577,8 +7581,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 30,
-        "divine_souls": 48,
+        "neutral_souls": 24,
+        "divine_souls": 96,
         "card_rewards": []
       },
       "visual": {
@@ -7622,8 +7626,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 30,
-        "divine_souls": 48,
+        "neutral_souls": 24,
+        "divine_souls": 96,
         "card_rewards": []
       },
       "visual": {
@@ -7667,8 +7671,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 30,
-        "divine_souls": 48,
+        "neutral_souls": 24,
+        "divine_souls": 96,
         "card_rewards": []
       },
       "visual": {
@@ -7712,8 +7716,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 30,
-        "divine_souls": 48,
+        "neutral_souls": 24,
+        "divine_souls": 96,
         "card_rewards": []
       },
       "visual": {
@@ -7757,8 +7761,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 30,
-        "divine_souls": 48,
+        "neutral_souls": 24,
+        "divine_souls": 96,
         "card_rewards": []
       },
       "visual": {
@@ -7802,8 +7806,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 22,
-        "divine_souls": 35,
+        "neutral_souls": 18,
+        "divine_souls": 70,
         "card_rewards": []
       },
       "visual": {
@@ -7847,8 +7851,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 22,
-        "divine_souls": 35,
+        "neutral_souls": 18,
+        "divine_souls": 70,
         "card_rewards": []
       },
       "visual": {
@@ -7892,8 +7896,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 23,
-        "divine_souls": 36,
+        "neutral_souls": 18,
+        "divine_souls": 72,
         "card_rewards": []
       },
       "visual": {
@@ -7937,8 +7941,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 21,
-        "divine_souls": 33,
+        "neutral_souls": 17,
+        "divine_souls": 66,
         "card_rewards": []
       },
       "visual": {
@@ -7982,8 +7986,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 21,
-        "divine_souls": 33,
+        "neutral_souls": 17,
+        "divine_souls": 66,
         "card_rewards": []
       },
       "visual": {
@@ -8027,8 +8031,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 21,
-        "divine_souls": 33,
+        "neutral_souls": 17,
+        "divine_souls": 66,
         "card_rewards": []
       },
       "visual": {
@@ -8081,8 +8085,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 17,
-        "divine_souls": 25,
+        "neutral_souls": 14,
+        "divine_souls": 50,
         "card_rewards": []
       },
       "visual": {
@@ -8135,8 +8139,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 17,
-        "divine_souls": 25,
+        "neutral_souls": 14,
+        "divine_souls": 50,
         "card_rewards": []
       },
       "visual": {
@@ -8189,8 +8193,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 17,
-        "divine_souls": 25,
+        "neutral_souls": 14,
+        "divine_souls": 50,
         "card_rewards": []
       },
       "visual": {
@@ -8234,8 +8238,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 16,
-        "divine_souls": 24,
+        "neutral_souls": 13,
+        "divine_souls": 48,
         "card_rewards": []
       },
       "visual": {
@@ -8279,8 +8283,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 17,
-        "divine_souls": 25,
+        "neutral_souls": 14,
+        "divine_souls": 50,
         "card_rewards": []
       },
       "visual": {
@@ -8333,8 +8337,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 12,
-        "divine_souls": 18,
+        "neutral_souls": 10,
+        "divine_souls": 36,
         "card_rewards": []
       },
       "visual": {
@@ -8387,8 +8391,8 @@
         "legacy_opponent_id": ""
       },
       "rewards": {
-        "neutral_souls": 12,
-        "divine_souls": 18,
+        "neutral_souls": 10,
+        "divine_souls": 36,
         "card_rewards": []
       },
       "visual": {
@@ -8435,8 +8439,8 @@
         }
       },
       "rewards": {
-        "neutral_souls": 28,
-        "divine_souls": 44,
+        "neutral_souls": 22,
+        "divine_souls": 88,
         "card_rewards": []
       },
       "visual": {
@@ -8483,8 +8487,8 @@
         }
       },
       "rewards": {
-        "neutral_souls": 28,
-        "divine_souls": 44,
+        "neutral_souls": 22,
+        "divine_souls": 88,
         "card_rewards": []
       },
       "visual": {
@@ -8532,8 +8536,8 @@
         }
       },
       "rewards": {
-        "neutral_souls": 28,
-        "divine_souls": 44,
+        "neutral_souls": 22,
+        "divine_souls": 88,
         "card_rewards": []
       },
       "visual": {

@@ -9,6 +9,7 @@ const StateModel := preload("res://scripts/domain/quests/QuestState.gd")
 const Rules := preload("res://scripts/domain/quests/QuestRules.gd")
 const DrawModel := preload("res://scripts/domain/quests/QuestDraw.gd")
 const Service := preload("res://scripts/application/quests/QuestService.gd")
+const Events := preload("res://scripts/domain/quests/QuestEventRules.gd")
 const QuestScene := preload("res://scenes/menus/Quests.tscn")
 const BottomNavScene := preload("res://scenes/ui/BottomNav.tscn")
 const InventoryModel := preload("res://scripts/domain/economy/PlayerInventory.gd")
@@ -23,6 +24,7 @@ const CAMPAIGN_PATH := "user://quest_gate_checks.json"
 
 func run() -> void:
 	var fixture := Fixture.new(Codec.starter_profile())
+	_test_progressive_visibility()
 	_prepare_unlocked_content()
 	_test_calendar()
 	_test_configuration()
@@ -30,6 +32,8 @@ func run() -> void:
 	_test_tiers()
 	_test_state_round_trip()
 	_test_save_format()
+	_test_economy_migration()
+	await _test_grouped_quests()
 	_test_daily()
 	_test_recurring_daily_rewards()
 	_test_claim()
@@ -39,11 +43,33 @@ func run() -> void:
 	_test_card_tiers()
 	_test_badge_projection()
 	await _test_daily_screen_clock()
+	_test_solo_budget()
 	CampaignContext.reset_for_tests()
 	for suffix in ["", ".tmp", ".unreadable"]:
 		if FileAccess.file_exists(CAMPAIGN_PATH + suffix):
 			DirAccess.remove_absolute(CAMPAIGN_PATH + suffix)
 	fixture.restore()
+
+
+func _test_progressive_visibility() -> void:
+	var graph := CampaignGraphModel.build(CampaignContent.read()["definition"])
+	var progress := CampaignProgressModel.new()
+	CampaignContext.set_service_for_tests(CampaignServiceModel.new(
+		graph, progress, CampaignStoreModel.new(CAMPAIGN_PATH), []))
+	var service := Service.new()
+	var initial: Array = service.view()["unique"]
+	_check(initial.size() == 6, "le journal débute avec six objectifs permanents visibles")
+	service.record_event("campaign_result", {"winner": GameState.PLAYER_HUMAN, "boss": true})
+	_check(not service.claim("boss_cards")["ok"], "les récompenses épiques attendent le bon laboratoire")
+	progress.mark_completed("r04_gate")
+	CampaignContext.set_service_for_tests(CampaignServiceModel.new(
+		graph, progress, CampaignStoreModel.new(CAMPAIGN_PATH), []))
+	var visible := {}
+	for item in service.view()["unique"]:
+		visible[item["id"]] = item["value"]
+	_check(visible.get("boss_cards") == 1 and not visible.has("n4_cards") and not visible.has("series_cards"),
+		"le premier palier conserve les victoires précédentes et masque encore la finale et les N4")
+	PlayerData._apply_profile(Codec.starter_profile())
 
 
 func _prepare_unlocked_content() -> void:
@@ -70,6 +96,7 @@ func _test_calendar() -> void:
 
 func _test_configuration() -> void:
 	var config := Config.get_config()
+	_check(Config.uniques().size() == 22, "quêtes : 22 objectifs permanents hors secrets")
 	_check(Config.problems(config).is_empty(),
 		"quêtes : le catalogue livré est cohérent (métriques, paliers, récompenses)")
 	_check(Config.daily_count() == 3 and Config.dailies().size() >= 8,
@@ -158,6 +185,72 @@ func _test_save_format() -> void:
 		"quêtes : un profil antérieur se charge avec un état vide, sans erreur")
 
 
+func _test_economy_migration() -> void:
+	var raw := Codec.starter_profile()
+	raw["save_version"] = 15
+	raw["inventory"]["applied_transactions"] = {"campaign:6:init_veskar:first": true,
+		"campaign:6:final_01:first": true, "quest:fever_peak:0": true}
+	raw["quests"] = {"claimed": {"trophy_wall": 1, "family_nerava": 1, "campaign_nodes": 1},
+		"counters": {"mode_wins_mirror": 2}, "daily": {"ids": ["daily_pvp"]}}
+	var profile := Codec.decode(raw)
+	var inventory := InventoryModel.from_dict(profile["inventory"])
+	var state := StateModel.from_dict(profile["quests"])
+	_check(inventory.balance("veskar") == 18 + 84 + 100 + 60
+		and inventory.balance("nerava") == 84 + 48 + 100 + 60
+		and inventory.balance("neutral") == 80, "v16 : seul le supplément des gains prouvés est crédité")
+	_check(state.claimed_tier("fever_peak", false) == 2 and state.claimed_tier("trophy_wall", false) == 2
+		and state.claimed_tier("family_sets:nerava", false) == 1
+		and state.counter("mode_wins_mirror", false) == 2 and state.daily_ids == ["daily_pvp"],
+		"v16 : les cartes déplacées et les anciennes familles ne sont pas redistribuées")
+	_check(Codec.decode(profile) == profile and raw["quests"]["claimed"]["trophy_wall"] == 1,
+		"v16 : rechargement idempotent sans modification de la source")
+
+
+func _test_grouped_quests() -> void:
+	PlayerData._apply_profile(Codec.starter_profile())
+	var service := Service.new()
+	var state := StateModel.new()
+	state.bump("mode_wins_random", 3, false)
+	state.bump("mode_wins_draft", 1, false)
+	var inventory := InventoryModel.from_dict(PlayerData.inventory_dict())
+	for family in ["sylkha", "enigma"]:
+		inventory.unlock_god(family)
+	for id in MonsterLoader.lineage_ids():
+		if InventoryModel.affinity_of(id) in ["sylkha", "enigma"]:
+			inventory.discover(id)
+	PlayerData.commit_economy(inventory, null, state.to_dict())
+	_check(not service.claim("special_modes")["ok"], "les victoires répétées ne remplacent pas le Miroir")
+	service.record_event("campaign_result", {"winner": GameState.PLAYER_HUMAN, "mode": "mirror"})
+	var view := service.view()
+	var families := {}
+	var modes := {}
+	for item in view["unique"]:
+		if item.has("families"):
+			families = item
+		if item.has("modes"):
+			modes = item
+	_check(families["claimable_tiers"] == 2 and modes["value"] == 3
+		and service.badge()["claimable"] == view["claimable"], "une bannière par groupe, un reçu par famille")
+	_check(service.claim("special_modes")["ok"] and not service.claim("special_modes")["ok"],
+		"trois modes différents donnent une seule prime")
+	var index: int = families["tier_index"]
+	_check(service.claim("family_sets", index)["ok"] and not service.claim("family_sets", index)["ok"]
+		and service.claim("family_sets")["ok"] and not service.claim("family_sets")["ok"]
+		and PlayerData.souls("sylkha") == 160 and PlayerData.souls("enigma") == 160
+		and PlayerData.souls("veskar") == 80, "les familles se récoltent hors ordre sans double clic")
+	var page := QuestScene.instantiate()
+	add_child(page)
+	await get_tree().process_frame
+	var closed: int = page.unique_list.get_child_count()
+	page.unique_list.get_node("ToggleFinished").pressed.emit()
+	await get_tree().process_frame
+	_check(page.unique_list.get_child_count() == closed + 1 and page.unique_list.size.x <= page.scroll.size.x,
+		"le journal replie les quêtes terminées et tient dans la largeur de la page")
+	page.queue_free()
+	await get_tree().process_frame
+	PlayerData._apply_profile(Codec.starter_profile())
+
+
 func _test_daily() -> void:
 	var service := Service.new()
 	PlayerData.commit_economy(InventoryModel.from_dict(PlayerData.inventory_dict()),
@@ -190,15 +283,16 @@ func _test_claim() -> void:
 	PlayerData._apply_profile(Codec.starter_profile())
 	var state := StateModel.from_dict({})
 	state.day_index = Calendar.today()
-	state.bump("upgrades", 1, false)
-	PlayerData.commit_economy(InventoryModel.from_dict(PlayerData.inventory_dict()),
-		null, state.to_dict())
+	var inventory := InventoryModel.from_dict(PlayerData.inventory_dict())
+	for id in inventory.cards.keys():
+		inventory.set_level(id, 2)
+	PlayerData.commit_economy(inventory, null, state.to_dict())
 	var service := Service.new()
 	var souls_before := PlayerData.souls()
-	var first := service.claim("upgrades")
+	var first := service.claim("n2_cards", 0)
 	_check(bool(first.get("ok", false)) and PlayerData.souls() == souls_before + 100,
 		"quêtes : réclamer un palier verse exactement sa récompense")
-	var again := service.claim("upgrades")
+	var again := service.claim("n2_cards", 0)
 	_check(not bool(again.get("ok", false)) and PlayerData.souls() == souls_before + 100,
 		"quêtes : un second clic ne paie jamais deux fois")
 	var missing := service.claim("n2_cards")
@@ -206,7 +300,7 @@ func _test_claim() -> void:
 		"quêtes : un palier non atteint ne peut pas être réclamé")
 	var entry := {}
 	for candidate in service.view().get("unique", []):
-		if str(candidate.get("id", "")) == "upgrades":
+		if str(candidate.get("id", "")) == "n2_cards":
 			entry = candidate
 	_check(int(entry.get("tier_index", -1)) == 1 and not bool(entry.get("claimable", true)),
 		"quêtes : le palier réclamé laisse la place au suivant sans double paiement")
@@ -344,7 +438,7 @@ func _test_sorting() -> void:
 	PlayerData._apply_profile(Codec.starter_profile())
 	var state := StateModel.from_dict({})
 	state.day_index = Calendar.today()
-	state.bump("upgrades", 10, false)
+	state.bump("perfect_rounds", 1, false)
 	PlayerData.commit_economy(InventoryModel.from_dict(PlayerData.inventory_dict()),
 		null, state.to_dict())
 	var unique: Array = Service.new().view().get("unique", [])
@@ -443,3 +537,67 @@ func _test_badge_outside_quests(day: int) -> void:
 	_check(nav._badge_day == day and int(PlayerData.quests_dict()["day_index"]) == day,
 		"quêtes : la pastille se met à jour au retour sur un autre menu")
 	menu.queue_free()
+
+
+## Une première victoire par niveau, sans créditer les tirages divins variables.
+## Le joueur atteint les objectifs de combat solo mais ne récolte ni PvP ni quotidienne.
+func _test_solo_budget() -> void:
+	var graph := CampaignContext.get_service().graph()
+	var progress := CampaignProgressModel.new()
+	var state := StateModel.new()
+	var starter := Codec.starter_profile()
+	var inventory := InventoryModel.from_dict(starter["inventory"])
+	var campaign := CampaignContext.get_service()
+	for node in graph.nodes():
+		progress.mark_completed(node.id)
+		var god: String = node.fixed_god_id()
+		if god.is_empty():
+			god = node.generator_god_id()
+		var grant := CampaignRewardService.prepare_victory(inventory.to_dict(), null,
+			campaign, node.id, true, 1, god)
+		inventory = grant["inventory"]
+		var increments := Events.increments("campaign_result", {
+			"winner": GameState.PLAYER_HUMAN, "mode": node.game_mode(),
+			"boss": node.is_boss() or node.is_mini_boss(), "series_complete": true,
+			"series": CampaignNode.FORMAT_MARATHON if node.is_marathon() else node.series_format(),
+			"score_local": 16, "score_opponent": 0})
+		for metric in increments:
+			state.bump(metric, increments[metric], false)
+	CampaignContext.set_service_for_tests(CampaignServiceModel.new(
+		graph, progress, CampaignStoreModel.new(CAMPAIGN_PATH), []))
+	starter["stats"]["best_streak"] = 8
+	starter["stats"]["total_captures"] = 1200
+	starter["inventory"] = inventory.to_dict()
+	starter["quests"] = state.to_dict()
+	PlayerData._apply_profile(starter)
+	var lab := EconomyService.new()
+	var journal := Service.new()
+	for god in MonsterLoader.get_all_gods():
+		_check(lab.open_section(god["id"])["ok"], "budget : ouverture de " + str(god["id"]))
+	# Alterner achats et récoltes pour détecter les cycles de déblocage.
+	var cards := 0
+	for step in 16:
+		var changed := false
+		for entry in journal.view()["unique"]:
+			if not entry["claimable"]:
+				continue
+			var result := journal.claim(entry["id"], entry["tier_index"])
+			if not result["ok"]:
+				_check(false, "récolte impossible : " + str(entry["id"]))
+				return
+			cards += result["cards"].size()
+			changed = true
+		for id in MonsterLoader.lineage_ids():
+			var level := int(PlayerData.card_entry(id)["unlocked_level"])
+			if level < MonsterLoader.lineage_max_level(id) and lab.improve_card(id, level)["ok"]:
+				changed = true
+		if not changed:
+			break
+	var missing := []
+	for id in MonsterLoader.lineage_ids():
+		if int(PlayerData.card_entry(id)["unlocked_level"]) != MonsterLoader.lineage_max_level(id):
+			missing.append(id)
+	_check(cards == 10 and missing.is_empty(), "budget solo : 10 exclusives et collection maximale, manquent %s" % [missing])
+	var balances: Dictionary = PlayerData.inventory_dict()["souls_by_family"]
+	_check(balances == {"neutral": 414, "veskar": 204, "nerava": 215, "kharun": 207,
+		"ilyr": 189, "sylkha": 187, "enigma": 211}, "soldes après tous les achats solo : %s" % [balances])

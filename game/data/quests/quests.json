@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "daily_count": 3,
   "daily": [
     {
@@ -147,479 +147,21 @@
     {
       "id": "tutorial_done",
       "title": "Le serment du Seuil",
-      "description": "Terminer les cinq tutoriels de Pr.Stone.",
+      "description": "Terminer les cinq tutoriels du Pr. Stone.",
       "metric": "tutorial_done",
       "tiers": [
         {
           "threshold": 1,
           "souls_by_family": {
-            "neutral": 24
-          }
-        }
-      ]
-    },
-    {
-      "id": "perfect_round",
-      "title": "Manche parfaite",
-      "description": "Gagner 16 à 0, sur un plateau de 4 × 4 entièrement contrôlé.",
-      "metric": "perfect_rounds",
-      "tiers": [
-        {
-          "threshold": 1,
-          "souls_by_family": {
-            "neutral": 40
-          }
-        }
-      ]
-    },
-    {
-      "id": "n2_cards",
-      "title": "Premières évolutions",
-      "description": "Posséder des lignées au niveau 2 ou plus.",
-      "metric": "n2_owned",
-      "tiers": [
-        {
-          "threshold": 1,
-          "souls_by_family": {
-            "neutral": 60
-          }
-        },
-        {
-          "threshold": 5,
-          "souls_by_family": {
-            "neutral": 150
-          }
-        },
-        {
-          "threshold": 10,
-          "souls_by_family": {
-            "neutral": 240
-          }
-        },
-        {
-          "threshold": 25,
-          "souls_by_family": {
-            "neutral": 240
-          }
-        }
-      ]
-    },
-    {
-      "id": "n3_cards",
-      "title": "Lignées aguerries",
-      "description": "Posséder des lignées au niveau 3 ou plus.",
-      "metric": "n3_owned",
-      "tiers": [
-        {
-          "threshold": 1,
-          "souls_by_family": {
-            "neutral": 150
-          }
-        },
-        {
-          "threshold": 3,
-          "souls_by_family": {
-            "neutral": 240
-          }
-        },
-        {
-          "threshold": 10,
-          "souls_by_family": {
-            "neutral": 240
-          }
-        }
-      ]
-    },
-    {
-      "id": "n4_cards",
-      "title": "Formes ultimes",
-      "description": "Posséder des lignées au niveau 4.",
-      "metric": "n4_owned",
-      "tiers": [
-        {
-          "threshold": 1,
-          "souls_by_family": {
-            "neutral": 16
-          }
-        },
-        {
-          "threshold": 3,
-          "souls_by_family": {
-            "neutral": 32
-          }
-        },
-        {
-          "threshold": 5,
-          "souls_by_family": {
-            "neutral": 48
-          }
-        }
-      ]
-    },
-    {
-      "id": "neutral_set",
-      "title": "Le bestiaire neutre",
-      "description": "Débloquer les 24 lignées neutres.",
-      "metric": "neutral_owned",
-      "tiers": [
-        {
-          "threshold": 24,
-          "souls_by_family": {
-            "neutral": 80
-          }
-        }
-      ]
-    },
-    {
-      "id": "aleator_set",
-      "title": "Les Aléators au complet",
-      "description": "Débloquer les douze lignées de Véskar.",
-      "metric": "aleator_owned",
-      "tiers": [
-        {
-          "threshold": 12,
-          "souls_by_family": {
-            "veskar": 32
-          }
-        }
-      ]
-    },
-    {
-      "id": "family_nerava",
-      "title": "La fièvre entière",
-      "description": "Débloquer les douze lignées de Nérava.",
-      "metric": "family_owned_nerava",
-      "tiers": [
-        {
-          "threshold": 12,
-          "souls_by_family": {
-            "nerava": 32
-          }
-        }
-      ]
-    },
-    {
-      "id": "family_kharun",
-      "title": "Le rempart complet",
-      "description": "Débloquer les douze lignées de Kharûn.",
-      "metric": "family_owned_kharun",
-      "tiers": [
-        {
-          "threshold": 12,
-          "souls_by_family": {
-            "kharun": 32
-          }
-        }
-      ]
-    },
-    {
-      "id": "family_ilyr",
-      "title": "Tous les regards",
-      "description": "Débloquer les douze lignées d'Ilyr.",
-      "metric": "family_owned_ilyr",
-      "tiers": [
-        {
-          "threshold": 12,
-          "souls_by_family": {
-            "ilyr": 32
-          }
-        }
-      ]
-    },
-    {
-      "id": "family_sylkha",
-      "title": "La ruche entière",
-      "description": "Débloquer les douze lignées de Sylkha.",
-      "metric": "family_owned_sylkha",
-      "tiers": [
-        {
-          "threshold": 12,
-          "souls_by_family": {
-            "sylkha": 32
-          }
-        }
-      ]
-    },
-    {
-      "id": "family_enigma",
-      "title": "L'assimilation achevée",
-      "description": "Débloquer les douze lignées d'Énigma.",
-      "metric": "family_owned_enigma",
-      "tiers": [
-        {
-          "threshold": 12,
-          "souls_by_family": {
-            "enigma": 32
-          }
-        }
-      ]
-    },
-    {
-      "id": "legendary_set",
-      "required_gate": "legendary_cards",
-      "progress_policy": "since_gate",
-      "title": "Les quinze couronnes",
-      "description": "Débloquer les quinze lignées légendaires.",
-      "metric": "legendary_owned",
-      "tiers": [
-        {
-          "threshold": 15,
-          "souls_by_family": {
-            "neutral": 120
-          }
-        }
-      ]
-    },
-    {
-      "id": "campaign_nodes",
-      "title": "La carte s'ouvre",
-      "description": "Terminer des nœuds de la campagne unifiée.",
-      "metric": "campaign_nodes",
-      "tiers": [
-        {
-          "threshold": 10,
-          "souls_by_family": {
             "neutral": 100
           }
-        },
-        {
-          "threshold": 50,
-          "souls_by_family": {
-            "neutral": 240
-          }
-        },
-        {
-          "threshold": 100,
-          "souls_by_family": {
-            "neutral": 240
-          }
-        },
-        {
-          "threshold": 162,
-          "souls_by_family": {
-            "neutral": 24
-          }
-        }
-      ]
-    },
-    {
-      "id": "mode_random",
-      "title": "Maître du hasard",
-      "description": "Gagner une manche en mode Aléatoire.",
-      "metric": "mode_wins_random",
-      "tiers": [
-        {
-          "threshold": 1,
-          "souls_by_family": {
-            "neutral": 24
-          }
-        }
-      ]
-    },
-    {
-      "id": "mode_mirror",
-      "title": "Le miroir brisé",
-      "description": "Gagner une manche en mode Miroir.",
-      "metric": "mode_wins_mirror",
-      "tiers": [
-        {
-          "threshold": 1,
-          "souls_by_family": {
-            "neutral": 24
-          }
-        }
-      ]
-    },
-    {
-      "id": "mode_draft",
-      "title": "Draft sans faute",
-      "description": "Gagner une manche en mode Sélection.",
-      "metric": "mode_wins_draft",
-      "tiers": [
-        {
-          "threshold": 1,
-          "souls_by_family": {
-            "neutral": 24
-          }
-        }
-      ]
-    },
-    {
-      "id": "series_ft2",
-      "title": "Deux manches d'avance",
-      "description": "Remporter une série FT2.",
-      "metric": "series_ft2_wins",
-      "tiers": [
-        {
-          "threshold": 1,
-          "souls_by_family": {
-            "neutral": 32
-          }
-        }
-      ]
-    },
-    {
-      "id": "series_ft3",
-      "title": "Le marathon",
-      "description": "Remporter le marathon du Pr. Stone.",
-      "metric": "series_ft3_wins",
-      "tiers": [
-        {
-          "threshold": 1,
-          "souls_by_family": {
-            "neutral": 48
-          }
-        }
-      ]
-    },
-    {
-      "id": "upgrades",
-      "title": "Le sang des cartes",
-      "description": "Faire évoluer des cartes d'un niveau.",
-      "metric": "upgrades",
-      "tiers": [
-        {
-          "threshold": 1,
-          "souls_by_family": {
-            "neutral": 100
-          }
-        },
-        {
-          "threshold": 10,
-          "souls_by_family": {
-            "neutral": 240
-          }
-        }
-      ]
-    },
-    {
-      "id": "gods_unlocked",
-      "title": "Le panthéon",
-      "description": "Débloquer les six dieux.",
-      "metric": "gods_unlocked",
-      "tiers": [
-        {
-          "threshold": 6,
-          "souls_by_family": {
-            "neutral": 80
-          }
-        }
-      ]
-    },
-    {
-      "id": "captures",
-      "title": "Boucherie méthodique",
-      "description": "Capturer des monstres au total.",
-      "metric": "total_captures",
-      "tiers": [
-        {
-          "threshold": 100,
-          "souls_by_family": {
-            "neutral": 200
-          }
-        },
-        {
-          "threshold": 1000,
-          "souls_by_family": {
-            "neutral": 240
-          }
-        }
-      ]
-    },
-    {
-      "id": "streak",
-      "title": "Rien ne passe",
-      "description": "Atteindre une série de victoires en campagne.",
-      "metric": "best_streak",
-      "tiers": [
-        {
-          "threshold": 5,
-          "souls_by_family": {
-            "neutral": 240
-          }
-        },
-        {
-          "threshold": 10,
-          "souls_by_family": {
-            "neutral": 240
-          }
-        }
-      ]
-    },
-    {
-      "id": "lineages",
-      "title": "Le catalogue vivant",
-      "description": "Posséder des lignées distinctes.",
-      "metric": "lineages_owned",
-      "tiers": [
-        {
-          "threshold": 50,
-          "souls_by_family": {
-            "neutral": 200
-          }
-        },
-        {
-          "threshold": 96,
-          "souls_by_family": {
-            "neutral": 240
-          }
-        }
-      ]
-    },
-    {
-      "id": "pvp_matches",
-      "title": "Habitué du salon",
-      "description": "Terminer dix parties PVP.",
-      "metric": "pvp_matches",
-      "tiers": [
-        {
-          "threshold": 10,
-          "souls_by_family": {
-            "neutral": 24
-          }
-        }
-      ]
-    },
-    {
-      "id": "boss_cards",
-      "required_gate": "epic_cards",
-      "progress_policy": "since_gate",
-      "title": "Les gardiens tombés",
-      "description": "Vaincre quinze boss ou mini-boss de la campagne.",
-      "metric": "boss_wins",
-      "tiers": [
-        {
-          "threshold": 15,
-          "cards": [
-            {
-              "lineage_id": "le_reliquaire_ambulant"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "series_cards",
-      "required_gate": "epic_cards",
-      "progress_policy": "since_gate",
-      "title": "Le marathon sans faute",
-      "description": "Remporter trois fois le marathon du Pr. Stone.",
-      "metric": "series_ft3_wins",
-      "tiers": [
-        {
-          "threshold": 3,
-          "cards": [
-            {
-              "lineage_id": "la_machine_a_malchance"
-            }
-          ]
         }
       ]
     },
     {
       "id": "pvp_cards",
       "title": "Les crocs du Seuil",
-      "description": "Remporter des victoires en campagne.",
+      "description": "Remporter 12 manches en campagne.",
       "metric": "campaign_wins",
       "tiers": [
         {
@@ -633,114 +175,275 @@
       ]
     },
     {
-      "id": "ritual_small",
-      "title": "Le cercle des braises",
-      "description": "Remporter des combats en campagne.",
-      "metric": "campaign_wins",
+      "id": "campaign_nodes",
+      "title": "La carte s'ouvre",
+      "description": "Terminer des niveaux différents de la campagne.",
+      "metric": "campaign_nodes",
       "tiers": [
         {
-          "threshold": 40,
+          "threshold": 25,
           "souls_by_family": {
-            "neutral": 30
+            "neutral": 100,
+            "veskar": 60,
+            "nerava": 60,
+            "kharun": 60,
+            "ilyr": 60,
+            "sylkha": 60,
+            "enigma": 60
+          }
+        },
+        {
+          "threshold": 75,
+          "souls_by_family": {
+            "neutral": 100,
+            "veskar": 100,
+            "nerava": 100,
+            "kharun": 100,
+            "ilyr": 100,
+            "sylkha": 100,
+            "enigma": 100
+          }
+        },
+        {
+          "threshold": 165,
+          "souls_by_family": {
+            "neutral": 100,
+            "veskar": 120,
+            "nerava": 120,
+            "kharun": 120,
+            "ilyr": 120,
+            "sylkha": 120,
+            "enigma": 120
           }
         }
       ]
     },
     {
-      "id": "ritual_basic",
-      "required_gate": "epic_cards",
-      "progress_policy": "since_gate",
-      "title": "Trente gardiens",
-      "description": "Vaincre trente boss ou mini-boss de la campagne.",
-      "metric": "boss_wins",
-      "tiers": [
-        {
-          "threshold": 30,
-          "souls_by_family": {
-            "neutral": 65
-          }
-        }
-      ]
-    },
-    {
-      "id": "ritual_grand",
-      "required_gate": "legendary_cards",
-      "progress_policy": "since_gate",
-      "title": "Cinq marathons",
-      "description": "Remporter cinq fois le marathon du Pr. Stone.",
-      "metric": "series_ft3_wins",
+      "id": "n2_cards",
+      "title": "Premières évolutions",
+      "description": "Posséder des lignées de niveau 2 ou plus.",
+      "metric": "n2_owned",
       "tiers": [
         {
           "threshold": 5,
           "souls_by_family": {
-            "neutral": 120
+            "neutral": 100
+          }
+        },
+        {
+          "threshold": 15,
+          "souls_by_family": {
+            "veskar": 150,
+            "sylkha": 150
           }
         }
       ]
     },
     {
-      "id": "rituals_god_wins",
-      "required_gate": "legendary_cards",
-      "progress_policy": "since_gate",
-      "title": "Le sang des dieux",
-      "description": "Battre des adversaires divins en campagne.",
-      "metric": "god_wins",
+      "id": "gods_unlocked",
+      "title": "Le réveil des six",
+      "description": "Débloquer les six dieux.",
+      "metric": "gods_unlocked",
+      "show_after_nodes": 5,
+      "tiers": [
+        {
+          "threshold": 6,
+          "souls_by_family": {
+            "veskar": 60,
+            "nerava": 60,
+            "kharun": 60,
+            "ilyr": 60,
+            "sylkha": 60,
+            "enigma": 60
+          }
+        }
+      ]
+    },
+    {
+      "id": "perfect_round",
+      "title": "Manche parfaite",
+      "description": "Remporter une manche 16 à 0.",
+      "metric": "perfect_rounds",
+      "tiers": [
+        {
+          "threshold": 1,
+          "souls_by_family": {
+            "neutral": 60
+          }
+        }
+      ]
+    },
+    {
+      "id": "pvp_matches",
+      "title": "Habitué du salon",
+      "description": "Terminer 10 parties en PvP.",
+      "metric": "pvp_matches",
       "tiers": [
         {
           "threshold": 10,
           "souls_by_family": {
-            "neutral": 30
+            "neutral": 40
           }
-        },
+        }
+      ]
+    },
+    {
+      "id": "special_modes",
+      "title": "Les mille visages du combat",
+      "description": "Gagner une manche de campagne dans chacun des trois modes.",
+      "metric": "special_modes",
+      "show_after_nodes": 12,
+      "tiers": [
         {
-          "threshold": 25,
+          "threshold": 3,
           "souls_by_family": {
-            "neutral": 65
-          }
-        },
-        {
-          "threshold": 50,
-          "souls_by_family": {
-            "neutral": 120
+            "veskar": 80,
+            "nerava": 80,
+            "kharun": 80,
+            "ilyr": 80,
+            "sylkha": 80,
+            "enigma": 80
           }
         }
       ]
     },
     {
       "id": "rituals_high_diff",
-      "required_gate": "legendary_cards",
-      "progress_policy": "since_gate",
       "title": "Les brèches du monde",
-      "description": "Gagner des manches avec au moins six monstres d'avance.",
+      "description": "Gagner 10 manches de campagne avec au moins six monstres d’avance.",
       "metric": "high_diff_wins",
+      "show_after_nodes": 20,
       "tiers": [
         {
-          "threshold": 5,
+          "threshold": 10,
           "souls_by_family": {
-            "neutral": 30
-          }
-        },
-        {
-          "threshold": 15,
-          "souls_by_family": {
-            "neutral": 65
-          }
-        },
-        {
-          "threshold": 30,
-          "souls_by_family": {
-            "neutral": 120
+            "veskar": 100,
+            "sylkha": 100
           }
         }
       ]
     },
     {
-      "id": "bestiary_cards",
+      "id": "boss_cards",
+      "title": "Les gardiens tombés",
+      "description": "Vaincre 15 boss ou mini-boss en campagne.",
+      "metric": "boss_wins",
       "required_gate": "epic_cards",
-      "progress_policy": "since_gate",
+      "tiers": [
+        {
+          "threshold": 15,
+          "cards": [
+            {
+              "lineage_id": "le_reliquaire_ambulant"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "feast_of_souls",
+      "title": "Le festin des âmes",
+      "description": "Dépenser des âmes au laboratoire.",
+      "metric": "souls_spent",
+      "required_gate": "epic_cards",
+      "tiers": [
+        {
+          "threshold": 1500,
+          "cards": [
+            {
+              "lineage_id": "le_tisseur_de_meutes"
+            }
+          ]
+        },
+        {
+          "threshold": 5000,
+          "souls_by_family": {
+            "veskar": 80,
+            "nerava": 80,
+            "kharun": 80,
+            "ilyr": 80,
+            "sylkha": 80,
+            "enigma": 80
+          }
+        }
+      ]
+    },
+    {
+      "id": "fever_peak",
+      "title": "La fièvre au sommet",
+      "description": "Posséder des lignées de niveau 3 ou plus.",
+      "metric": "n3_owned",
+      "required_gate": "epic_cards",
+      "tiers": [
+        {
+          "threshold": 5,
+          "souls_by_family": {
+            "nerava": 100
+          }
+        },
+        {
+          "threshold": 15,
+          "cards": [
+            {
+              "lineage_id": "le_precheur_des_fievres"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "trophy_wall",
+      "title": "Le mur des trophées",
+      "description": "Capturer des monstres en combat.",
+      "metric": "total_captures",
+      "required_gate": "epic_cards",
+      "tiers": [
+        {
+          "threshold": 250,
+          "souls_by_family": {
+            "veskar": 100,
+            "sylkha": 100
+          }
+        },
+        {
+          "threshold": 1200,
+          "cards": [
+            {
+              "lineage_id": "le_guetteur_trifide"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "series_of_masks",
+      "title": "La série des masques",
+      "description": "Enchaîner des victoires consécutives.",
+      "metric": "best_streak",
+      "required_gate": "epic_cards",
+      "tiers": [
+        {
+          "threshold": 5,
+          "souls_by_family": {
+            "neutral": 150
+          }
+        },
+        {
+          "threshold": 8,
+          "cards": [
+            {
+              "lineage_id": "la_dame_aux_deux_visages"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bestiary_cards",
       "title": "Le bestiaire oublié",
-      "description": "Posséder des lignées distinctes.",
+      "description": "Débloquer des lignées distinctes.",
       "metric": "lineages_owned",
+      "required_gate": "epic_cards",
       "tiers": [
         {
           "threshold": 60,
@@ -751,20 +454,61 @@
           ]
         },
         {
-          "threshold": 80,
+          "threshold": 96,
           "souls_by_family": {
-            "neutral": 56
+            "ilyr": 50,
+            "enigma": 50
+          }
+        }
+      ]
+    },
+    {
+      "id": "steel_circle",
+      "title": "Le cercle d'acier",
+      "description": "Débloquer 10 lignées d’Énigma.",
+      "metric": "family_owned_enigma",
+      "required_gate": "epic_cards",
+      "tiers": [
+        {
+          "threshold": 10,
+          "cards": [
+            {
+              "lineage_id": "le_demonteur"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "n4_cards",
+      "title": "Formes ultimes",
+      "description": "Posséder des lignées de niveau 4.",
+      "metric": "n4_owned",
+      "required_gate": "legendary_cards",
+      "tiers": [
+        {
+          "threshold": 1,
+          "souls_by_family": {
+            "nerava": 100,
+            "kharun": 100
+          }
+        },
+        {
+          "threshold": 5,
+          "souls_by_family": {
+            "ilyr": 100,
+            "enigma": 100
           }
         }
       ]
     },
     {
       "id": "bestiary_legendary",
+      "title": "La couronne des oubliettes",
+      "description": "Débloquer 10 nouvelles lignées après l’ouverture du palier légendaire.",
+      "metric": "lineages_owned",
       "required_gate": "legendary_cards",
       "progress_policy": "since_gate",
-      "title": "La couronne des oubliettes",
-      "description": "Élargir le bestiaire après l'ouverture du palier légendaire.",
-      "metric": "lineages_owned",
       "tiers": [
         {
           "threshold": 10,
@@ -777,126 +521,68 @@
       ]
     },
     {
-      "id": "feast_of_souls",
-      "required_gate": "epic_cards",
-      "progress_policy": "since_gate",
-      "title": "Le festin des âmes",
-      "description": "Dépenser des âmes en améliorations et en boutique.",
-      "metric": "souls_spent",
+      "id": "neutral_set",
+      "title": "Le bestiaire neutre",
+      "description": "Débloquer les 24 lignées neutres.",
+      "metric": "neutral_owned",
+      "required_gate": "legendary_cards",
       "tiers": [
         {
-          "threshold": 1500,
-          "cards": [
-            {
-              "lineage_id": "le_tisseur_de_meutes"
-            }
-          ]
-        },
-        {
-          "threshold": 3000,
+          "threshold": 24,
           "souls_by_family": {
-            "neutral": 640
-          }
-        },
-        {
-          "threshold": 5000,
-          "souls_by_family": {
-            "neutral": 1040
+            "neutral": 70
           }
         }
       ]
     },
     {
-      "id": "trophy_wall",
-      "required_gate": "epic_cards",
-      "progress_policy": "since_gate",
-      "title": "Le mur des trophées",
-      "description": "Capturer des monstres au total.",
-      "metric": "total_captures",
+      "id": "family_sets",
+      "title": "Les six lignées divines",
+      "description": "Débloquer les 12 lignées de chaque dieu. Chaque famille complète rapporte ses propres âmes.",
+      "metric": "family_sets",
+      "required_gate": "legendary_cards",
       "tiers": [
-        {
-          "threshold": 1200,
-          "cards": [
-            {
-              "lineage_id": "le_guetteur_trifide"
-            }
-          ]
-        },
-        {
-          "threshold": 2500,
-          "souls_by_family": {
-            "neutral": 540
-          }
-        },
-        {
-          "threshold": 4000,
-          "souls_by_family": {
-            "neutral": 840
-          }
-        }
-      ]
-    },
-    {
-      "id": "series_of_masks",
-      "required_gate": "epic_cards",
-      "progress_policy": "since_gate",
-      "title": "La série des masques",
-      "description": "Atteindre une série de victoires en campagne.",
-      "metric": "best_streak",
-      "tiers": [
-        {
-          "threshold": 8,
-          "cards": [
-            {
-              "lineage_id": "la_dame_aux_deux_visages"
-            }
-          ]
-        },
         {
           "threshold": 12,
           "souls_by_family": {
-            "neutral": 42
+            "veskar": 80,
+            "nerava": 80,
+            "kharun": 80,
+            "ilyr": 80,
+            "sylkha": 80,
+            "enigma": 80
           }
-        },
+        }
+      ]
+    },
+    {
+      "id": "legendary_set",
+      "title": "Les quinze couronnes",
+      "description": "Débloquer les 15 lignées légendaires.",
+      "metric": "legendary_owned",
+      "required_gate": "legendary_cards",
+      "tiers": [
         {
           "threshold": 15,
           "souls_by_family": {
-            "neutral": 43
+            "neutral": 80
           }
         }
       ]
     },
     {
-      "id": "fever_peak",
+      "id": "series_cards",
+      "title": "Le marathon",
+      "description": "Remporter le marathon du Pr. Stone.",
+      "metric": "series_ft3_wins",
       "required_gate": "epic_cards",
-      "progress_policy": "since_gate",
-      "title": "La fièvre au sommet",
-      "description": "Posséder des lignées au niveau 3 ou plus.",
-      "metric": "n3_owned",
+      "show_at_final": true,
       "tiers": [
         {
-          "threshold": 15,
+          "threshold": 1,
           "cards": [
             {
-              "lineage_id": "le_precheur_des_fievres"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "steel_circle",
-      "required_gate": "epic_cards",
-      "progress_policy": "since_gate",
-      "title": "Le cercle d'acier",
-      "description": "Débloquer les lignées d'Énigma.",
-      "metric": "family_owned_enigma",
-      "tiers": [
-        {
-          "threshold": 10,
-          "cards": [
-            {
-              "lineage_id": "le_demonteur"
+              "lineage_id": "la_machine_a_malchance"
             }
           ]
         }

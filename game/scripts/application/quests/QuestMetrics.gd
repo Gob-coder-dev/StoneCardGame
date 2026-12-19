@@ -18,6 +18,7 @@ const DERIVED_METRICS: Array[String] = [
 ]
 
 const FAMILY_PREFIX := "family_owned_"
+const SPECIAL_MODES := [GameModeRules.MODE_RANDOM, GameModeRules.MODE_MIRROR, GameModeRules.MODE_DRAFT]
 
 ## Niveaux débloqués et liste des lignées, lus une seule fois par instance.
 ## Le service recrée la projection à chaque lecture : aucun cache ne survit à
@@ -31,7 +32,23 @@ static func is_derived(metric: String) -> bool:
 
 
 static func is_known(metric: String) -> bool:
-	return EVENT_METRICS.has(metric) or is_derived(metric)
+	return EVENT_METRICS.has(metric) or is_derived(metric) or metric in ["special_modes", "family_sets"]
+
+
+static func mode_wins(state: QuestState) -> Dictionary:
+	var wins := {}
+	for mode in SPECIAL_MODES:
+		wins[mode] = state.counter("mode_wins_" + mode, false) > 0
+	return wins
+
+
+func family_counts() -> Dictionary:
+	var counts := {}
+	for lineage in _lineages():
+		if _unlocked(lineage) > 0:
+			var family := _affinity(lineage)
+			counts[family] = int(counts.get(family, 0)) + 1
+	return counts
 
 
 func value(metric: String) -> int:

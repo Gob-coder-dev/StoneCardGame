@@ -7,6 +7,7 @@ const QuestServiceModel := preload("res://scripts/application/quests/QuestServic
 const Calendar := preload("res://scripts/domain/quests/QuestCalendar.gd")
 const GodIdentityModel := preload("res://scripts/data/GodIdentity.gd")
 const TouchButtonScript := preload("res://scripts/ui/input/TouchButton.gd")
+const ModeIcons := preload("res://scripts/ui/campaign/CampaignModeIcons.gd")
 
 @onready var background: MenuBackground = $Background
 @onready var content: VBoxContainer = $Root/Scroll/Content
@@ -27,6 +28,7 @@ var _read_calendar: Callable = Calendar.current
 var _displayed_day := -1
 var _daily_subtitle: Label
 var _unique_subtitle: Label
+var _show_finished := false
 ## Vignettes en attente de leur illustration, par chemin d'asset.
 var _card_art: Dictionary = {}
 
@@ -168,20 +170,40 @@ func _build(date: Dictionary = {}) -> void:
 	var unique: Array = view.get("unique", [])
 	for entry in daily:
 		daily_list.add_child(_quest_card(entry))
+	var finished := []
 	for entry in unique:
-		if entry.get("kind") == "secret" and entry["claimable"]:
+		if entry["finished"]:
+			finished.append(entry)
+		elif entry.get("kind") == "secret" and entry["claimable"]:
 			var banner := SecretBanner.new()
 			banner.setup(entry, _claim)
 			_secret_list.add_child(banner)
 			_secret_list.show()
 		else:
 			unique_list.add_child(_quest_card(entry))
-	var finished := 0
-	for entry in unique:
-		if bool(entry.get("finished", false)):
-			finished += 1
-	_unique_subtitle.text = "%d / %d terminées" % [finished, unique.size()]
+	if not finished.is_empty():
+		_add_archive(finished)
+	_unique_subtitle.text = "%d / %d terminées" % [finished.size(), unique.size()]
 	_update_countdown(date)
+
+
+func _add_archive(finished: Array) -> void:
+	var button := TouchButtonScript.new() as Button
+	button.name = "ToggleFinished"
+	button.custom_minimum_size.y = 84
+	button.add_theme_font_size_override("font_size", 28)
+	button.text = "%s les quêtes terminées (%d)" % [
+		"Masquer" if _show_finished else "Afficher", finished.size()]
+	button.pressed.connect(_toggle_finished)
+	unique_list.add_child(button)
+	if _show_finished:
+		for entry in finished:
+			unique_list.add_child(_quest_card(entry))
+
+
+func _toggle_finished() -> void:
+	_show_finished = not _show_finished
+	_rebuild_for_date(_read_calendar.call())
 
 
 func _check_calendar() -> void:
@@ -224,13 +246,18 @@ func _quest_card(entry: Dictionary) -> PanelContainer:
 	card_content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	card_content.add_theme_constant_override("separation", 8)
 	row.add_child(card_content)
-	card_content.add_child(_label(str(entry["title"]), UITheme.FONT_SUBTITLE - 6,
-		SecretBanner.GOLD if entry.get("kind") == "secret" else UITheme.COL_ACCENT_LIGHT))
+	var title := _label(str(entry["title"]), UITheme.FONT_SUBTITLE - 6,
+		SecretBanner.GOLD if entry.get("kind") == "secret" else UITheme.COL_ACCENT_LIGHT)
+	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	card_content.add_child(title)
 	var description := _label(str(entry["description"]), UITheme.FONT_SMALL - 4,
 		UITheme.COL_TEXT_DIM)
 	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	card_content.add_child(description)
-	card_content.add_child(_gauge(entry))
+	if entry.has("families") or entry.has("modes"):
+		card_content.add_child(_objectives(entry))
+	else:
+		card_content.add_child(_gauge(entry))
 	var rewards := _reward_row(entry)
 	if rewards.get_child_count() > 0:
 		card_content.add_child(rewards)
@@ -262,6 +289,55 @@ func _quest_card(entry: Dictionary) -> PanelContainer:
 			int(entry["tiers"])], UITheme.FONT_SMALL - 8, UITheme.COL_TEXT_DIM,
 			HORIZONTAL_ALIGNMENT_CENTER))
 	return panel
+
+
+func _objectives(entry: Dictionary) -> HFlowContainer:
+	var row := HFlowContainer.new()
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_theme_constant_override("h_separation", 10)
+	row.add_theme_constant_override("v_separation", 8)
+	for id in entry.get("modes", {}):
+		var won := bool(entry["modes"][id])
+		var caption := ModeIcons.label(id)
+		row.add_child(_objective(ModeIcons.icon(id), caption, caption, won, won))
+	for id in entry.get("families", {}):
+		var progress: Dictionary = entry["families"][id]
+		var count := int(progress["count"])
+		var target := int(entry["family_goal"])
+		var caption := "Reçu" if progress["paid"] else "%d/%d" % [count, target]
+		row.add_child(_objective(SoulDisplay.icon(id), caption, _god_name(id),
+			count >= target or progress["paid"], progress["paid"]))
+	return row
+
+
+func _objective(texture: Texture2D, caption: String, title: String, complete: bool,
+		collected: bool) -> PanelContainer:
+	var chip := PanelContainer.new()
+	chip.mouse_filter = Control.MOUSE_FILTER_PASS
+	var color := UITheme.COL_SUCCESS if collected else (
+		UITheme.COL_WARNING if complete else UITheme.COL_BORDER)
+	var style := _thumb_style(color)
+	style.content_margin_left = 9
+	style.content_margin_right = 9
+	style.content_margin_top = 6
+	style.content_margin_bottom = 6
+	chip.add_theme_stylebox_override("panel", style)
+	var column := VBoxContainer.new()
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	chip.add_child(column)
+	var icon := TextureRect.new()
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	icon.texture = texture
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.custom_minimum_size = Vector2(76, 46)
+	icon.modulate.a = 1.0 if complete else 0.48
+	column.add_child(icon)
+	column.add_child(_label(caption, 22, UITheme.COL_TEXT if complete else UITheme.COL_TEXT_DIM,
+		HORIZONTAL_ALIGNMENT_CENTER))
+	chip.accessibility_name = title + " · " + ("Validé" if collected else caption)
+	chip.tooltip_text = chip.accessibility_name
+	return chip
 
 
 func _gauge(entry: Dictionary) -> HBoxContainer:
@@ -309,11 +385,17 @@ func _reward_row(entry: Dictionary) -> HFlowContainer:
 
 
 func _fill_souls(row: Container, souls: Dictionary, earned: bool = false) -> void:
+	var compact := not earned and souls.size() >= 6
+	if compact:
+		row.add_theme_constant_override("h_separation", 8)
 	for family in PlayerInventory.family_ids():
 		var value := int(souls.get(family, 0))
 		if value > 0:
-			row.add_child(SoulDisplay.amount(family, value, UITheme.FONT_SMALL - 4,
-				"+%s" % UIFormat.integer(value) if earned else ""))
+			var amount := SoulDisplay.amount(family, value, 24 if compact else UITheme.FONT_SMALL - 4,
+				"+%s" % UIFormat.integer(value) if earned else "")
+			if compact:
+				amount.add_theme_constant_override("separation", 5)
+			row.add_child(amount)
 
 
 func _card_chip(card: Dictionary) -> HBoxContainer:

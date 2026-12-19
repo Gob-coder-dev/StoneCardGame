@@ -110,7 +110,7 @@ static func problems(config: Dictionary = {}) -> Array[String]:
 				result.append("Politique de progression inconnue pour '%s'." % quest_id)
 			if not MetricsModel.is_known(metric):
 				result.append("Métrique inconnue pour '%s' : %s." % [quest_id, metric])
-			elif kind == "daily" and MetricsModel.is_derived(metric):
+			elif kind == "daily" and not MetricsModel.EVENT_METRICS.has(metric):
 				result.append("Une quotidienne ne peut pas lire une métrique dérivée : %s." % quest_id)
 			if str(quest.get("title", "")) == "":
 				result.append("Titre manquant pour '%s'." % quest_id)
@@ -118,6 +118,8 @@ static func problems(config: Dictionary = {}) -> Array[String]:
 			if not tiers is Array or tiers.is_empty():
 				result.append("Paliers manquants pour '%s'." % quest_id)
 				continue
+			if metric in ["family_sets", "special_modes"] and tiers.size() != 1:
+				result.append("Un seul palier attendu pour '%s'." % quest_id)
 			var previous := 0
 			for raw_tier in tiers:
 				if not raw_tier is Dictionary:
@@ -128,6 +130,8 @@ static func problems(config: Dictionary = {}) -> Array[String]:
 				if threshold <= previous:
 					result.append("Paliers non croissants pour '%s'." % quest_id)
 				previous = threshold
+				if metric == "special_modes" and threshold != MetricsModel.SPECIAL_MODES.size():
+					result.append("Nombre de modes incohérent pour '%s'." % quest_id)
 				var raw_cards: Variant = tier.get("cards", [])
 				var reward_cards: Array = raw_cards if raw_cards is Array else []
 				if raw_cards != null and not raw_cards is Array:
@@ -155,6 +159,9 @@ static func problems(config: Dictionary = {}) -> Array[String]:
 				if not souls is Dictionary:
 					result.append("Récompense d’âmes invalide pour '%s'." % quest_id)
 				else:
+					if metric == "family_sets" and (souls.has("neutral") or not reward_cards.is_empty() \
+							or souls.size() != MonsterLoader.get_all_gods().size()):
+						result.append("Un lot d’âmes par dieu attendu pour '%s'." % quest_id)
 					for family in souls:
 						if not PlayerInventory.family_ids().has(family) or int(souls[family]) <= 0:
 							result.append("Solde de récompense invalide pour '%s'." % quest_id)

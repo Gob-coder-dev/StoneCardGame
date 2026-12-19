@@ -268,7 +268,7 @@ func _test_dialog(page: Control) -> void:
 		and page.dialog.power_hint.text == "Cartes de base.",
 		"fiche : le mode de jeu et la puissance des cartes sont expliqués")
 	_check(page.dialog.rewards_panel.visible
-		and page.dialog.souls_row.get_child(0).get_node("Amount").text == "14"
+		and page.dialog.souls_row.get_child(0).get_node("Amount").text == "11"
 		and page.dialog.souls_row.get_child(0).get_node("Icon").texture == SoulDisplay.icon("neutral")
 		and not page.dialog.cards_title.visible
 		and page.dialog.reward_cards.get_child_count() == 0

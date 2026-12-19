@@ -48,7 +48,9 @@ func view(day: int = -1, persist: bool = true) -> Dictionary:
 	var unique := Secrets.entries(PlayerData.pantheon_results(), inventory.unlocked_level(MonsterLoader.SECRET_LINEAGE))
 	for definition in ConfigModel.uniques():
 		if definition is Dictionary and _is_accessible(definition, access):
-			unique.append(_entry(definition, state, false, inventory))
+			var entry := _entry(definition, state, false, inventory)
+			if _visible(definition, entry):
+				unique.append(entry)
 	# Les paliers récoltables passent devant, puis les objectifs en cours ;
 	# l'ordre du catalogue départage les égalités de façon stable.
 	for index in range(unique.size()):
@@ -144,6 +146,8 @@ func claim(quest_id: String, expected_tier: int = -1) -> Dictionary:
 	var daily := state.daily_ids.has(quest_id)
 	if not daily and _in_daily_pool(quest_id):
 		return _fail("Cette quête n'est pas active aujourd'hui.")
+	if definition["metric"] == "family_sets":
+		return _claim_family(definition, state, expected_tier)
 	var claimed := state.claimed_tier(quest_id, daily)
 	var tier := Rules.next_tier(definition, claimed)
 	if tier < 0:
@@ -203,6 +207,8 @@ static func _unique_rank(entry: Dictionary) -> int:
 ## Projection d'une quête et de son prochain palier pour l'interface.
 func _entry(definition: Dictionary, state: StateModel, daily: bool,
 		inventory: PlayerInventory) -> Dictionary:
+	if definition["metric"] == "family_sets":
+		return _family_entry(definition, state)
 	var quest_id := str(definition.get("id", ""))
 	var claimed := state.claimed_tier(quest_id, daily)
 	var tier := Rules.next_tier(definition, claimed)
@@ -210,6 +216,9 @@ func _entry(definition: Dictionary, state: StateModel, daily: bool,
 	var finished := tier < 0
 	var display := claimed if not finished else total_tiers - 1
 	var value := _value(definition, state, daily)
+	if finished:
+		# Une quête déjà payée peut avoir changé de seuil depuis la sauvegarde.
+		value = maxi(value, Rules.threshold(definition, display))
 	var claimable_tiers := Rules.claimable_count(definition, claimed, value)
 	var reward := Rules.reward(definition, display if not finished else -1)
 	var cards: Array = []
@@ -217,7 +226,7 @@ func _entry(definition: Dictionary, state: StateModel, daily: bool,
 		var card := _card_entry(raw_card, inventory)
 		if not card.is_empty():
 			cards.append(card)
-	return {
+	var entry := {
 		"id": quest_id,
 		"title": str(definition.get("title", "")),
 		"description": str(definition.get("description", "")),
@@ -233,11 +242,73 @@ func _entry(definition: Dictionary, state: StateModel, daily: bool,
 		"souls": reward["souls"],
 		"cards": cards,
 	}
+	if definition["metric"] == "special_modes":
+		entry["modes"] = MetricsModel.mode_wins(state)
+	return entry
+
+
+## Chaque emblème correspond à un reçu indépendant. Le prochain lot disponible
+## dépend du bestiaire du joueur, jamais de l'ordre des familles du catalogue.
+func _family_entry(definition: Dictionary, state: StateModel) -> Dictionary:
+	var counts := _metrics.family_counts()
+	var rewards: Dictionary = Rules.reward(definition, 0)["souls"]
+	var target := Rules.threshold(definition, 0)
+	var progress := {}
+	var available := 0
+	var completed := 0
+	var next := ""
+	for family in rewards:
+		var key := "%s:%s" % [definition["id"], family]
+		var paid := state.claimed_tier(key, false) > 0
+		var count := int(counts.get(family, 0))
+		progress[family] = {"count": count, "paid": paid}
+		if paid or count >= target:
+			completed += 1
+			if not paid:
+				available += 1
+				if next.is_empty():
+					next = family
+	var souls := {}
+	if not next.is_empty():
+		souls[next] = rewards[next]
+	return {"id": definition["id"], "kind": "unique", "title": definition["title"],
+		"description": definition["description"], "families": progress, "family_goal": target,
+		"value": completed, "threshold": rewards.size(), "tiers": 1,
+		"tier_index": rewards.keys().find(next), "claimable_tiers": available,
+		"claimable": available > 0, "finished": completed - available == rewards.size(),
+		"souls": souls, "cards": [], "carrier": false}
+
+
+func _claim_family(definition: Dictionary, state: StateModel, expected: int) -> Dictionary:
+	var rewards: Dictionary = Rules.reward(definition, 0)["souls"]
+	# Une autre récolte peut avoir complété une famille entre l'affichage et le clic.
+	var index: int = expected if expected >= 0 else _family_entry(definition, state)["tier_index"]
+	if index < 0 or index >= rewards.size():
+		return _fail("Cette famille n’est pas disponible.")
+	var family: String = rewards.keys()[index]
+	var key := "%s:%s" % [definition["id"], family]
+	if state.claimed_tier(key, false) > 0 \
+			or int(_metrics.family_counts().get(family, 0)) < Rules.threshold(definition, 0):
+		return _fail("Cette famille n’est pas disponible.")
+	var souls := {family: rewards[family]}
+	var inventory := InventoryModel.from_dict(PlayerData.inventory_dict())
+	var transaction := TRANSACTION_PREFIX + key + ":0"
+	var paid := inventory.has_transaction(transaction)
+	if not paid and not inventory.credit(souls):
+		return _fail("Récompense d’âmes invalide.")
+	inventory.mark_transaction(transaction)
+	state.mark_claimed(key, 1, false)
+	var error := _commit(state, inventory)
+	if error != OK:
+		return _fail("Récompense non enregistrée (%s)." % error_string(error))
+	return {"ok": true, "already_paid": paid, "souls": {} if paid else souls, "cards": []}
 
 
 func _value(definition: Dictionary, state: StateModel, daily: bool) -> int:
 	var metric := str(definition.get("metric", ""))
 	var raw := 0
+	if metric == "special_modes":
+		return MetricsModel.mode_wins(state).values().count(true)
 	if daily:
 		raw = state.counter(metric, true)
 	elif MetricsModel.is_derived(metric):
@@ -245,11 +316,17 @@ func _value(definition: Dictionary, state: StateModel, daily: bool) -> int:
 	else:
 		raw = state.counter(metric, false)
 	if not daily and str(definition.get("progress_policy", "lifetime")) == "since_gate":
-		raw = maxi(0, raw - state.activation_baseline(str(definition.get("id", ""))))
+		var baseline := state.activation_baseline(str(definition.get("id", "")))
+		# Une ancienne sauvegarde peut déjà posséder tout sauf la carte offerte.
+		if metric == "lineages_owned":
+			baseline = mini(baseline, MonsterLoader.lineage_ids().size() - 1 - Rules.threshold(definition, 0))
+		raw = maxi(0, raw - baseline)
 	return raw
 
 
 func _available_tiers(definition: Dictionary, state: StateModel, daily: bool) -> int:
+	if definition.get("metric") == "family_sets":
+		return _family_entry(definition, state)["claimable_tiers"]
 	var claimed := state.claimed_tier(str(definition.get("id", "")), daily)
 	return Rules.claimable_count(definition, claimed, _value(definition, state, daily))
 
@@ -258,9 +335,16 @@ func _is_accessible(definition: Dictionary, access: ContentAccessState) -> bool:
 	return access.has_gate(str(definition.get("required_gate", "")))
 
 
-## Active chaque défi conditionnel une seule fois et photographie sa métrique.
-## Les statistiques historiques restent partagées, mais ne peuvent pas remplir
-## rétroactivement un objectif qui n'existait pas encore pour le joueur.
+## Une quête masquée continue à progresser. Toute récolte annoncée par la
+## pastille doit pouvoir être trouvée, même sur une ancienne sauvegarde.
+func _visible(definition: Dictionary, entry: Dictionary) -> bool:
+	if entry["finished"] or entry["claimable"]:
+		return true
+	if definition.get("show_at_final", false):
+		var campaign := CampaignContext.get_service()
+		return campaign.is_ready() and campaign.is_available(campaign.graph().final_node_id)
+	var required := int(definition.get("show_after_nodes", 0))
+	return required == 0 or required <= _metrics.value("campaign_nodes")
 
 
 func _in_daily_pool(quest_id: String) -> bool:

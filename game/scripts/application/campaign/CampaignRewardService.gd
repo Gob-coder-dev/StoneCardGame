@@ -8,6 +8,8 @@ const Config := preload("res://scripts/data/economy/EconomyConfig.gd")
 
 static func amounts(node: CampaignNode, first_victory: bool) -> Dictionary:
 	var reward := node.reward_definition()
+	if first_victory:
+		reward = reward.get("first_victory", reward)
 	var multiplier := 1.0 if first_victory else float(Config.get_config()["repeat_reward_multiplier"])
 	return {"neutral": roundi(float(reward.get("neutral_souls", 0)) * multiplier),
 		"divine": roundi(float(reward.get("divine_souls", 0)) * multiplier)}

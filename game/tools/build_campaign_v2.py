@@ -1293,11 +1293,7 @@ for node_id, deck in stone_duels.items():
 # Recompenses declaratives par lignee et nombre de copies.
 assign_rewards(nodes, REWARD_CONFIG, json.loads(
     (ROOT / "data" / "economy" / "economy_config.json").read_text(encoding="utf-8")
-)["first_tutorial_cards"])
-for node_id in stone_duels:
-    reward = nodes[node_id]["rewards"]
-    reward["neutral_souls"] += reward["divine_souls"]
-    reward["divine_souls"] = 0
+)["first_tutorial_cards"], stone_duels)
 
 # ── Contrôles de construction ───────────────────────────────────────────────
 # Les réécritures de mode peuvent changer la nature d'une rencontre après sa
