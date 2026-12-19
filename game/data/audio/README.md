@@ -43,12 +43,15 @@ réel. Les `.gitkeep` inutiles ont également été retirés.
 
 ## Effets sonores
 
-### `sfx/ui/` — 2 fichiers
+### `sfx/ui/` — 5 fichiers
 
 | Fichier | Déclencheur |
 | --- | --- |
 | `res://data/audio/sfx/ui/button.mp3` | **Toutes les sélections du joueur.** Dès qu'il touche quelque chose : bouton, carte, case du plateau, onglet, nœud de campagne, choix de dieu ou de deck, ouverture/fermeture de panneau. |
 | `res://data/audio/sfx/ui/button_2.mp3` | **Validation d'une action qui n'est pas un achat.** Confirmation d'amélioration de carte, validation de deck, récolte de quête, lancement de combat, etc. Les boutons qui se répètent pour confirmer utilisent ce son. |
+| `res://data/audio/sfx/ui/explosion_charging.wav` | Révélation du Panthéon sur l'accueil. |
+| `res://data/audio/sfx/ui/labo_upgrade.wav` | Révélation d'une amélioration au laboratoire. |
+| `res://data/audio/sfx/ui/pantheon_medal.wav` | Tintement synthétisé lors de la remise d'une nouvelle médaille du Panthéon. |
 
 ### `sfx/combat/` — 11 fichiers
 

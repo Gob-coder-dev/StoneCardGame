@@ -15,6 +15,7 @@ signal quests_changed
 
 const SaveCodec := preload("res://scripts/data/PlayerSaveCodec.gd")
 const StatsRules := preload("res://scripts/domain/ProfileStatsRules.gd")
+const ChallengeProgress := preload("res://scripts/domain/BossChallengeProgress.gd")
 const SaveStorage := preload("res://scripts/data/PlayerSaveStorage.gd")
 const InventoryModel := preload("res://scripts/domain/economy/PlayerInventory.gd")
 
@@ -29,6 +30,7 @@ var _inventory: PlayerInventory = null
 var _quests: Dictionary = {}
 ## Reçu et identité de la manche dont les autres écritures restent à confirmer.
 var _pending_campaign_result: Dictionary = {}
+var _pantheon: Dictionary = {}
 var _profile_revision := 0
 
 ## Dieu équipé : il détermine les familles de cartes accessibles au deck.
@@ -55,7 +57,18 @@ func win_rate() -> int:
 
 ## Enregistre une manche terminée : winner 1 = local, 2 = adverse, 0 = égalité.
 func record_match(result: Dictionary, result_key: String = "") -> Error:
-	return _commit_stats(StatsRules.record_match(stats, result, result_key))
+	var previous := _pantheon
+	if result.get("pantheon_victory", false):
+		_pantheon = ChallengeProgress.with_victory(_pantheon, result["opponent_god_id"],
+			result["player_god_id"])
+	var error := _commit_stats(StatsRules.record_match(stats, result, result_key))
+	if error != OK:
+		_pantheon = previous
+	return error
+
+
+func pantheon_results() -> Dictionary:
+	return _pantheon.duplicate(true)
 
 
 func record_match_with_quests(result: Dictionary, key: String,
@@ -151,7 +164,7 @@ func _init(save_path: String = SAVE_PATH) -> void:
 func get_profile() -> Dictionary:
 	return SaveCodec.encode(_decks_by_god, _selected_deck_by_god, player_god_id,
 		player_name, stats, inventory_dict(), _quests, legacy_campaign_stats,
-		_pending_campaign_result)
+		_pending_campaign_result, _pantheon)
 
 
 func profile_revision() -> int:
@@ -193,6 +206,7 @@ func _apply_profile(profile: Dictionary) -> void:
 	player_god_id = profile["player_god_id"]
 	player_name = profile["player_name"]
 	stats = profile["stats"]
+	_pantheon = profile.get("pantheon", {}).duplicate(true)
 	legacy_campaign_stats = profile.get("legacy_campaign_stats", {}).duplicate(true)
 	_inventory = InventoryModel.from_dict(profile.get("inventory", {}))
 	_quests = profile.get("quests", {}).duplicate(true) \

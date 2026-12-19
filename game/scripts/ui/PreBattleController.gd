@@ -92,6 +92,9 @@ func _setup_campaign() -> void:
 		npc.get("combatant_name", npc.get("name", "Adversaire"))), 24)
 	difficulty_label.visible = true
 	difficulty_label.text = _opponent_subtitle(npc)
+	if BattleContext.challenge_ai != null:
+		var series := BattleContext.campaign_series_state()
+		difficulty_label.text = "MANCHE %d" % int(series["round_index"])
 	var marathon := BattleContext.campaign_marathon
 	if marathon != null:
 		difficulty_label.text = "MARATHON • MANCHE %d / %d" % [

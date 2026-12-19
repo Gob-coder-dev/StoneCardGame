@@ -1,74 +1,94 @@
 extends Control
 
 const Challenges := preload("res://scripts/application/campaign/BossChallenges.gd")
+const Progress := preload("res://scripts/domain/BossChallengeProgress.gd")
 const Routes := preload("res://scripts/ui/GameRoutes.gd")
-const TouchButton := preload("res://scripts/ui/input/TouchButton.gd")
-const HONOR := "L’HONNEUR ET LA GLOIRE"
+const CardScene := preload("res://scenes/ui/PantheonCard.tscn")
+const Card := preload("res://scripts/ui/pantheon/PantheonCard.gd")
+const SCROLL_KEY := &"pantheon_scroll"
 
-@onready var cards: GridContainer = $Content/Scroll/Cards
+@onready var scroll: ScrollContainer = $Content/Scroll
+@onready var cards: VBoxContainer = $Content/Scroll/Cards
 @onready var status: Label = $Content/Status
 @onready var back: Button = $Content/Header/Back
+@onready var challenge := $Challenge
+@onready var hint: PanelContainer = $Hint
+@onready var hide_hint: Timer = $HideHint
+var scene_changer: Callable
 
 
 func _ready() -> void:
 	back.pressed.connect(_on_back)
+	challenge.fight_requested.connect(_launch)
+	challenge.edit_requested.connect(_leave.bind(Routes.COLLECTION))
+	hide_hint.timeout.connect(hint.hide)
+	scroll.get_v_scroll_bar().value_changed.connect(_on_scroll)
+	hint.add_theme_stylebox_override("panel", UITheme.panel_style(
+		UITheme.COL_BG, UITheme.COL_WARNING, 3, 18))
+	$Background.set_god({"color": "#e9ab65", "secondary_color": "#bd6946"})
+	var insertion: Dictionary = get_tree().get_meta(Routes.PANTHEON_INSERTION, {})
+	get_tree().remove_meta(Routes.PANTHEON_INSERTION)
 	if not Challenges.available():
-		_show_status("Remportez le marathon du Pr. Stone pour débloquer ces défis.")
+		$Content/Summary.hide()
+		_show_status("Remportez le marathon du Pr. Stone pour débloquer le Panthéon.")
 		return
-	for god in MonsterLoader.get_all_gods():
-		_add_challenge(god)
+	var gods := MonsterLoader.get_all_gods()
+	var progress := PlayerData.pantheon_results()
+	$Content/Summary/Victories.text = "%d/%d dieux vaincus" % [progress.size(), gods.size()]
+	$Content/Summary/Medals.text = "%d/%d médailles" % [
+		Progress.medal_count(progress), gods.size() * gods.size()]
+	var target: Card
+	for god in gods:
+		var card := CardScene.instantiate() as Card
+		cards.add_child(card)
+		var new_winner := ""
+		if god["id"] == insertion.get("opponent"):
+			target = card
+			new_winner = insertion["player"]
+		card.setup(god, gods, progress, new_winner)
+		card.challenge_requested.connect(_open_challenge)
+		card.medal_selected.connect(_show_hint)
+	# Le défilement natif ne connaît ses bornes qu'après la disposition des fiches.
+	if get_tree().has_meta(SCROLL_KEY) or target != null:
+		await get_tree().process_frame
+		if not is_inside_tree():
+			return
+		scroll.scroll_vertical = int(get_tree().get_meta(SCROLL_KEY, 0))
+		if target != null:
+			await get_tree().process_frame
+			if is_inside_tree():
+				scroll.ensure_control_visible(target)
 
 
-func _add_challenge(god: Dictionary) -> void:
-	var accent := Color(str(god.get("color", "#e7a282")))
-	var panel := PanelContainer.new()
-	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var frame := UITheme.panel_style(Color("#21161b"), accent.darkened(0.35), 2, 20)
-	frame.set_content_margin_all(18)
-	panel.add_theme_stylebox_override("panel", frame)
-	cards.add_child(panel)
-
-	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 6)
-	panel.add_child(column)
-	var portrait := TextureRect.new()
-	portrait.custom_minimum_size.y = 205
-	portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	portrait.texture = load(str(god["asset"])) as Texture2D
-	portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	column.add_child(portrait)
-	column.add_child(_label(str(god["name"]).to_upper(), 42, accent))
-	column.add_child(_label("DIFFICULTÉ MAX", 26, UITheme.COL_TEXT))
-	column.add_child(_label("PUISSANCE DES CARTES MAX", 22, UITheme.COL_TEXT))
-	column.add_child(_label("RÉCOMPENSE", 19, UITheme.COL_TEXT_DIM))
-	column.add_child(_label(HONOR, 28, Color("#ffd299")))
-	var launch := TouchButton.new()
-	launch.theme_type_variation = &"PrimaryButton"
-	launch.custom_minimum_size.y = 68
-	launch.text = "AFFRONTER • FT3"
-	launch.add_theme_font_size_override("font_size", 30)
-	launch.pressed.connect(_launch.bind(str(god["id"])))
-	column.add_child(launch)
-
-
-static func _label(text: String, font_size: int, color: Color) -> Label:
-	var label := Label.new()
-	label.text = text
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	label.custom_minimum_size.y = font_size + 8
-	label.add_theme_font_size_override("font_size", font_size)
-	label.add_theme_color_override("font_color", color)
-	return label
+func _open_challenge(god_id: String, opener: Button) -> void:
+	hint.hide()
+	challenge.open(god_id, opener)
 
 
 func _launch(god_id: String) -> void:
 	var problem := Challenges.begin(god_id)
-	if problem != "":
-		_show_status(problem)
-		return
-	Routes.go(get_tree(), Routes.PRE_BATTLE)
+	if problem.is_empty():
+		_leave(Routes.PRE_BATTLE)
+	else:
+		challenge.show_problem(problem)
+
+
+func _show_hint(button: Button, message: String) -> void:
+	$Hint/Message.text = message
+	hint.show()
+	hint.reset_size()
+	var anchor := button.get_global_rect()
+	var x := anchor.get_center().x - hint.size.x * 0.5
+	var y := anchor.position.y - hint.size.y - UITheme.GAP_SMALL
+	if y < $Content.position.y:
+		y = anchor.end.y + UITheme.GAP_SMALL
+	hint.global_position = Vector2(clampf(x, UITheme.MARGIN_SCREEN,
+		size.x - hint.size.x - UITheme.MARGIN_SCREEN), y)
+	hide_hint.start()
+
+
+func _on_scroll(_value: float) -> void:
+	hint.hide()
 
 
 func _show_status(message: String) -> void:
@@ -76,8 +96,18 @@ func _show_status(message: String) -> void:
 	status.show()
 
 
+func _leave(route: String) -> void:
+	get_tree().set_meta(SCROLL_KEY, scroll.scroll_vertical)
+	Routes.go_with_override(get_tree(), scene_changer, route)
+
+
 func _on_back() -> void:
-	Routes.go(get_tree(), Routes.MAIN_MENU)
+	if challenge.visible:
+		challenge.dismiss()
+	elif hint.visible:
+		hint.hide()
+	else:
+		_leave(Routes.MAIN_MENU)
 
 
 func _unhandled_input(event: InputEvent) -> void:

@@ -378,11 +378,32 @@ Les decks se règlent dans `data/campaign/authoring/final_marathon.json`.
 Le générateur les intègre au nœud `final_01`. Les dialogues se trouvent
 dans `data/story/dialogues.json`, sous les identifiants `final_marathon_*`.
 
-### Contenu additionnel
+### Le Panthéon
 
-La première victoire du marathon ouvre les six défis de l’accueil. Les
-défis utilisent les decks des six IA spécialisées et se jouent au premier
-à trois victoires. La récompense est symbolique.
+La première victoire du marathon débloque le Panthéon à l’accueil.
+Chaque adversaire joue son deck spécialisé. Le premier à remporter trois
+manches gagne la série. Le joueur utilise le deck actif du bestiaire.
+Avec un dieu équipé, le deck doit contenir au moins une carte de sa famille.
+Cette condition est propre au Panthéon.
+
+« Voir le défi » ouvre la fiche du dieu sans lancer la série. Les huit
+cartes restent face cachée jusqu’à la première série gagnée contre ce dieu,
+y compris Sans dieu. La fiche lit ensuite le deck du modèle adverse et
+permet de consulter chaque carte à son niveau réel. Elle indique aussi
+la médaille à obtenir ou déjà acquise avec le dieu équipé. « Affronter »
+mène au tirage au sort, puis « Commencer » ouvre le plateau. Si le deck
+actif est incompatible, « Modifier mon deck » mène au bestiaire.
+
+Une série gagnée coche la fiche de l’adversaire. Une victoire Sans dieu
+donne la coche seule. Une victoire avec un dieu ajoute sa médaille sur
+cette fiche, une seule fois par paire. Les duels contre son propre dieu
+comptent, soit 36 médailles pour les six adversaires. Toucher une empreinte
+hexagonale vide indique le dieu à jouer. Toucher un médaillon à rubans
+indique la victoire obtenue. Au retour direct de l’écran de résultat,
+le nouveau médaillon s’insère dans son emplacement. Si les animations
+sont réduites, il apparaît immédiatement. Une couronne distingue
+les fiches complètes. Les combats de campagne et de PVP ne donnent aucune
+médaille, tout comme les abandons et les séries perdues.
 
 La révélation se joue au retour à l’accueil après la première victoire.
 Le réglage `beastpact/extra_content/preview` est désactivé par défaut. Il
@@ -396,8 +417,8 @@ lancer depuis `rl`.
 .\.venv311\Scripts\python.exe scripts\export_boss_preview.py
 ```
 
-Les fichiers générés dans `game/data/bosses` sont ignorés par Git. Une
-version de diffusion désactive l’autorisation des modèles du pilote et
+Les six modèles dans `game/data/bosses` sont versionnés et vérifiés à
+l’export. Une version de diffusion désactive l’autorisation des modèles du pilote et
 utilise les modèles certifiés exportés dans ce même dossier.
 
 ### Dix mini-boss facultatifs et leurs approches

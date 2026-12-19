@@ -43,6 +43,7 @@ static func _make_label(font_size: int, color: Color) -> Label:
 func show_view(view: Dictionary) -> void:
 	_score_label.text = str(view.get("score", ""))
 	_caption_label.text = str(view.get("caption", ""))
+	_caption_label.visible = _caption_label.text != ""
 	_note_label.text = str(view.get("note", ""))
 	_note_label.visible = _note_label.text != ""
 	visible = true

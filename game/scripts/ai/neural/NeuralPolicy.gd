@@ -9,6 +9,26 @@ var metadata: Dictionary = {}
 var _tensors: Dictionary = {}
 
 
+## Consultation du deck uniquement. Le combat exige toujours le chargement complet.
+static func preview_metadata(path: String) -> Dictionary:
+	var file := FileAccess.open(path, FileAccess.READ)
+	return _read_header(file).get("metadata", {}) if file != null else {}
+
+
+static func _read_header(file: FileAccess) -> Dictionary:
+	if file.get_length() > MAX_BYTES or file.get_buffer(MAGIC.length()).get_string_from_utf8() != MAGIC:
+		return {}
+	var header_size := file.get_32()
+	var expected_digest := file.get_buffer(32)
+	if header_size <= 0 or header_size > 1048576 or header_size > file.get_length() - file.get_position():
+		return {}
+	var header := file.get_buffer(header_size)
+	var parsed: Variant = JSON.parse_string(header.get_string_from_utf8())
+	if not parsed is Dictionary or int(parsed.get("schema", 0)) != 2:
+		return {}
+	return {"metadata": parsed, "bytes": header, "digest": expected_digest}
+
+
 func load_file(path: String, require_validated: bool = true,
 		require_training_identity: bool = true) -> Error:
 	metadata = {}
@@ -16,16 +36,10 @@ func load_file(path: String, require_validated: bool = true,
 	var file := FileAccess.open(path, FileAccess.READ)
 	if file == null:
 		return FileAccess.get_open_error()
-	if file.get_length() > MAX_BYTES or file.get_buffer(MAGIC.length()).get_string_from_utf8() != MAGIC:
+	var info := _read_header(file)
+	if info.is_empty():
 		return ERR_FILE_CORRUPT
-	var header_size := file.get_32()
-	var expected_digest := file.get_buffer(32)
-	if header_size <= 0 or header_size > 1048576 or header_size > file.get_length() - file.get_position():
-		return ERR_FILE_CORRUPT
-	var header := file.get_buffer(header_size)
-	var parsed: Variant = JSON.parse_string(header.get_string_from_utf8())
-	if not parsed is Dictionary or int(parsed.get("schema", 0)) != 2:
-		return ERR_FILE_CORRUPT
+	var parsed: Dictionary = info["metadata"]
 	if parsed.get("dtype", "") != "float32-le":
 		return ERR_INVALID_DATA
 	var spec: Dictionary = parsed.get("policy_spec", {})
@@ -48,9 +62,9 @@ func load_file(path: String, require_validated: bool = true,
 	var weights := file.get_buffer(file.get_length() - file.get_position())
 	var digest := HashingContext.new()
 	digest.start(HashingContext.HASH_SHA256)
-	digest.update(header)
+	digest.update(info["bytes"])
 	digest.update(weights)
-	if digest.finish() != expected_digest:
+	if digest.finish() != info["digest"]:
 		return ERR_FILE_CORRUPT
 	digest.start(HashingContext.HASH_SHA256)
 	digest.update(weights)

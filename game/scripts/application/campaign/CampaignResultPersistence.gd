@@ -8,6 +8,7 @@ const Gates := preload("res://scripts/data/progression/ContentGateConfig.gd")
 const Profile := preload("res://scripts/data/PlayerData.gd")
 
 var reward: Dictionary = {}
+var new_medal := false
 var _result: Dictionary
 var _service: CampaignService
 var _node_id: String
@@ -33,8 +34,18 @@ func _init(profile: Profile, result: Dictionary, service: CampaignService, node_
 func persist() -> Error:
 	if _finished:
 		return OK
-	var error := _profile.record_match(_result) if _node_id == "" else _persist_campaign()
+	var error := _persist_match() if _node_id == "" else _persist_campaign()
 	_finished = error == OK
+	return error
+
+
+func _persist_match() -> Error:
+	if not _result.get("pantheon_victory", false):
+		return _profile.record_match(_result)
+	var winners: Array = _profile.pantheon_results().get(_result["opponent_god_id"], [])
+	var player: String = _result["player_god_id"]
+	var error := _profile.record_match(_result)
+	new_medal = error == OK and player != "" and not winners.has(player)
 	return error
 
 

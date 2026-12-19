@@ -13,6 +13,7 @@ const CampaignGraphModel := preload("res://scripts/domain/campaign/CampaignGraph
 const CampaignProgressModel := preload("res://scripts/domain/campaign/CampaignProgress.gd")
 const CampaignStoreModel := preload("res://scripts/data/campaign/CampaignProgressStore.gd")
 const CampaignServiceModel := preload("res://scripts/application/campaign/CampaignService.gd")
+const Challenges := preload("res://scripts/application/campaign/BossChallenges.gd")
 ## Secondes de jeu : avec --fixed-fps 60, la limite ne dépend pas de la machine.
 const TIME_LIMIT := 120.0
 
@@ -71,6 +72,7 @@ func _run() -> void:
 	await _check_evolution_inputs()
 	await _check_button_inputs()
 	await _check_main_menu()
+	await _check_pantheon()
 	await _check_laboratory_and_quest_scroll()
 	await _check_pvp_lobby()
 	await _check_pvp_draft_touch()
@@ -543,6 +545,144 @@ func _check_main_menu() -> void:
 		await _swipe(_center(button), Vector2(0, -150))
 		_check(activations[0] == 1, "accueil : glisser depuis %s ne déclenche rien" % button.name)
 	await _remove(menu)
+
+
+func _check_pantheon() -> void:
+	var preview := Challenges.preview_enabled()
+	var before := PlayerData.get_profile()
+	var profile := before.duplicate(true)
+	profile["player_god_id"] = "veskar"
+	profile["decks_by_god"]["veskar"][0] = ProfileFixture.DECK.duplicate()
+	profile["selected_deck_by_god"]["veskar"] = 0
+	profile["pantheon"] = {"veskar": ["nerava"], "kharun": []}
+	PlayerData._apply_profile(profile)
+	ProjectSettings.set_setting(Challenges.PREVIEW_SETTING, true)
+	var page := await _open_scene(GameRoutes.BOSS_CHALLENGES)
+	var routes := []
+	page.scene_changer = func(route: String): routes.append(route)
+	var first: Control = page.cards.get_child(0)
+	_check(first.mark.visible and not page.cards.get_child(1).mark.visible
+		and page.cards.get_child(2).mark.visible and first.launch.text == "VOIR LE DÉFI"
+		and not page.has_node("Content/Rules")
+		and page.get_node("Content/Summary/Medals").text == "1/36 médailles"
+		and page.get_node("Content/Summary/Victories").text == "2/6 dieux vaincus",
+		"Panthéon : la coche compte aussi les victoires Sans dieu")
+	var last: Button = first.medals.get_child(-1)
+	await _tap(_center(last))
+	_check(page.hint.visible and page.hint.get_child(0).text.contains("Énigma")
+		and page.hint.size.y < 200 and page.hint.get_global_rect().end.x <= page.size.x,
+		"Panthéon : aide compacte et lisible pour la dernière médaille manquante")
+	await _tap(_center(first.medals.get_child(1)))
+	_check(page.hint.visible and page.hint.get_child(0).text.contains("Victoire de Nérava"),
+		"Panthéon : la médaille identifie le dieu victorieux")
+	await _swipe(_center(first.launch), Vector2(0, -180))
+	_check(page.scroll.scroll_vertical > 0 and not page.hint.visible and not page.challenge.visible,
+		"Panthéon : défiler depuis Voir le défi ferme l'aide sans ouvrir de fiche")
+	await _reset_scroll(page.scroll)
+	await _check_pantheon_popup(page, routes)
+	await _check_pantheon_reward(page, profile)
+	PlayerData._decks_by_god[PlayerData.player_god_id][PlayerData.get_selected_deck()] = []
+	await _tap(_center(first.launch))
+	_check(page.challenge.visible and page.challenge.problem.visible and routes.is_empty()
+		and page.challenge.action.text == "MODIFIER MON DECK" and page.challenge.deck.get_child(0) is MonsterCard,
+		"Panthéon : deck incomplet bloqué, inspection toujours accessible")
+	await _tap(_center(page.challenge.action))
+	_check(routes == [GameRoutes.COLLECTION], "Panthéon : la modale ouvre le bestiaire")
+	page.challenge.dismiss()
+	page.scroll.scroll_vertical = 410
+	await _settle()
+	await _tap(_center(page.back))
+	await _remove(page)
+	var restored := await _open_scene(GameRoutes.BOSS_CHALLENGES)
+	_check(restored.scroll.scroll_vertical == 410, "Panthéon : la liste retrouve sa position au retour")
+	await _remove(restored)
+	await _check_pantheon_insertion()
+	PlayerData._apply_profile(before)
+	get_tree().remove_meta(&"pantheon_scroll")
+	ProjectSettings.set_setting(Challenges.PREVIEW_SETTING, preview)
+
+
+func _check_pantheon_popup(page: Control, routes: Array) -> void:
+	var popup: Control = page.challenge
+	var opener: Button = page.cards.get_child(1).launch
+	var original := BattleContext.current_opponent()
+	await _tap(_center(opener))
+	_check(popup.visible and popup.action.text == "AFFRONTER" and routes.is_empty()
+		and BattleContext.current_opponent() == original and popup.medal_label.text == "Médaille de Véskar à obtenir",
+		"Panthéon : consulter Nérava ne lance rien et indique le médaillon visé")
+	_check(popup.deck.get_child_count() == 8 and popup.deck.get_children().all(
+		func(child): return not child is MonsterCard and child.accessibility_name.is_empty()),
+		"Panthéon : huit dos sans identité avant de vaincre ce dieu")
+	await _tap(_center(popup.deck.get_child(0)))
+	_check(not popup.inspector.visible and popup.visible, "Panthéon : carte masquée non consultable")
+	await _tap(_center(popup.close_button))
+	_check(not popup.visible and opener.has_focus(), "Panthéon : retour à la fiche d’origine")
+	await _tap(_center(page.cards.get_child(2).launch))
+	var card: Control = popup.deck.get_child(0)
+	_check(card is MonsterCard and popup.deck.get_child_count() == 8,
+		"Panthéon : une victoire Sans dieu révèle le deck de Kharûn")
+	if card is MonsterCard:
+		await _tap(_center(card))
+		_check(popup.inspector.visible and not popup.inspector.use_button.visible
+			and popup.inspector._shown_variant == card.get_monster_id(),
+			"Panthéon : inspection en lecture seule de la forme jouée")
+		page._on_back()
+		_check(not popup.inspector.visible and popup.visible, "Panthéon : retour de l'inspection au défi")
+	await _tap(_point(page, Vector2(26, 48)))
+	_check(not popup.visible and routes.is_empty(), "Panthéon : fermeture hors de la fiche")
+	await _tap(_center(page.cards.get_child(0).launch))
+	var preview := Challenges.revealed_deck("veskar")
+	await _tap(_center(popup.action))
+	_check(routes == [GameRoutes.PRE_BATTLE] and BattleContext.challenge_ai != null
+		and BattleContext.current_opponent().get("deck") == preview and preview.size() == 8,
+		"Panthéon : Affronter prépare le même deck puis ouvre le tirage au sort")
+	popup.dismiss()
+	BattleContext.select_opponent(original)
+	routes.clear()
+
+
+func _check_pantheon_reward(page: Control, profile: Dictionary) -> void:
+	var popup: Control = page.challenge
+	var opener: Button = page.cards.get_child(0).launch
+	var state := profile.duplicate(true)
+	state["player_god_id"] = "ilyr"
+	state["pantheon"]["veskar"] = ["ilyr"]
+	PlayerData._apply_profile(state)
+	await _tap(_center(opener))
+	_check(popup.reward.visible and popup.medal_label.text == "Médaille d’Ilyr obtenue",
+		"Panthéon : la fiche identifie la médaille déjà obtenue")
+	popup.dismiss()
+	state["player_god_id"] = ""
+	PlayerData._apply_profile(state)
+	await _tap(_center(opener))
+	_check(not popup.reward.visible and popup.badge.get_child_count() == 0,
+		"Panthéon : aucune médaille proposée Sans dieu")
+	popup.dismiss()
+	state["player_god_id"] = "veskar"
+	state["pantheon"]["veskar"] = MonsterLoader.get_all_gods().map(func(god): return god["id"])
+	PlayerData._apply_profile(state)
+	await _tap(_center(opener))
+	_check(popup.reward.visible and popup.medal_label.text == "Collection complète"
+		and popup.badge.get_child_count() == 0, "Panthéon : couronne pour une collection complète")
+	popup.dismiss()
+	PlayerData._apply_profile(profile)
+
+
+func _check_pantheon_insertion() -> void:
+	var reduced: bool = Accessibility.reduced_motion
+	for immediate in [false, true]:
+		Accessibility.reduced_motion = immediate
+		get_tree().set_meta(GameRoutes.PANTHEON_INSERTION, {"opponent": "veskar", "player": "nerava"})
+		var page := await _open_scene(GameRoutes.BOSS_CHALLENGES)
+		var first: Control = page.cards.get_child(0)
+		var medal: Control = first.medals.get_node("nerava").get_child(0)
+		_check(not get_tree().has_meta(GameRoutes.PANTHEON_INSERTION)
+			and page.scroll.scroll_vertical == 0 and medal.get_child_count() == (1 if immediate else 2),
+			"Panthéon : retour sur la fiche gagnée, mouvement réduit %s" % immediate)
+		_check(first.medals.get_node("veskar").get_child(0).get_child_count() == 1,
+			"Panthéon : le logement voisin reste vide")
+		await _remove(page)
+	Accessibility.reduced_motion = reduced
 
 
 func _check_laboratory_and_quest_scroll() -> void:

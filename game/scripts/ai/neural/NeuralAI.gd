@@ -16,9 +16,17 @@ func _init(path: String, require_validated: bool = true, require_training_identi
 
 
 func deck_for(god_id: String) -> Array:
-	if not _loaded or str(_policy.metadata.get("god", "")) != god_id:
+	return _deck_from(_policy.metadata, god_id) if _loaded else []
+
+
+static func preview_deck(path: String, god_id: String) -> Array:
+	return _deck_from(Policy.preview_metadata(path), god_id)
+
+
+static func _deck_from(metadata: Dictionary, god_id: String) -> Array:
+	if str(metadata.get("god", "")) != god_id:
 		return []
-	var deck: Variant = _policy.metadata.get("deck")
+	var deck: Variant = metadata.get("deck")
 	return deck.duplicate() if deck is Array else []
 
 

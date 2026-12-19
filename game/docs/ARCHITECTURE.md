@@ -234,7 +234,7 @@ renomme : une coupure ne laisse jamais un profil à moitié écrit. Un fichier
 illisible est renommé `savegame.json.unreadable` au lieu d'être écrasé, et un
 remplacement interrompu est récupéré au chargement suivant.
 
-Le format version 13 contient `decks_by_god` (trois tableaux d'identifiants de formes par dieu),
+Le format version 15 contient `decks_by_god` (trois tableaux d'identifiants de formes par dieu),
 `selected_deck_by_god` (indices de 0 à 2), `player_god_id`, `player_name` et
 `stats`, ainsi que `inventory` (soldes par famille, dieux débloqués, niveaux acquis,
 cartes de quête réservées et curseurs de transaction),
@@ -247,6 +247,15 @@ migre les profils sans version et la version 1 : l'ancien `player_deck` devient
 l'emplacement 1 du dieu équipé, ou du dieu déduit des cartes si nécessaire.
 Chaque emplacement est nettoyé dans sa propre famille ; les autres emplacements
 commencent vides. Un chargement seul ne réécrit pas le fichier.
+
+Le dictionnaire `pantheon` associe chaque adversaire vaincu aux identifiants
+des dieux victorieux. Une liste vide représente une victoire Sans dieu.
+Les profils antérieurs commencent avec un dictionnaire vide. Les statistiques
+de manches ne permettent pas de reconstituer les confrontations passées.
+`BattleContext` identifie une victoire de série au Panthéon et transmet les
+deux dieux de la session. `PlayerData.record_match` sauvegarde le palmarès et
+les statistiques ensemble. L'écran de résultat ne présente une nouvelle
+médaille qu'après confirmation de cette écriture.
 
 `EconomyTransaction` prépare les compteurs via `QuestJournal` avant de confier
 l'inventaire et les quêtes à une unique écriture `PlayerData.commit_economy()`.

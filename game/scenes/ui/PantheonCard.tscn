@@ -1,0 +1,67 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/pantheon/PantheonCard.gd" id="1_card"]
+[ext_resource type="Script" path="res://scripts/ui/input/TouchButton.gd" id="2_touch"]
+
+[node name="PantheonCard" type="PanelContainer"]
+size_flags_horizontal = 3
+mouse_filter = 1
+script = ExtResource("1_card")
+
+[node name="Row" type="HBoxContainer" parent="."]
+layout_mode = 2
+mouse_filter = 1
+theme_override_constants/separation = 24
+
+[node name="Portrait" type="TextureRect" parent="Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 0.56
+mouse_filter = 2
+texture_filter = 4
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Details" type="VBoxContainer" parent="Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 1
+theme_override_constants/separation = 12
+
+[node name="Identity" type="HBoxContainer" parent="Row/Details"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Names" type="VBoxContainer" parent="Row/Details/Identity"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="God" type="Label" parent="Row/Details/Identity/Names"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 48
+
+[node name="Title" type="Label" parent="Row/Details/Identity/Names"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+
+[node name="Mark" type="Control" parent="Row/Details/Identity"]
+custom_minimum_size = Vector2(88, 88)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Medals" type="HBoxContainer" parent="Row/Details"]
+custom_minimum_size = Vector2(0, 104)
+layout_mode = 2
+mouse_filter = 1
+theme_override_constants/separation = 4
+
+[node name="Launch" type="Button" parent="Row/Details"]
+custom_minimum_size = Vector2(0, 98)
+layout_mode = 2
+theme_type_variation = &"PrimaryButton"
+theme_override_font_sizes/font_size = 36
+text = "VOIR LE DÉFI"
+script = ExtResource("2_touch")

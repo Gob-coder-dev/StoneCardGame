@@ -1,7 +1,9 @@
-## Déblocage après le marathon et préparation des duels FT3.
+## Déblocage du Panthéon après le marathon et préparation des duels.
 extends RefCounted
 
 const NeuralBoss := preload("res://scripts/ai/neural/NeuralAI.gd")
+const BOSS_PATH := "res://data/bosses/%s.sspolicy"
+const SERIES := SeriesRules.SERIES_FT3
 const PREVIEW_SETTING := "beastpact/extra_content/preview"
 const LOCAL_TEST_ACCESS := "user://extra-content-test-access"
 const PILOT_SETTING := "beastpact/extra_content/allow_pilot_policies"
@@ -23,16 +25,37 @@ static func available() -> bool:
 		or (OS.has_feature("editor") and FileAccess.file_exists(LOCAL_TEST_ACCESS))
 
 
+static func deck_problem() -> String:
+	var deck := PlayerData.get_active_deck()
+	var player := PlayerData.player_god_id
+	if not DeckRules.is_deck_valid(MonsterLoader, deck, player):
+		return "Complétez votre deck dans le bestiaire avant de lancer un défi."
+	if player != "" and DeckRules.affinity_count(MonsterLoader, deck, player) == 0:
+		var god := MonsterLoader.get_god(player)
+		return "Pour combattre avec %s, ajoutez au moins une carte de sa famille (%s) à votre deck." % [
+			god["name"], god["family_name"]]
+	return ""
+
+
+## La présence de la clé suffit, y compris pour une victoire Sans dieu.
+static func revealed_deck(god_id: String) -> Array:
+	if not available() or not PlayerData.pantheon_results().has(god_id):
+		return []
+	var deck := NeuralBoss.preview_deck(BOSS_PATH % god_id, god_id)
+	return deck if DeckRules.is_deck_valid(MonsterLoader, deck, god_id) else []
+
+
 static func begin(god_id: String) -> String:
 	if not available():
 		return "Remportez le marathon du Pr. Stone pour débloquer ces défis."
 	var god := MonsterLoader.get_god(god_id)
 	if god.is_empty():
 		return "Dieu inconnu."
+	var problem := deck_problem()
+	if not problem.is_empty():
+		return problem
 	var deck := PlayerData.get_active_deck()
-	if not DeckRules.is_deck_valid(MonsterLoader, deck, PlayerData.player_god_id):
-		return "Complétez votre deck dans la collection avant de lancer un défi."
-	var path := "res://data/bosses/%s.sspolicy" % god_id
+	var path := BOSS_PATH % god_id
 	if not FileAccess.file_exists(path):
 		return "Le modèle de %s est absent." % god["name"]
 	# Les défis acceptent un entraînement antérieur tant que le modèle peut être exécuté.
@@ -49,14 +72,12 @@ static func begin(god_id: String) -> String:
 		"name": god["name"],
 		"god_id": god_id,
 		"deck": boss_deck,
-		"difficulty_label": "DIFFICULTÉ MAX",
-		"bracket_label": "PUISSANCE DES CARTES MAX",
 	}
 	var session := CampaignModeSession.new()
 	var prepared := session.configure({
 		"mode": GameModeRules.MODE_CLASSIC,
 		"power_tier": CardPowerTierRules.MAX_TIER,
-		"series": SeriesRules.SERIES_FT3,
+		"series": SERIES,
 	}, {"god_id": PlayerData.player_god_id, "deck": deck}, opponent, randi())
 	if not bool(prepared["ok"]) or not session.confirm_local():
 		return str(prepared.get("reason", "Le défi n’a pas pu être préparé."))

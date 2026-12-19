@@ -281,10 +281,10 @@ construction hors exécution : elle fournit les 87 decks fixes uniques validés
 dans la campagne.
 
 Le profil local est enregistré dans `user://savegame.json`. Le format actuel est
-la version 14. Il conserve le pseudo, les statistiques, les trois decks de chaque
+la version 15. Il conserve le pseudo, les statistiques, les trois decks de chaque
 dieu et de la banque neutre, le deck sélectionné, les soldes d’âmes, les sections
 divines ouvertes, le plus haut niveau acquis par lignée, les récompenses
-conservées au coffre, les quêtes et les curseurs des
+conservées au coffre, les quêtes, le palmarès du Panthéon et les curseurs des
 transactions de campagne. Après sauvegarde des gains d’une manche, le profil
 conserve son reçu jusqu’à l’enregistrement de la progression et des quêtes.
 Le jeu reprend une écriture en attente au démarrage. Un profil d’une version

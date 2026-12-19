@@ -10,6 +10,7 @@ const EncounterPresenter := preload("res://scripts/ui/campaign/CampaignEncounter
 const TouchButtonModel := preload("res://scripts/ui/input/TouchButton.gd")
 const SeriesPresenter := preload("res://scripts/ui/result/SeriesResultPresenter.gd")
 const Challenges := preload("res://scripts/application/campaign/BossChallenges.gd")
+const Medal := preload("res://scripts/ui/pantheon/PantheonMedal.gd")
 
 ## Deux cartes par ligne sur le canevas 1080. Si un nom de niveau dépasse cette
 ## longueur, les noms sont retirés partout plutôt que tronqués inégalement.
@@ -139,8 +140,15 @@ func _build_series_view() -> Dictionary:
 		"score_one": BattleContext.last_score_human,
 		"score_two": BattleContext.last_score_ai,
 	}, GameState.PLAYER_ONE, _player_name, _opponent_name)
-	if _challenge and bool(view.get("local_won", false)):
-		view["note"] = "L’HONNEUR ET LA GLOIRE"
+	if _challenge:
+		view["caption"] = ""
+		if BattleContext.last_result_saved and bool(view.get("local_won", false)):
+			var opponent := BattleContext.effective_opponent_god_id()
+			var player := BattleContext.effective_player_god_id()
+			var winner := str(MonsterLoader.get_god(player).get("name", "Sans dieu"))
+			var medals: Array = PlayerData.pantheon_results().get(opponent, [])
+			view["caption"] = "%s contre %s" % [winner, _opponent_name]
+			view["note"] = "%d/%d médailles" % [medals.size(), MonsterLoader.get_all_gods().size()]
 	return view
 
 
@@ -216,6 +224,9 @@ func _refresh_reward() -> void:
 	for child in reward_cards.get_children():
 		reward_cards.remove_child(child)
 		child.queue_free()
+	if _challenge and BattleContext.earned_pantheon_medal():
+		_show_medal()
+		return
 	if not _campaign or BattleContext.last_winner != GameState.PLAYER_HUMAN \
 			or BattleContext.last_reward.is_empty():
 		return
@@ -241,6 +252,20 @@ func _refresh_reward() -> void:
 	## Le parcours de Pr. Stone met ces récompenses en surbrillance : le bloc
 	## entier devient une ancre réelle dès qu'il est visible.
 	StoryService.register_anchor("result.rewards", rewards)
+
+
+func _show_medal() -> void:
+	reward_divider.show()
+	rewards.show()
+	reward_soul_row.hide()
+	reward_cards.show()
+	$VBoxCenter/ResultCard/Content/Rewards/Title.text = "NOUVELLE MÉDAILLE"
+	var medal := Medal.new(MonsterLoader.get_god(BattleContext.effective_player_god_id()), true)
+	medal.custom_minimum_size = Vector2(130, 182)
+	reward_cards.add_child(medal)
+	await get_tree().process_frame
+	if is_instance_valid(medal) and medal.is_inside_tree():
+		medal.reveal()
 
 
 func _add_reward_card(card_reward: Dictionary, deferred: bool) -> void:
@@ -290,7 +315,7 @@ func _add_unlock_message(unlock: Dictionary) -> void:
 ## Les résultats de campagne donnent accès à la carte et à une nouvelle tentative.
 func _apply_campaign_copy() -> void:
 	if _challenge:
-		level_btn.text = "Retour aux défis"
+		level_btn.text = "Retour au Panthéon"
 		return
 	if not _campaign:
 		return
@@ -386,6 +411,9 @@ func _on_retry_save() -> void:
 	retry_save_btn.disabled = false
 	_refresh_reward()
 	if error == OK:
+		if _challenge:
+			_series_view = _build_series_view()
+			series_card.show_view(_series_view)
 		save_status.text = "Progression enregistrée."
 		save_status.add_theme_color_override("font_color", UITheme.COL_SUCCESS)
 		retry_save_btn.visible = false
@@ -561,6 +589,11 @@ func _on_replay() -> void:
 ## Le choix d'un autre niveau passe par la carte de campagne.
 func _on_level_select() -> void:
 	if _challenge:
+		if BattleContext.earned_pantheon_medal():
+			get_tree().set_meta(Routes.PANTHEON_INSERTION, {
+				"opponent": BattleContext.effective_opponent_god_id(),
+				"player": BattleContext.effective_player_god_id(),
+			})
 		BattleContext.clear_campaign_node()
 		Routes.go(get_tree(), Routes.BOSS_CHALLENGES)
 		return

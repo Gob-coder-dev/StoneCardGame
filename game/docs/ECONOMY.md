@@ -35,8 +35,9 @@ attribution par lignée et la libère à l’ouverture de la section.
 
 ## Sauvegarde et profil de test
 
-Le profil version 14 stocke les soldes, les dieux ouverts, le plus haut
+Le profil version 15 stocke les soldes, les dieux ouverts, le plus haut
 niveau acquis de chaque lignée, le coffre et les reçus de transaction.
+Les médailles du Panthéon restent distinctes des gains économiques.
 Un achat du laboratoire enregistre également l’événement de quête dans
 la même écriture atomique. Le reçu de combat permet de reprendre une
 finalisation interrompue sans verser à nouveau les gains.

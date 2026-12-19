@@ -283,6 +283,10 @@ func persist_result() -> Error:
 	return last_save_error
 
 
+func earned_pantheon_medal() -> bool:
+	return last_result_saved and _result_persistence != null and _result_persistence.new_medal
+
+
 func _result_snapshot() -> Dictionary:
 	var mode := mode_state()
 	var rules: Dictionary = mode.get("rules", {})
@@ -293,6 +297,7 @@ func _result_snapshot() -> Dictionary:
 	if campaign_marathon != null:
 		series_format = CampaignNode.FORMAT_MARATHON
 		result_index = campaign_marathon.results_count
+	var victory := campaign_victory_confirmed()
 	return {
 		"npc_id": last_result_npc_id,
 		"winner": last_winner,
@@ -306,6 +311,7 @@ func _result_snapshot() -> Dictionary:
 		"mode": str(rules.get("mode", GameModeRules.MODE_CLASSIC)),
 		"series": series_format,
 		"round_index": result_index,
-		"campaign_victory": campaign_victory_confirmed(),
+		"campaign_victory": victory,
+		"pantheon_victory": challenge_ai != null and campaign_mode_session != null and victory,
 		"opponent_god_id": effective_opponent_god_id(),
 	}

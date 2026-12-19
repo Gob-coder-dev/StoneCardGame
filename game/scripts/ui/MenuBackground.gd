@@ -52,7 +52,7 @@ func _ready() -> void:
 
 func set_god(god: Dictionary) -> void:
 	neon_primary_color = _god_color(god)
-	neon_secondary_color = _god_secondary_color(god, neon_primary_color)
+	neon_secondary_color = god_secondary_color(god, neon_primary_color)
 	neon_tertiary_color = _neon_variant(neon_primary_color, -1.0)
 	queue_redraw()
 
@@ -92,7 +92,7 @@ func _set_result_color(color: Color) -> void:
 
 ## Accent dérivé du dieu : la teinte et la valeur s'écartent assez pour que les
 ## trois néons d'un menu se lisent comme trois couleurs, sans quitter la gamme.
-func _neon_variant(base: Color, direction: float) -> Color:
+static func _neon_variant(base: Color, direction: float) -> Color:
 	var hue := fposmod(base.h + NEON_HUE_SHIFT * direction, 1.0)
 	var saturation := base.s
 	var value := base.v
@@ -120,7 +120,7 @@ func _god_color(god: Dictionary) -> Color:
 
 ## Les dieux dérivent leur second néon de leur couleur ; les deux identités sans
 ## dieu fournissent une palette explicite pour coller à leur illustration.
-func _god_secondary_color(god: Dictionary, primary: Color) -> Color:
+static func god_secondary_color(god: Dictionary, primary: Color) -> Color:
 	var value := str(god.get("secondary_color", ""))
 	return Color(value) if value != "" else _neon_variant(primary, 1.0)
 

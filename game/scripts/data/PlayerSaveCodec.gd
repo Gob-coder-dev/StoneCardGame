@@ -1,6 +1,7 @@
 ## Format de sauvegarde et évolution des profils, sans lecture/écriture disque.
 extends RefCounted
-const VERSION := 14
+const VERSION := 15
+const ChallengeProgress := preload("res://scripts/domain/BossChallengeProgress.gd")
 const Integer := preload("res://scripts/domain/IntegerValue.gd")
 const StatsRules := preload("res://scripts/domain/ProfileStatsRules.gd")
 const EconomyConfigModel := preload("res://scripts/data/economy/EconomyConfig.gd")
@@ -19,7 +20,7 @@ static func supports(raw: Dictionary) -> bool:
 static func is_complete(raw: Dictionary) -> bool:
 	if not supports(raw):
 		return true
-	if Integer.read(raw.get("save_version", 0)) == VERSION:
+	if Integer.read(raw.get("save_version", 0)) >= 14:
 		var inventory: Variant = raw.get("inventory")
 		return raw.get("decks_by_god") is Dictionary and raw.get("selected_deck_by_god") is Dictionary \
 			and raw.get("stats") is Dictionary and raw.get("quests") is Dictionary \
@@ -41,13 +42,14 @@ static func _valid_balances(raw: Variant) -> bool:
 static func encode(decks: Dictionary, selections: Dictionary, god: String,
 		player_name: String, stats: Dictionary, inventory: Dictionary = {},
 		quests: Dictionary = {}, legacy_campaign_stats: Dictionary = {},
-		pending_campaign_result: Dictionary = {}) -> Dictionary:
+		pending_campaign_result: Dictionary = {}, pantheon: Dictionary = {}) -> Dictionary:
 	var actual_inventory := inventory.duplicate(true) if not inventory.is_empty() \
 		else _legacy_inventory().to_dict()
 	var result := {"save_version": VERSION, "decks_by_god": decks.duplicate(true),
 		"selected_deck_by_god": selections.duplicate(),
 		"player_god_id": god, "player_name": player_name, "stats": stats.duplicate(true),
-		"inventory": actual_inventory, "quests": quests.duplicate(true)}
+		"inventory": actual_inventory, "quests": quests.duplicate(true),
+		"pantheon": pantheon.duplicate(true)}
 	if not legacy_campaign_stats.is_empty():
 		result["legacy_campaign_stats"] = legacy_campaign_stats.duplicate(true)
 	if not pending_campaign_result.is_empty():
@@ -92,8 +94,9 @@ static func decode(raw: Dictionary) -> Dictionary:
 		god = ""
 	var quests: Dictionary = raw.get("quests", {}) if raw.get("quests") is Dictionary else {}
 	var pending: Variant = raw.get("pending_campaign_result", {})
+	var pantheon := ChallengeProgress.normalize(raw.get("pantheon"), MonsterLoader.get_all_gods())
 	return encode(decks, selections, god, player_name, stats, inventory.to_dict(), quests, legacy,
-		pending if pending is Dictionary else {})
+		pending if pending is Dictionary else {}, pantheon)
 
 
 static func starter_profile() -> Dictionary:
