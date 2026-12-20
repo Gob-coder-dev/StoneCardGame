@@ -49,8 +49,9 @@ func _ensure_daily(state: StateModel, today: int) -> bool:
 	if state.day_index >= today:
 		return false
 	var eligible := Callable(self, "_eligible")
-	var previous: Array = DrawModel.draw(ConfigModel.dailies(), today - 1,
-		ConfigModel.daily_count(), eligible, []).get("ids", [])
+	# Seul le tirage réellement vu la veille est à exclure. Après une absence,
+	# il n'y a pas de liste à reconstituer.
+	var previous: Array = state.daily_ids if state.day_index == today - 1 else []
 	var drawn := DrawModel.draw(ConfigModel.dailies(), today,
 		ConfigModel.daily_count(), eligible, previous)
 	state.reset_daily(today, _string_array(drawn.get("ids", [])),

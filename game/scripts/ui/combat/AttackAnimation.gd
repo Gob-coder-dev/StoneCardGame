@@ -161,16 +161,14 @@ func _draw_projectile(projectile: Dictionary) -> void:
 	if alpha <= 0.01:
 		return
 	var kind := str(projectile["kind"])
-	var color := Symbols.GOLD
-	match kind:
-		"long": color = Symbols.LONG
-		"random": color = Symbols.FORTUNE
-		"swarm": color = Symbols.SWARM
-	color.a = alpha
 	var launch := smoothstep(0.0, Timeline.WINDUP, elapsed)
 	var length := _square * (0.080 if kind == "long" else 0.060) * launch
 	if length < 0.5:
 		return
+	if kind == "random" or kind == "swarm":
+		Symbols.draw_flying_blade(self, point, direction, length, kind, alpha)
+		return
+	var color := Color(Symbols.LONG if kind == "long" else Symbols.GOLD, alpha)
 	if kind == "long" and after < 0.0:
 		for trail in range(1, 6):
 			var tail := _position_at(stops, maxf(Timeline.WINDUP, elapsed - trail * 0.013))

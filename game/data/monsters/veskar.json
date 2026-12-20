@@ -416,7 +416,7 @@
                      },
                      {
                          "id":  "la_machine_a_malchance",
-                         "name":  "La Machine à malchance",
+                         "name":  "Le Croque-sous",
                          "rarity":  "epic",
                          "god_id":  "veskar",
                          "description":  "Une machine à sous dont les rouleaux sont des dents. Le levier est un bras, et il faut tirer dessus pour qu'elle cesse de mordre.",
@@ -452,7 +452,7 @@
                      },
                      {
                          "id":  "la_dame_aux_deux_visages",
-                         "name":  "La Dame aux deux visages",
+                         "name":  "La Dame biface",
                          "rarity":  "epic",
                          "god_id":  "veskar",
                          "description":  "Une dame de jeu avec un profil sur chaque face. Les deux refusent de se voir, et c'est toujours celui de derrière qui parle.",

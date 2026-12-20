@@ -1,6 +1,7 @@
 ## Révèle les lames aléatoires vers les faces déjà choisies par le moteur.
 extends "res://scripts/ui/combat/animations/CardRevealAnimation.gd"
 var _targets: Array[Vector2] = []
+var _outwards: Array[Vector2] = []
 
 func play(card: MonsterCard, events: Array, duration: float) -> void:
 	_prepare(card)
@@ -10,6 +11,7 @@ func play(card: MonsterCard, events: Array, duration: float) -> void:
 		var side := str(event["side"])
 		var index := preview.marker_offset("random", side) + int(seen.get(side, 0))
 		_targets.append(_card_transform * card.marker_position(side, index))
+		_outwards.append(_card_transform.basis_xform(MonsterSide.SCREEN[side]).normalized())
 		seen[side] = int(seen.get(side, 0)) + 1
 	for side in MonsterSide.ALL:
 		preview.random_blades[side] = 0
@@ -40,16 +42,8 @@ func _draw_spiral(value: float) -> void:
 			trail_color.a = 0.75 * (1.0 - float(trail) / 10.0)
 			draw_circle(trail_point, _square * (0.025 - trail * 0.0016), trail_color)
 		var point := _spiral_position(value, index)
-		var symbol_size := _square * 0.062
-		draw_circle(point, symbol_size * 0.88, Color("#29142bba"))
 		var direction := (point - _center).normalized()
-		var tangent := Vector2(-direction.y, direction.x)
-		var points := PackedVector2Array([
-			point + direction * symbol_size,
-			point - direction * symbol_size * 0.65 + tangent * symbol_size * 0.65,
-			point - direction * symbol_size * 0.65 - tangent * symbol_size * 0.65
-		])
-		draw_colored_polygon(points, color)
-		points.append(points[0])
-		draw_polyline(points, Color.WHITE, maxf(1.5, _square * 0.008), true)
-		draw_circle(point, symbol_size * 0.19, Color.WHITE)
+		if direction.is_zero_approx():
+			direction = _outwards[index]
+		direction = direction.slerp(_outwards[index], smoothstep(0.78, 0.97, value))
+		Symbols.draw_flying_blade(self, point, direction, _square * 0.062, "random")

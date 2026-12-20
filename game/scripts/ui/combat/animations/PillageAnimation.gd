@@ -279,10 +279,11 @@ func _distribution_branch_point(end: Vector2, index: int, value: float) -> Vecto
 		+ tangent * sin(value * PI) * _square * 0.030 * bend_sign
 
 func _draw_flying_marker(point: Vector2, direction: Vector2, kind: String, marker_size: float, alpha: float) -> void:
+	if kind == "random" or kind == "swarm":
+		Symbols.draw_flying_blade(self, point, direction, marker_size, kind, alpha)
+		return
 	var color := Symbols.GOLD
 	match kind:
-		"random": color = Symbols.FORTUNE
-		"swarm": color = Symbols.SWARM
 		"long": color = Symbols.LONG
 		"shield": color = Symbols.SHIELD
 	color.a = alpha

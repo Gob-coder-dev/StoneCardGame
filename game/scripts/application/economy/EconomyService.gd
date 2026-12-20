@@ -67,10 +67,14 @@ func card_offer(lineage: String, inventory: PlayerInventory,
 	elif price <= 0:
 		reason = "Prix indisponible."
 	elif inventory.balance(family) < price:
-		reason = "Il te manque %s âmes." % str(price - inventory.balance(family))
+		reason = missing_souls_message(price - inventory.balance(family))
 	offer["ok"] = reason.is_empty()
 	offer["reason"] = reason
 	return offer
+
+
+static func missing_souls_message(amount: int) -> String:
+	return "Il te manque 1 âme." if amount == 1 else "Il te manque %d âmes." % amount
 
 
 func improve_card(lineage: String, expected_level: int) -> Dictionary:

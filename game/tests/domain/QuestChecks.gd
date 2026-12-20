@@ -8,6 +8,7 @@ const Calendar := preload("res://scripts/domain/quests/QuestCalendar.gd")
 const StateModel := preload("res://scripts/domain/quests/QuestState.gd")
 const Rules := preload("res://scripts/domain/quests/QuestRules.gd")
 const DrawModel := preload("res://scripts/domain/quests/QuestDraw.gd")
+const Journal := preload("res://scripts/application/quests/QuestJournal.gd")
 const Service := preload("res://scripts/application/quests/QuestService.gd")
 const Events := preload("res://scripts/domain/quests/QuestEventRules.gd")
 const QuestScene := preload("res://scenes/menus/Quests.tscn")
@@ -25,6 +26,7 @@ const CAMPAIGN_PATH := "user://quest_gate_checks.json"
 func run() -> void:
 	var fixture := Fixture.new(Codec.starter_profile())
 	_test_progressive_visibility()
+	_test_consecutive_draws()
 	_prepare_unlocked_content()
 	_test_calendar()
 	_test_configuration()
@@ -70,6 +72,36 @@ func _test_progressive_visibility() -> void:
 	_check(visible.get("boss_cards") == 1 and not visible.has("n4_cards") and not visible.has("series_cards"),
 		"le premier palier conserve les victoires précédentes et masque encore la finale et les N4")
 	PlayerData._apply_profile(Codec.starter_profile())
+
+
+func _test_consecutive_draws() -> void:
+	var definition: Dictionary = CampaignContent.read()["definition"]
+	var graph := CampaignGraphModel.build(definition)
+	var progress := CampaignProgressModel.new()
+	for count in [10, 12, 165]:
+		for node in definition["nodes"].slice(0, count):
+			progress.mark_completed(node["id"])
+		CampaignContext.set_service_for_tests(CampaignServiceModel.new(graph, progress))
+		var journal := Journal.new()
+		var state := StateModel.new()
+		var repeated := 0
+		var stable := true
+		for day in range(20700, 20801):
+			var previous := state.daily_ids.duplicate()
+			journal.sync(state, day)
+			for id in state.daily_ids:
+				if previous.has(id):
+					repeated += 1
+			var saved := state.daily_ids.duplicate()
+			state = StateModel.from_dict(state.to_dict())
+			journal.sync(state, day)
+			stable = stable and state.daily_ids == saved and saved.size() == Config.daily_count()
+		_check(stable and repeated == 0,
+			"quêtes : 100 changements de jour sans répétition après %d nœuds (%d reprises)" % [count, repeated])
+		var fresh := StateModel.new()
+		journal.sync(fresh, 20803)
+		journal.sync(state, 20803)
+		_check(state.daily_ids == fresh.daily_ids, "quêtes : aucune veille inventée après une absence")
 
 
 func _prepare_unlocked_content() -> void:

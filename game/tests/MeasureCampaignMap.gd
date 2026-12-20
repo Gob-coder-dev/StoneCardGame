@@ -30,10 +30,18 @@ func _run() -> void:
 	started = Time.get_ticks_usec()
 	var graph: CampaignGraph = GraphModel.build(definition)
 	var graph_ms := _ms(started)
-	var edge_clearance_ms := _profile_edge_clearance(graph)
-	var encounter_ms := _profile_encounters(definition)
+	var edge_problems: Array[String] = []
+	var encounter_problems: Array[String] = []
+	var edge_clearance_ms := _profile_edge_clearance(graph, edge_problems)
+	var encounter_ms := _profile_encounters(definition, encounter_problems)
 	print("MESURE_CARTE validateur_ms=%.2f controles_aretes_ms=%.2f rencontres_ms=%.2f problemes=%d" % [
 		validator_ms, edge_clearance_ms, encounter_ms, problems.size()])
+	print("MESURE_CARTE problemes_aretes=%d problemes_rencontres=%d" % [
+		edge_problems.size(), encounter_problems.size()])
+	problems.append_array(edge_problems)
+	problems.append_array(encounter_problems)
+	for problem in problems:
+		printerr(problem)
 	var progress := ProgressModel.new()
 	progress.mark_completed("tuto_01")
 	var service := ServiceModel.new(graph, progress, StoreModel.new(PATH), [])
@@ -83,29 +91,27 @@ func _run() -> void:
 	CampaignContext.reset_for_tests()
 	if FileAccess.file_exists(PATH):
 		DirAccess.remove_absolute(PATH)
-	get_tree().quit(0)
+	Audio.quit_game(0 if problems.is_empty() else 1)
 
 
 func _ms(started: int) -> float:
 	return float(Time.get_ticks_usec() - started) / 1000.0
 
 
-func _profile_edge_clearance(graph: CampaignGraph) -> float:
+func _profile_edge_clearance(graph: CampaignGraph, problems: Array[String]) -> float:
 	var started := Time.get_ticks_usec()
 	for edge in graph.edges():
-		var ignored: Array[String] = []
-		LayoutValidatorModel.edge_problems(graph, edge, ignored)
+		LayoutValidatorModel.edge_problems(graph, edge, problems)
 	return _ms(started)
 
 
-func _profile_encounters(definition: Dictionary) -> float:
+func _profile_encounters(definition: Dictionary, problems: Array[String]) -> float:
 	var started := Time.get_ticks_usec()
 	for raw in definition.get("nodes", []):
 		if not raw is Dictionary:
 			continue
 		var node := CampaignNode.from_dict(raw)
-		var ignored: Array[String] = []
-		ignored.append_array(GenerationValidatorModel.node_problems(node,
+		problems.append_array(GenerationValidatorModel.node_problems(node,
 			int(definition.get("campaign_version", 0))))
 	return _ms(started)
 

@@ -429,7 +429,7 @@
                      },
                      {
                          "id":  "la_broyeuse_dempreintes",
-                         "name":  "La Broyeuse d’empreintes",
+                         "name":  "La Broyeuse",
                          "rarity":  "epic",
                          "god_id":  "enigma",
                          "description":  "Un broyeur dont les plaques gardent les marques. Chaque empreinte est un visage, et il en manque toujours une.",
@@ -487,7 +487,7 @@
                      },
                      {
                          "id":  "la_machine_aux_mille_depouilles",
-                         "name":  "La Machine aux mille dépouilles",
+                         "name":  "L’Œil d’acier",
                          "rarity":  "legendary",
                          "god_id":  "enigma",
                          "description":  "Une machine basse autour d'un noyau. Les dépouilles pendent à ses flancs et tournent lentement quand elle avance.",

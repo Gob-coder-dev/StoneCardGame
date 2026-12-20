@@ -422,7 +422,8 @@ func _test_rules_legends() -> void:
 	_check(shown_rarities == ["common", "rare", "epic", "legendary"]
 		and levels.get_child_count() == 3
 		and levels.get_child(2).get_child(0).get_monster_id() == "charognard_courbe_n3"
-		and decks.contains("première copie débloque")
+		and decks.contains("âmes de la famille") and decks.contains("formes déjà obtenues")
+		and not decks.contains("copie") and not decks.contains("points maximum")
 		and basics.contains("cases bleues sont à toi") and basics.contains("rouges sont à l’adversaire"),
 		"les règles expliquent les quatre raretés et les couleurs de propriété du plateau")
 	rules.queue_free()

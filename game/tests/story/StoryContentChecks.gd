@@ -21,6 +21,14 @@ func _test_shipped_content() -> void:
 	var characters: Dictionary = dialogues.get("characters", {})
 	_check(characters.has("pr_stone"), "scénario : Pr. Stone est déclaré comme personnage")
 	var sequences: Dictionary = dialogues.get("sequences", {})
+	var card_word := RegEx.create_from_string("(?i)\\bcartes?\\b")
+	var outdated_lines: Array[String] = []
+	for sequence_id in sequences:
+		for line in sequences[sequence_id].get("lines", []):
+			var text := str(line.get("text", ""))
+			if card_word.search(text) != null or text.contains("Échecs corrosifs"):
+				outdated_lines.append(str(sequence_id))
+	_check(outdated_lines.is_empty(), "dialogues : vocabulaire des monstres et pouvoirs actuels %s" % [outdated_lines])
 	for sequence_id in [
 		"journey_welcome", "journey_deck_intro", "journey_campaign_intro",
 		"journey_level_intro", "journey_first_move", "journey_second_move",

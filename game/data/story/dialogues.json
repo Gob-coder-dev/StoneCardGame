@@ -115,19 +115,19 @@
       "lines": [
         {
           "speaker": "pr_stone",
-          "text": "Bienvenue sur Beastpact jeune cobaye. Je suis le Pr. Stone, et je t'accueille dans le laboratoire de l'arène des monstres."
+          "text": "Bienvenue dans Beastpact, jeune cobaye. Je suis le Pr. Stone. Tu es dans mon laboratoire."
         },
         {
           "speaker": "pr_stone",
-          "text": "J'étudie les monstres de ce monde depuis des siècles pour essayer de les dompter. Tu me serviras de cobaye pour comprendre ces créatures. Comment les faire combattre et comment les dompter."
+          "text": "Voilà des siècles que j’étudie ces monstres. Aujourd’hui, je veux voir comment ils réagissent aux ordres d’un autre que moi."
         },
         {
           "speaker": "pr_stone",
-          "text": "Alors écoute bien, et ne me déçois pas. Sinon j'osculterai ton corps pour en faire un monstre !"
+          "text": "Écoute bien. Si tu me déçois, je t’ausculterai pour voir quel genre de monstre je pourrais faire de toi."
         },
         {
           "speaker": "pr_stone",
-          "text": "Commencons par voir les monstres que tu possèdes et ceux que tu peux utiliser va voir ton deck : c'est là que se prépare ta première bataille."
+          "text": "Commençons par tes monstres. Ouvre le menu Decks."
         }
       ]
     },
@@ -136,15 +136,15 @@
       "lines": [
         {
           "speaker": "pr_stone",
-          "text": "Voici ta zone de deck. Ici, tu composes ton deck de monstres. je t'ai donné quelques monstres de ma collection. Mais tu vas devoir te débrouiller pour en avoir d'autres."
+          "text": "C’est ici que tu composes ton deck. Je t’ai confié cinq monstres de ma collection. Pour les suivants, tu devras te débrouiller."
         },
         {
           "speaker": "pr_stone",
-          "text": "Chaque monstre a quatre faces. Les combiner, c'est inventer les attaques les plus terrifiantes."
+          "text": "Chaque monstre a quatre faces. Observe où se trouvent ses lames."
         },
         {
           "speaker": "pr_stone",
-          "text": "Tu pourras créer des combinaisons de monstres pour avoir l'armée la plus forte et répondre à mes attentes. Retourne maintenant à l'accueil."
+          "text": "Garde leur position en tête. Retourne maintenant à l’accueil."
         }
       ]
     },
@@ -153,7 +153,7 @@
       "lines": [
         {
           "speaker": "pr_stone",
-          "text": "Retour à l'accueil. Allons maintenant combattre : la Campagne est la porte des combats sataniques."
+          "text": "Ouvre la Campagne. Je veux voir ce que tu feras de ces cinq monstres."
         }
       ]
     },
@@ -166,7 +166,7 @@
         },
         {
           "speaker": "pr_stone",
-          "text": "Touche le niveau, puis lance l'affrontement. Le tirage décidera qui ouvre le duel."
+          "text": "Touche le niveau, puis lance l’affrontement. Tu joueras le premier."
         }
       ]
     },
@@ -175,7 +175,7 @@
       "lines": [
         {
           "speaker": "pr_stone",
-          "text": "Voici le terrain de jeu. Chacun pose un monstre à son tour, puis il attaque là où il a des picks."
+          "text": "À tour de rôle, nous posons un monstre. Dès qu’il touche le sol, il attaque du côté de ses lames."
         },
         {
           "speaker": "pr_stone",
@@ -183,7 +183,7 @@
         },
         {
           "speaker": "pr_stone",
-          "text": "Prends la Gueule de travers. Sa face droite vaut 1, ses trois autres faces sont nues."
+          "text": "Prends la Gueule-de-travers. Elle n’a qu’une lame, à droite. Ses trois autres faces sont nues."
         },
         {
           "speaker": "pr_stone",
@@ -196,15 +196,15 @@
       "lines": [
         {
           "speaker": "pr_stone",
-          "text": "J'ai posé un Drap du seuil dans le coin opposé, en bas à droite."
+          "text": "J’ai placé le Drapé du seuil dans le coin opposé, en bas à droite."
         },
         {
           "speaker": "pr_stone",
-          "text": "Regarde ses flancs : à gauche et à droite, aucune lame. Sa défense y est nulle."
+          "text": "Observe ses flancs. À gauche comme à droite, il est sans défense."
         },
         {
           "speaker": "pr_stone",
-          "text": "Ton Écorché d'angle frappe à droite avec 1. Pose-le juste à gauche du Drap : 1 contre 0, tu la capturas."
+          "text": "Ton Écorche-angle a une lame à droite. Pose-le juste à gauche du Drapé. Une seule lame suffira à le capturer."
         }
       ]
     },
@@ -213,11 +213,11 @@
       "lines": [
         {
           "speaker": "pr_stone",
-          "text": "Bien joué, le Drap est à toi. Mais regarde : mon Mordeur vient de prendre ta Gueule de travers."
+          "text": "Le Drapé est à toi. Regarde maintenant ta Gueule-de-travers. Mon Mordeur vient de la capturer."
         },
         {
           "speaker": "pr_stone",
-          "text": "Il frappe vers le haut avec 1, et ta Gueule n'avait aucune défense en bas. Son flanc nu était facile à capturer."
+          "text": "Le Mordeur frappe vers le haut. Ta Gueule-de-travers lui présentait sa face inférieure, sans défense."
         },
         {
           "speaker": "pr_stone",
@@ -234,11 +234,11 @@
       "lines": [
         {
           "speaker": "pr_stone",
-          "text": "Le Mordeur est revenu dans ton camp."
+          "text": "Tu as capturé mon Mordeur."
         },
         {
           "speaker": "pr_stone",
-          "text": "Mes Avortons des caves arrivent avec 1 sur ses quatre faces. Inutile de l'attaquer de front : tes petites cartes sont trop faibles."
+          "text": "Mes Avortons des caves ont une lame sur chaque face. Tes deux derniers monstres ne peuvent pas percer leur défense."
         },
         {
           "speaker": "pr_stone",
@@ -251,7 +251,7 @@
       "lines": [
         {
           "speaker": "pr_stone",
-          "text": "Dernière carte, dernière case place ton Drap du seuil."
+          "text": "Il reste une case. Pose ton Drapé du seuil."
         }
       ]
     },
@@ -260,15 +260,15 @@
       "lines": [
         {
           "speaker": "pr_stone",
-          "text": "Bravo jeune cobaye ! Tu as compris les règles des combats de monstres. Je n'aurai plus besoin te ménager maintenant."
+          "text": "Bien joué, jeune cobaye. Je n’aurai plus besoin de te ménager."
         },
         {
           "speaker": "pr_stone",
-          "text": "Et comme tu ne me seras finalement pas inutile, je t'offre des nouveaux monstres et des âmes de monstres : regarde tes récompenses."
+          "text": "Tu as gagné des âmes et de nouveaux monstres. Regarde tes récompenses."
         },
         {
           "speaker": "pr_stone",
-          "text": "Des âmes, et de nouveaux monstres. Trois rejoignent ta composition et la quatrième est stockée."
+          "text": "Trois monstres rejoignent ton deck. Le quatrième reste dans ta collection."
         }
       ]
     },
@@ -303,11 +303,11 @@
       "lines": [
         {
           "speaker": "pr_stone",
-          "text": "Bienvenue sur un vrai terrain de campagne cobaye. Le premier n'était que la phase de test. Maintenant on passe sur une vraie arène. Regarde : quatre cases de côté, au lieu de trois."
+          "text": "Observe les dimensions de l’arène, cobaye. Quatre cases de côté au lieu de trois."
         },
         {
           "speaker": "pr_stone",
-          "text": "Commençons et voyons si ton intelligence moyenne de cobaye est capable de s'adapter à ce nouveau terrain."
+          "text": "Voyons si tu adaptes ta stratégie à ce terrain."
         }
       ]
     },
@@ -316,15 +316,15 @@
       "lines": [
         {
           "speaker": "pr_stone",
-          "text": "Finalement, tu n'es peut-être pas un cobaye d'intelligence moyenne, tu as rapidement su t'adapter."
+          "text": "Une victoire sur un terrain de seize cases. C’est suffisant pour poursuivre l’expérience."
         },
         {
           "speaker": "pr_stone",
-          "text": "Je pense qu'on peut le qualifier de \"suffisant pour l'expérience\" pour l'instant. Mais voyons si la suite nous en dira plus."
+          "text": "Je vais consigner ce résultat. Reste à voir comment tu réagiras à un obstacle."
         },
         {
           "speaker": "pr_stone",
-          "text": "Bravo pour ta victoire."
+          "text": "Retrouve-moi dans l’arène suivante."
         }
       ]
     },
@@ -333,11 +333,11 @@
       "lines": [
         {
           "speaker": "pr_stone",
-          "text": "Voici un nouveau type d'arène. Avec certains combats violents de sanglants entre monstres, certaines zones de terrains ne sont plus vraiment utilisables."
+          "text": "Les combats précédents ont endommagé le sol. Certaines dalles ont cédé."
         },
         {
           "speaker": "pr_stone",
-          "text": "Regarde les cases rouges avec des croix : aucun monstre ne peut s'y poser, et aucun coup ne les traverse : ni lame, ni projectile."
+          "text": "Repère les cases marquées d’une croix. Aucun monstre ne peut s’y poser et les tirs s’y arrêtent."
         },
         {
           "speaker": "pr_stone",
@@ -350,15 +350,15 @@
       "lines": [
         {
           "speaker": "pr_stone",
-          "text": "Bon, tu as parfaitement compris les bases du combat et plutôt rapidement."
+          "text": "Tu as compris comment tirer parti du terrain."
         },
         {
           "speaker": "pr_stone",
-          "text": "Je pourrais qualifier ton cerveau, il serait brillant. Et c'est une bonne nouvelle pour avoir de bons résultats d'expérience."
+          "text": "Je vais pouvoir introduire une nouvelle variable dans l’expérience."
         },
         {
           "speaker": "pr_stone",
-          "text": "On va pouvoir passer aux choses sérieuses !"
+          "text": "Cette fois, tu affronteras un dieu."
         }
       ]
     },
@@ -367,11 +367,11 @@
       "lines": [
         {
           "speaker": "pr_stone",
-          "text": "Voici les points à étudier jeune cobaye intelligent. Il y a certains monstres que je n'arrive pas à dompter. ils ne peuvent être contrôlés que si leur \"Dieu\" les dirigent."
+          "text": "Certains monstres m’échappent encore, jeune cobaye. Ils n’obéissent qu’au dieu de leur famille."
         },
         {
           "speaker": "pr_stone",
-          "text": "Je vais donc te demander de combattre tous les dieux, de dompter ces dieux et de les utiliser pour créer des armées de monstres de plus en plus enrichissantes pour mes expériences. À commencer par Véskar"
+          "text": "Tu vas affronter les six dieux. Observe comment chacun dirige ses monstres. Commençons par Véskar."
         },
         {
           "speaker": "theme_god",
@@ -379,15 +379,15 @@
         },
         {
           "speaker": "pr_stone",
-          "text": "Ton premier reflet : un deck miroir de Véskar, copié pour vous deux. Vous jouez exactement les mêmes cartes."
+          "text": "Pour ce premier duel miroir, Véskar et toi disposez exactement des mêmes monstres."
         },
         {
           "speaker": "pr_stone",
-          "text": "Ses monstres retournent leurs faces quand tu t'y attends le moins. Ne mise pas tout sur une seule direction."
+          "text": "À la pose, les lames roses se répartissent au hasard. Chez certains monstres, un pile ou face peut aussi inverser deux faces opposées."
         },
         {
           "speaker": "pr_stone",
-          "text": "Attaque-le de tous les côtés, il est imprévisible."
+          "text": "Avant de poser un monstre, vérifie ce qu’il exposerait si ses faces s’inversaient."
         }
       ]
     },
@@ -408,7 +408,7 @@
         },
         {
           "speaker": "pr_stone",
-          "text": "Frappe son aura avant qu'elle ne s'installe, ou prends-la de flanc. Ses Échecs corrosifs rongent même ceux qui résistent."
+          "text": "Capture le monstre qui émet le Miasme pour en dissiper les effets. Les monstres arrivés après lui y échappent."
         }
       ]
     },
@@ -425,7 +425,7 @@
         },
         {
           "speaker": "pr_stone",
-          "text": "Ne l'attaque pas là où il s'est blindé : cherche la face qui a peu de bouclier."
+          "text": "Cherche le flanc le moins défendu. Chaque bouclier renforce la défense sans donner de lame supplémentaire."
         },
         {
           "speaker": "pr_stone",
@@ -446,7 +446,7 @@
         },
         {
           "speaker": "pr_stone",
-          "text": "Mais une carte qui résiste à ses lames arrête son projectile. Place un mur dans la ligne, ou sors des axes d'attaque."
+          "text": "Un monstre qui résiste à ses lames arrête le tir. Place un bon défenseur sur sa trajectoire ou évite la ligne de tir."
         }
       ]
     },
@@ -476,15 +476,15 @@
       "lines": [
         {
           "speaker": "theme_god",
-          "text": "Énigma, la Machine Première. Fais ce que tu veux je volerai ta puissance !"
+          "text": "Énigma, la Machine Première. Fais ce que tu veux, je volerai ta puissance !"
         },
         {
           "speaker": "pr_stone",
-          "text": "Un deck miroir des Assimilateurs. Il vole les attaques de tes cartes pour se les mettre en défense."
+          "text": "Vous dirigez les mêmes Assimilateurs. À chaque capture, le tien reproduit la défense du flanc vaincu sous forme de boucliers sur ses autres faces, s’il reste de la place."
         },
         {
           "speaker": "pr_stone",
-          "text": "Ne lui donne pas de proie gratuite : n'attaque que lorsque la capture est certaine."
+          "text": "Observe ce qui se passe à égalité au contact. La cible garde ses défenses et ton Assimilateur en copie la moitié, arrondie au supérieur."
         }
       ]
     },
@@ -497,7 +497,7 @@
         },
         {
           "speaker": "pr_stone",
-          "text": "Maintenant que tu as dompté tous les dieux, tu es fin prêt pour ton aventure ! Explore ! Combats ! Gagne ! Et laisse-moi analyser tous tes exploits pour analyser ces monstres !"
+          "text": "Les six essais sont terminés. À toi de choisir tes prochains adversaires. Je garderai les relevés de nos combats."
         }
       ]
     },
@@ -591,7 +591,7 @@
         },
         {
           "speaker": "theme_god",
-          "text": "Ici, pas de dieu choisi, pas de deck préparé : dieu aléatoire, deck aléatoire, aléatoire à gogo, et toi au milieu. Le Jeu des Six Faces ne triche pas... enfin, pas toujours."
+          "text": "Ici, tu joues sous mon signe, comme moi. Le hasard choisit huit de mes monstres pour chacun de nous. Le Jeu des Six Faces ne triche pas… enfin, pas toujours."
         },
         {
           "speaker": "theme_god",
@@ -608,7 +608,7 @@
         },
         {
           "speaker": "theme_god",
-          "text": "Tu as trop de chance ! Ce n'est plus du hasard, c'est une insulte à ma table ! Même mes cartes commencent à te regarder comme un complice !"
+          "text": "Tu as trop de chance ! Même mes monstres commencent à te prendre pour mon complice !"
         },
         {
           "speaker": "theme_god",
@@ -663,7 +663,7 @@
         },
         {
           "speaker": "theme_god",
-          "text": "Choisis tes cartes, si tu veux. Mais sache que tout ce que tu écriras finira dans mon livre."
+          "text": "Choisis tes monstres, si tu veux. Mais sache que tout ce que tu écriras finira dans mon livre."
         }
       ]
     },
@@ -727,7 +727,7 @@
         },
         {
           "speaker": "theme_god",
-          "text": "Ici, le Puits te renvoie ton propre regard. Mes gardes porteront ton deck, tes cartes, tes erreurs. Tu vas te battre contre toi-même."
+          "text": "Ici, le Puits te renvoie ton propre regard. Mes gardes mèneront les mêmes monstres que toi au combat. Nous verrons si tu sais te vaincre toi-même."
         },
         {
           "speaker": "theme_god",

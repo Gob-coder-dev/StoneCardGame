@@ -134,6 +134,12 @@ CURATED_DECKS = {
 # Ajustement local appliqué après la sélection globale. Il ne réserve pas une
 # entrée de la bibliothèque et ne décale donc pas les decks des autres niveaux.
 FIXED_DECK_OVERRIDES = {
+    # La Cathédrale-Mante conserve son budget de 59 et présente la légendaire de Sylkha.
+    "sylkha_02": [
+        "la_mante_cathedrale_n1", "le_sac_a_murmures_n2", "la_gueule_sous_le_lit_n1",
+        "fourmilion_des_nerfs_n2", "fouisseur_aveugle_n3", "nud_vivant_n4",
+        "bourgeon_mordant_n1", "gueule_de_travers_n3",
+    ],
     "convergence_01": [
         "porte_fievre_n1", "crache_cendre_n1",
         "clochelet_malade_n1", "machoire_moisie_n1",

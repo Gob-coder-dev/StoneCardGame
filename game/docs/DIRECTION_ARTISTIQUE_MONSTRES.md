@@ -14,7 +14,7 @@ elle ne doit jamais nuire à la lecture des cartes ni des symboles de combat.
 | --- | --- |
 | Aléators | Dévoracle, Griffe à jetons, Dé boiteux, Sou ricanant, Roulette vorace, Jumeau de cuivre, Valet à l’envers. |
 | Flétris | Porte-fièvre, Crache-cendre, Clochelet malade, Mâchoire moisie, Veuve des spores, Sonneur pestiféré, Ronge-chair, Porte-cercueil. |
-| Remparts | Éclat cuirassé, Heaume errant, Carapace vide, Osselet blindé, Chevalier sans visage, Golem de faïence, Portail d’os, Colosse riveté, Reliquaire ambulant, Sarcophage debout, Gardien des décombres. |
+| Remparts | Éclat cuirassé, Heaume errant, Carapace vide, Osselet blindé, Chevalier sans visage, Golem de faïence, Portail d’os, Colosse riveté, Reliquaire ambulant, Sarcophage debout, Golem brisé. |
 | Veilleurs | Les N1 communs, rares et épiques. |
 | Essaim | Nœud vivant, Larve d’ancrage, Bourgeon mordant et Ronce rampante. |
 | Assimilateurs | Les N1 communs et rares, ainsi que le Démonteur. |

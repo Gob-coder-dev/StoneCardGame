@@ -89,19 +89,24 @@ Le joueur choisit un dieu. Son deck peut inclure les 24 lignées neutres et les
 
 | Dieu | Famille | Identité de jeu |
 | --- | --- | --- |
-| Véskar, le Manipulateur | Les Aléators | Lames roses aléatoires à demi-coût et pile ou face qui échange des faces. |
-| Nérava, la Mère des Fièvres | Les Flétris | Miasme continu sur les voisines ennemies et Échec corrosif après une résistance. |
+| Véskar, le Manipulateur | Les Aléators | Les lames roses se répartissent au hasard à la pose. Un pile ou face peut échanger deux faces opposées. |
+| Nérava, la Mère des Fièvres | Les Flétris | Le Miasme affaiblit les ennemis présents à la pose, au voisinage, sur la rangée ou sur la colonne selon le monstre. |
 | Kharûn, la Muraille | Les Remparts | Demi-boucliers qui augmentent la défense sans augmenter l'attaque. |
 | Ilyr, le Guetteur Éternel | Les Veilleurs | Lames bleues qui attaquent à distance et traversent les alliés. |
 | Sylkha, la Mère-Ruche | L'Essaim | Liaisons organiques entre alliés et bonus de lames d'aura partagés. |
-| Énigma, la Machine Première | Les Assimilateurs | Les symboles vaincus deviennent des boucliers répartis sur l'attaquant. |
+| Énigma, la Machine Première | Les Assimilateurs | Le Pillage copie la défense de la face capturée en boucliers sur les autres faces de l'attaquant, selon la place disponible. À égalité au contact, le gain est divisé par deux et arrondi au supérieur. |
 
-Les effets continus de famille, comme le Miasme et l'Essaim, ne restent actifs
-que lorsqu'une carte appartient au camp dont le dieu correspond à sa famille.
+Le Miasme et l'Essaim nécessitent que le dieu du camp corresponde à la
+famille du monstre source. Le Miasme ne touche pas les arrivants ultérieurs.
+
+Pour le calcul interne du coût d'un deck, [MonsterCostRules](scripts/domain/MonsterCostRules.gd)
+compte 0,75 point par lame rose et ajoute une seule fois le supplément de
+pouvoir de famille de 1 point au monstre qui en porte. La pièce seule
+n'entraîne aucun supplément.
 
 ## Cartes, raretés et évolutions
 
-Le catalogue contient **96 lignées** et **275 formes** jouables :
+Le catalogue public contient **96 lignées** et **275 formes** jouables.
 
 | Rareté | Lignées | Formes | Niveaux maximum |
 | --- | ---: | ---: | ---: |
@@ -115,8 +120,8 @@ niveau sélectionné. Le filtre de collection permet d'apercevoir un niveau donn
 et la fiche **Infos** permet de consulter les formes puis d'équiper précisément
 celle choisie.
 
-Les illustrations sont stockées dans `assets/cards/`. Le projet embarque
-actuellement **275 PNG** : les 96 N1, les 81 N2, les 65 N3 et les 33 N4 sont
+Les illustrations sont stockées dans `assets/cards/`. Le catalogue public compte
+**275 PNG**. Les 96 N1, les 81 N2, les 65 N3 et les 33 N4 sont
 illustrés. Les Avortons des caves ont leurs quatre illustrations propres, avec
 3, 6, 9 puis 12 individus. Toutes les lignées évolutives disposent désormais
 d'une image propre pour chacun de leurs niveaux.

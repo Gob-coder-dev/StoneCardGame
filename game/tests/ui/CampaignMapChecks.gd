@@ -310,6 +310,27 @@ func _test_dialog(page: Control) -> void:
 	page.dialog.open(_reward_probe(), UnlockRules.State.AVAILABLE)
 	_check(not page.dialog.lab_upgrade.visible,
 		"fiche : une rencontre ordinaire n’affiche pas de récompense de laboratoire")
+	for node_id in ["r05_a1", "r05_b2", "choice_01"]:
+		var node := _graph.node(node_id)
+		page.dialog.open(EncounterPresenter.summary(node, ""), UnlockRules.State.AVAILABLE)
+		_check(page.dialog.launch_button.disabled and page.dialog.error_label.visible
+			and page.dialog.error_label.text == "Choisis un dieu pour ce combat.",
+			"fiche : l’affinité nécessaire est annoncée avant la tentative sur " + node_id)
+		page.dialog.open(EncounterPresenter.summary(node, "nerava"), UnlockRules.State.AVAILABLE)
+		_check(not page.dialog.launch_button.disabled and not page.dialog.error_label.visible,
+			"fiche : choisir un dieu débloque le combat " + node_id)
+	page.dialog.open(EncounterPresenter.summary(_graph.node("r10_d"), "veskar"), UnlockRules.State.AVAILABLE)
+	_check(page.dialog.stars_label.text == "★★★★★" and page.dialog.stars_word.text == "expert",
+		"fiche : cinq étoiles pour le niveau expert sans anticipation")
+	page.dialog.open(EncounterPresenter.summary(_graph.node("final_01"), ""), UnlockRules.State.AVAILABLE)
+	await get_tree().process_frame
+	_check(page.dialog.stars_label.text == "★★★★★★" and page.dialog.stars_word.text == "stratège"
+		and page.dialog.stars_hint.text.contains("riposte") and not page.dialog.launch_button.disabled,
+		"fiche : six étoiles pour l’anticipation, Stone reste accessible sans dieu")
+	var deck := _graph.node("sylkha_02").fixed_deck()
+	_check(deck.has("la_mante_cathedrale_n1") and deck.size() == DeckRules.DECK_SIZE
+		and DeckRules.deck_cost(MonsterLoader, deck) == 59.0,
+		"campagne : la Cathédrale-Mante accueille son monstre légendaire à coût égal")
 	page.dialog.close()
 
 

@@ -18,13 +18,14 @@ const CardPowerTierRulesModel := preload("res://scripts/domain/CardPowerTierRule
 
 ## Traduction courte des étoiles, pour que la difficulté de l'IA ne se confonde
 ## pas avec la puissance des cartes.
-const STAR_WORDS: Array[String] = ["Débutant", "Facile", "Moyen", "Difficile", "Expert"]
+const STAR_WORDS: Array[String] = ["Débutant", "Facile", "Moyen", "Difficile", "Expert", "Stratège"]
 const STAR_HINTS: Array[String] = [
 	"L'adversaire fait des erreurs.",
 	"L'adversaire joue simplement.",
 	"L'adversaire joue correctement.",
 	"L'adversaire joue bien.",
-	"L'adversaire joue au mieux.",
+	"L'adversaire cherche le meilleur coup immédiat.",
+	"L'adversaire évalue aussi ta riposte.",
 ]
 
 
@@ -60,6 +61,7 @@ static func summary(node: CampaignNode, player_god_id: String = "") -> Dictionar
 		"opponent_god_id": opponent_god_id(node, player_god_id),
 		"opponent_god_unknown": opponent_god_unknown(node, player_god_id),
 		"player_god_id": player_god_id,
+		"launch_problem": CampaignEncounterFactory.player_god_problem(node, player_god_id),
 		"theme_god_id": node.theme_god_id,
 		"theme_label": ("Inspiration : %s" % theme_name) if theme_name != "" else "",
 		"mode": mode,
@@ -145,17 +147,23 @@ static func opponent_color(node: CampaignNode) -> Color:
 ## Barème de la fiche : seule la précision de l'IA décide des étoiles,
 ## l'anticipation ajoute un cran. Le palier reste une puce séparée.
 static func stars_word(stars: int) -> String:
-	return STAR_WORDS[clampi(stars, 1, 5) - 1]
+	return STAR_WORDS[clampi(stars, 1, STAR_WORDS.size()) - 1]
 
 
 static func stars_hint(stars: int) -> String:
-	return STAR_HINTS[clampi(stars, 1, 5) - 1]
+	return STAR_HINTS[clampi(stars, 1, STAR_HINTS.size()) - 1]
+
+
+static func stars_text(stars: int) -> String:
+	return "★★★★★★" if stars == 6 else BotIdentityModel.stars_text(stars)
 
 
 static func ai_stars(node: CampaignNode) -> int:
 	if node == null:
 		return 1
 	var ai := node.ai_profile()
+	if bool(ai.get("anticipation", false)):
+		return 6
 	var precision := clampf(float(ai.get("precision", 0.0)), 0.0, 1.0)
 	var stars := 1
 	if precision >= 0.78:
@@ -166,9 +174,7 @@ static func ai_stars(node: CampaignNode) -> int:
 		stars = 3
 	elif precision >= 0.15:
 		stars = 2
-	if bool(ai.get("anticipation", false)):
-		stars += 1
-	return clampi(stars, 1, 5)
+	return stars
 
 
 ## Les mêmes jalons alimentent le badge de carte et la récompense de la fiche.

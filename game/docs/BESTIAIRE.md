@@ -54,8 +54,8 @@ Ce document décrit les dieux et les lignées de monstres du jeu. Les règles, l
 | F06 | Roulette vorace | Rare · N1–N3 | Roulette de chair à couronne dentée, affamée par sa propre partie. |
 | F07 | Jumeau de cuivre | Rare · N1–N3 | Deux figures liées à une pièce, devenues deux visages de cuivre opposés. |
 | F08 | Valet à l’envers | Rare · N1–N3 | Figure de carte suspendue, dotée de torses et de membres inversés. |
-| F09 | La Machine à malchance | Épique · N1–N2 | Machine à sous carnivore aux rouleaux incrustés et au levier vivant. |
-| F10 | La Dame aux deux visages | Épique · N1–N2 | Dame de jeu dont les deux profils vivants ne se regardent jamais. |
+| F09 | Le Croque-sous | Épique · N1–N2 | Machine à sous carnivore aux rouleaux incrustés et au levier vivant. |
+| F10 | La Dame biface | Épique · N1–N2 | Dame de jeu dont les deux profils vivants ne se regardent jamais. |
 | F11 | La Banque vivante | Légendaire · N1 | Coffre organique avec œil-serrure, grande gueule et loges à prisonniers. |
 | F12 | Le Dernier Pari | Légendaire · N1 | Table de jeu carnivore au tapis transformé en corps allongé. |
 
@@ -91,7 +91,7 @@ Ce document décrit les dieux et les lignées de monstres du jeu. Les règles, l
 | R09 | Le Reliquaire ambulant | Épique · N1–N2 | Reliquaire sur jambes devenu procession de pierre, d’os et de plaques. |
 | R10 | Le Bastion fendu | Épique · N1–N2 | Masse habitée brisée sur un angle, portée par deux avant-bras d’armure. |
 | R11 | Le Sarcophage debout | Légendaire · N1 | Sarcophage monumental ouvert sur une absence totale de corps. |
-| R12 | Le Gardien des décombres | Légendaire · N1 | Golem d’os et d’armures brisées, auquel il manque un grand côté. |
+| R12 | Le Golem brisé | Légendaire · N1 | Golem d’os et d’armures brisées, auquel il manque un grand côté. |
 
 ## Les Veilleurs
 
@@ -140,6 +140,6 @@ Ce document décrit les dieux et les lignées de monstres du jeu. Les règles, l
 | P07 | Chirurgien d’acier | Rare · N1–N3 | Colonne d’instruments devenue machine chirurgicale à bras étendu. |
 | P08 | Porte-greffes | Rare · N1–N3 | Carcasse chargée de membres, d’outils et de pièces récupérées. |
 | P09 | Le Démonteur | Épique · N1–N2 | Atelier sur pattes aux deux pinces dominantes et au châssis creux. |
-| P10 | La Broyeuse d’empreintes | Épique · N1–N2 | Broyeur dont les plaques gardent les marques des victimes absorbées. |
+| P10 | La Broyeuse | Épique · N1–N2 | Broyeur dont les plaques gardent les marques des victimes absorbées. |
 | P11 | Le Collecteur Zéro | Légendaire · N1 | Automate cérémoniel à plaques récupérées et à deux grandes pinces. |
-| P12 | La Machine aux mille dépouilles | Légendaire · N1 | Machine basse au noyau dominant, entourée de dépouilles suspendues. |
+| P12 | L’Œil d’acier | Légendaire · N1 | Machine basse au noyau dominant, entourée de dépouilles suspendues. |

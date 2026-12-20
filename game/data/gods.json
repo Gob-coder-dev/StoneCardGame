@@ -6,7 +6,7 @@
       "name": "Véskar",
       "family_name": "Les Aléators",
       "color": "#e75aa8",
-      "description": "Des lames roses à demi-coût et des monstres qui jouent leur orientation à pile ou face.",
+      "description": "À la pose, les lames roses se répartissent au hasard. Certains monstres jouent l’orientation de leurs faces à pile ou face.",
       "title": "le Manipulateur",
       "asset": "res://assets/gods/veskar.png"
     },

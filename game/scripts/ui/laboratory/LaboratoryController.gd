@@ -263,7 +263,7 @@ func _draw_preview() -> void:
 		buy.pressed.connect(_buy_section)
 		_preview.add_child(buy)
 		if buy.disabled:
-			_preview.add_child(_label("Il manque %s âmes." % UIFormat.integer(section_cost - balance), 25))
+			_preview.add_child(_label(EconomyService.missing_souls_message(section_cost - balance), 25))
 		return
 
 	if current.is_empty():

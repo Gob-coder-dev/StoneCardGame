@@ -2,7 +2,7 @@
 ## Composant carte réutilisable de Beastpact.
 ## Dessine entièrement une carte par code (_draw) à partir des données d'un monstre :
 ##   - cadre minéral sombre à la couleur de la famille
-##   - lames triangulaires sur les 4 côtés (le nombre = la valeur du côté)
+##   - lames sur les 4 côtés, feuilles de l'Essaim et jetons des Aléators
 ##   - contour extérieur simple indiquant la rareté
 ##   - illustration PNG, ou indicateur neutre quand l'image manque
 ##   - bandeau de nom
@@ -16,6 +16,7 @@ extends Control
 
 const BattleMonsterModel := preload("res://scripts/engine/BattleMonster.gd")
 const Symbols := preload("res://scripts/ui/MonsterSymbols.gd")
+const CardLayout := preload("res://scripts/ui/MonsterCardLayout.gd")
 
 ## ─── Signaux ──────────────────────────────────────────────────────────────────
 signal card_pressed(monster_id: String)
@@ -29,11 +30,6 @@ const OWNER_AI: int = 2
 ## ─── Palette ──────────────────────────────────────────────────────────────────
 const COL_FRAME_LIGHT := Color("#b4aba0")
 const COL_FRAME_EDGE := Color("#383b45")
-const COL_BLADE_LIGHT := Color("#ffe9a8")
-const COL_RANDOM_BLADE := Symbols.FORTUNE
-const COL_LONG_BLADE := Color("#4fa9ff")
-const COL_SWARM_BLADE := Color("#83d85d")
-const COL_SHIELD := Color("#92e7f2")
 const COL_ILLUSTRATION_BG := Color("#151319")
 const COL_NAME_BG := Color("#202733")
 const COL_NAME_TEXT := UITheme.COL_TEXT
@@ -70,7 +66,7 @@ var _tap := Gesture.new()
 
 ## ─── Dimensions internes (ratio carte) ───────────────────────────────────────
 ## La carte occupe tout le rect du Control. On réserve une marge pour les lames.
-const BLADE_MARGIN: float = 0.12  ## proportion réservée aux lames sur les bords
+const BLADE_MARGIN: float = CardLayout.DEFAULT_MARGIN
 var _edge_margin_ratio: float = BLADE_MARGIN
 var _marker_scale: float = 1.0
 var _power_badge_scale: float = 1.0
@@ -281,8 +277,7 @@ func _marker_position_in(monster: BattleMonsterModel, side: String, index: int) 
 	var square := minf(size.x, size.y)
 	var margin := square * _edge_margin_ratio
 	var marker_margin := margin * _marker_scale
-	var frame := Rect2((size - Vector2.ONE * square) * 0.5 + Vector2.ONE * margin,
-		Vector2.ONE * (square - margin * 2.0))
+	var frame := CardLayout.frame(size, _edge_margin_ratio)
 	var count := monster.marker_count(side) if monster != null else 1
 	var slot_index := count - 1 if index < 0 else index
 	var along := frame.size.x * 0.14 + frame.size.x * 0.72 * (slot_index + 0.5) / float(maxi(1, count))
@@ -349,9 +344,8 @@ func get_monster_id() -> String:
 ## n'existe, tout en tenant compte des lames et boucliers présents.
 func visual_content_bottom() -> float:
 	var square_side := minf(size.x, size.y)
-	var origin := (size - Vector2.ONE * square_side) * 0.5
 	var margin := square_side * _edge_margin_ratio
-	var frame_bottom := origin.y + square_side - margin
+	var frame_bottom := CardLayout.frame(size, _edge_margin_ratio).end.y
 	var displayed := displayed_monster()
 	if displayed == null:
 		displayed = _catalog_monster()
@@ -359,6 +353,7 @@ func visual_content_bottom() -> float:
 	for marker in displayed.markers_for_side("bottom"):
 		match str(marker.get("kind", "")):
 			"long": depth_factor = maxf(depth_factor, 1.28)
+			"random": depth_factor = maxf(depth_factor, Symbols.CHIP_TIP)
 			"shield": depth_factor = maxf(depth_factor, 0.75)
 			_: depth_factor = maxf(depth_factor, 1.0)
 	return frame_bottom + margin * _marker_scale * 0.85 * depth_factor
@@ -398,42 +393,27 @@ func _gui_input(event: InputEvent) -> void:
 func _draw() -> void:
 	if _monster.is_empty():
 		return
-	var square_side: float = min(size.x, size.y)
-	var origin := (size - Vector2.ONE * square_side) * 0.5
-	var margin: float = square_side * _edge_margin_ratio
-	var frame_rect := Rect2(origin + Vector2.ONE * margin,
-		Vector2.ONE * (square_side - 2.0 * margin))
-	_draw_combat_edges(frame_rect, margin * _marker_scale)
-	var layout := _draw_frame(frame_rect, square_side)
-	var art_rect: Rect2 = layout["art_rect"]
-	_draw_artwork(art_rect, square_side, layout["family_color"])
-	_draw_name_panel(art_rect, float(layout["name_height"]))
+	var layout := CardLayout.calculate(size, _edge_margin_ratio)
+	var square_side: float = layout["square"]
+	var frame_rect: Rect2 = layout["frame"]
+	var family_color := _family_color()
+	_draw_combat_edges(frame_rect, square_side * _edge_margin_ratio * _marker_scale)
+	_draw_frame(frame_rect, square_side, family_color, layout["rarity_width"])
+	_draw_artwork(layout["art_rect"], square_side, family_color)
+	_draw_name_panel(layout["name_rect"])
 	_draw_card_overlays(frame_rect, square_side, float(layout["border_width"]))
 	if has_focus():
 		draw_rect(frame_rect.grow(-3), UITheme.COL_BG, false, 9.0)
 		draw_rect(frame_rect.grow(-3), UITheme.COL_TEXT, false, 5.0)
 
 
-## Dessine la matière de famille et le contour de rareté, puis retourne les
-## mesures communes dont les autres couches ont besoin.
-func _draw_frame(frame_rect: Rect2, square_side: float) -> Dictionary:
-	var thin_width: float = maxf(1.0, square_side * 0.012)
-	var edge_width: float = maxf(1.0, square_side * 0.009)
-	var border_width: float = maxf(2.0, square_side * 0.022)
-	var family_color := _family_color()
+func _draw_frame(frame_rect: Rect2, square_side: float, family_color: Color, rarity_width: float) -> void:
+	var thin_width := maxf(1.0, square_side * 0.012)
+	var edge_width := maxf(1.0, square_side * 0.009)
 	draw_rect(frame_rect, UITheme.COL_BG.lerp(family_color, 0.30), true)
 	draw_rect(frame_rect.grow(-thin_width), UITheme.COL_SURFACE.lerp(family_color, 0.43), true)
 	draw_rect(frame_rect, family_color.darkened(0.66), false, edge_width)
-	var rarity_width := clampf(square_side * 0.016, 2.0, maxf(2.0, border_width * 0.8))
 	_draw_rarity_outer(frame_rect, rarity_width)
-	var inner := frame_rect.grow(-rarity_width * 0.6)
-	var art_margin := square_side * 0.035
-	var name_height := inner.size.y * 0.16
-	var art_rect := Rect2(inner.position + Vector2.ONE * art_margin,
-		Vector2(inner.size.x - 2.0 * art_margin,
-			inner.size.y - 2.0 * art_margin - name_height))
-	return {"art_rect": art_rect, "name_height": name_height,
-		"family_color": family_color, "border_width": border_width}
 
 
 func _draw_artwork(art_rect: Rect2, square_side: float, family_color: Color) -> void:
@@ -477,11 +457,13 @@ func _draw_level_badge(art_rect: Rect2, square_side: float) -> void:
 		text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color.WHITE)
 
 
-func _draw_name_panel(art_rect: Rect2, name_height: float) -> void:
-	var name_rect := Rect2(art_rect.position.x, art_rect.end.y + 2.0,
-		art_rect.size.x, name_height - 2.0)
+func _draw_name_panel(name_rect: Rect2) -> void:
 	draw_rect(name_rect, COL_NAME_BG, true)
-	_draw_name(name_rect)
+	var font := ThemeDB.fallback_font
+	var text := str(_monster.get("name", ""))
+	var label := CardLayout.fit_name(name_rect, font, text)
+	draw_string(font, label["origin"], text, HORIZONTAL_ALIGNMENT_LEFT, -1,
+		label["font_size"], COL_NAME_TEXT)
 
 
 func _draw_card_overlays(frame_rect: Rect2, square_side: float, border_width: float) -> void:
@@ -614,7 +596,7 @@ func _draw_shield_marker(frame_rect: Rect2, side: String, center: float,
 		return
 	var anchor := _marker_anchor(frame_rect, side, center)
 	Symbols.draw_shield(self, anchor["point"], width * 1.14 * growth,
-		depth * 0.75 * growth, anchor["outward"], COL_SHIELD)
+		depth * 0.75 * growth, anchor["outward"], Symbols.SHIELD)
 
 
 func _marker_anchor(frame_rect: Rect2, side: String, center: float) -> Dictionary:
@@ -633,68 +615,9 @@ func _draw_blade_marker(frame_rect: Rect2, side: String, center: float,
 		growth *= attack_regrowth
 	if growth <= 0.01:
 		return
-	var points := _blade_points(frame_rect, side, center, width,
-		depth * (1.28 if is_long else 1.0))
-	points = _scaled_marker(points, growth)
-	var color := _blade_color(kind)
-	if broken:
-		_draw_broken_blade(points, color)
-		return
-	draw_colored_polygon(points, color)
-	draw_polyline(_closed(points), COL_FRAME_EDGE, 1.5)
-	if is_long:
-		var inner := PackedVector2Array()
-		for point in points:
-			inner.append(point.lerp(frame_rect.get_center(), 0.28))
-		draw_colored_polygon(inner, COL_BLADE_LIGHT)
-
-
-func _blade_points(frame_rect: Rect2, side: String, center: float,
-	width: float, depth: float) -> PackedVector2Array:
 	var anchor := _marker_anchor(frame_rect, side, center)
-	var base: Vector2 = anchor["point"]
-	var outward: Vector2 = anchor["outward"]
-	var tangent := Vector2(-outward.y, outward.x)
-	return PackedVector2Array([base - tangent * width * 0.5,
-		base + tangent * width * 0.5, base + outward * depth])
-
-
-func _scaled_marker(points: PackedVector2Array, growth: float) -> PackedVector2Array:
-	var scaled := points.duplicate()
-	var base_center := (points[0] + points[1]) * 0.5
-	for index in range(scaled.size()):
-		scaled[index] = base_center + (scaled[index] - base_center) * growth
-	return scaled
-
-
-func _blade_color(kind: String) -> Color:
-	match kind:
-		"random": return COL_RANDOM_BLADE
-		"swarm": return COL_SWARM_BLADE
-		"long": return COL_LONG_BLADE
-		_: return COL_BLADE_LIGHT
-
-
-func _draw_broken_blade(points: PackedVector2Array, original_color: Color) -> void:
-	var base_center := (points[0] + points[1]) * 0.5
-	var axis := points[2] - base_center
-	var tangent := (points[1] - points[0]).normalized()
-	var left_break := points[0].lerp(points[2], 0.58)
-	var right_break := points[1].lerp(points[2], 0.58)
-	var crack_mid := (left_break + right_break) * 0.5 + axis.normalized() * axis.length() * 0.055
-	var offset := axis.normalized() * axis.length() * 0.13 + tangent * axis.length() * 0.045
-	var broken_color := original_color.lerp(Color("#644577"), 0.72)
-	var base_piece := PackedVector2Array([points[0], points[1], right_break, crack_mid, left_break])
-	var tip_piece := PackedVector2Array([left_break + offset, crack_mid + offset,
-		right_break + offset, points[2] + offset])
-	draw_colored_polygon(base_piece, broken_color)
-	draw_polyline(_closed(base_piece), Color("#35243d"), 1.5, true)
-	draw_colored_polygon(tip_piece, broken_color.darkened(0.08))
-	draw_polyline(_closed(tip_piece), Color("#35243d"), 1.5, true)
-	var crack := PackedVector2Array([left_break, crack_mid, right_break])
-	draw_polyline(crack, Color("#e889d4"), maxf(1.2, axis.length() * 0.10), true)
-	draw_circle(crack_mid + axis.normalized() * axis.length() * 0.12,
-		maxf(1.2, axis.length() * 0.08), Color(0.58, 0.26, 0.70, 0.45))
+	Symbols.draw_blade(self, anchor["point"], anchor["outward"], width * growth,
+		depth * growth, kind, broken, frame_rect.get_center())
 
 
 func _draw_power_badges(art_rect: Rect2, square_side: float, family_color: Color) -> void:
@@ -727,12 +650,6 @@ func _draw_weakness_badge(frame_rect: Rect2, square_side: float) -> void:
 		HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color.WHITE)
 
 
-func _closed(pts: PackedVector2Array) -> PackedVector2Array:
-	var c := pts.duplicate()
-	c.append(pts[0])
-	return c
-
-
 ## ─── Illustration absente ────────────────────────────────────────────────────
 
 ## Repli volontairement neutre : aucune illustration procédurale ne remplace les
@@ -757,25 +674,6 @@ func _draw_missing_artwork(art_rect: Rect2) -> void:
 	draw_string(font, Vector2(art_rect.get_center().x - label_width * 0.5,
 		icon.end.y + unit * 0.09), label, HORIZONTAL_ALIGNMENT_LEFT, -1,
 		font_size, color)
-
-
-## ─── Dessin du nom ────────────────────────────────────────────────────────────
-
-func _draw_name(name_rect: Rect2) -> void:
-	var font := ThemeDB.fallback_font
-	var fsize := int(name_rect.size.y * 0.55)
-	fsize = clampi(fsize, 8, UITheme.CARD_NAME_MAX_FONT_SIZE)
-	var text: String = _monster.get("name", "")
-	var text_size := font.get_string_size(text, HORIZONTAL_ALIGNMENT_CENTER, -1, fsize)
-	# Réduire la taille si le texte dépasse
-	while text_size.x > name_rect.size.x - 6.0 and fsize > 8:
-		fsize -= 1
-		text_size = font.get_string_size(text, HORIZONTAL_ALIGNMENT_CENTER, -1, fsize)
-	var pos := Vector2(
-		name_rect.position.x + (name_rect.size.x - text_size.x) * 0.5,
-		name_rect.position.y + (name_rect.size.y + text_size.y) * 0.5 - fsize * 0.25
-	)
-	draw_string(font, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, COL_NAME_TEXT)
 
 
 ## Redessine quand la taille change

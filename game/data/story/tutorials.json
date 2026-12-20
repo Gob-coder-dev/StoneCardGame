@@ -126,7 +126,7 @@
           "id": "start_match",
           "scene": "res://scenes/menus/PreBattle.tscn",
           "anchor": "prebattle.start",
-          "prompt": "Le tirage t'a donné le premier coup : touche COMMENCER.",
+          "prompt": "Tu joues en premier. Touche COMMENCER.",
           "wait_for": "screen_opened",
           "expect": {
             "scene": "res://scenes/game/Board.tscn"
@@ -137,7 +137,7 @@
           "scene": "res://scenes/game/Board.tscn",
           "anchor": "board.hand.card.gueule_de_travers_n1",
           "dialogue": "journey_first_move",
-          "prompt": "Touche la Gueule de travers entourée.",
+          "prompt": "Touche la Gueule-de-travers entourée.",
           "wait_for": "card_selected",
           "expect": {
             "monster_id": "gueule_de_travers_n1"
@@ -170,7 +170,7 @@
           "scene": "res://scenes/game/Board.tscn",
           "anchor": "board.hand.card.ecorche_angle_n1",
           "dialogue": "journey_second_move",
-          "prompt": "Touche l'Écorché d'angle entouré.",
+          "prompt": "Touche l’Écorche-angle entouré.",
           "wait_for": "card_selected",
           "expect": {
             "monster_id": "ecorche_angle_n1"
@@ -180,7 +180,7 @@
           "id": "place_second",
           "scene": "res://scenes/game/Board.tscn",
           "anchor": "board.cell.2.1",
-          "prompt": "Pose-le juste à gauche du Drap.",
+          "prompt": "Pose-le juste à gauche du Drapé.",
           "wait_for": "monster_placed",
           "expect": {
             "row": 2,
@@ -269,7 +269,7 @@
           "scene": "res://scenes/game/Board.tscn",
           "anchor": "board.hand.card.le_drape_du_seuil_n1",
           "dialogue": "journey_fifth_move",
-          "prompt": "Touche le Drap du seuil entouré.",
+          "prompt": "Touche le Drapé du seuil entouré.",
           "wait_for": "card_selected",
           "expect": {
             "monster_id": "le_drape_du_seuil_n1"
@@ -306,7 +306,7 @@
           "id": "rewards",
           "scene": "res://scenes/menus/Result.tscn",
           "anchor": "result.rewards",
-          "prompt": "Voilà tes récompenses : les âmes et les cartes gagnées.",
+          "prompt": "Voici les âmes et les monstres que tu as gagnés.",
           "wait_for": "tutorial_advance"
         },
         {
@@ -334,7 +334,7 @@
           "scene": "res://scenes/menus/CollectionScreen.tscn",
           "anchor": "collection.card.le_sac_a_murmures_n1",
           "dialogue": "journey_deck_swap_intro",
-          "prompt": "Touche la nouvelle carte entourée.",
+          "prompt": "Touche le nouveau monstre entouré.",
           "wait_for": "collection_card_opened",
           "expect": {
             "monster_id": "le_sac_a_murmures_n1"
@@ -354,7 +354,7 @@
           "id": "swap_target",
           "scene": "res://scenes/menus/CollectionScreen.tscn",
           "anchor": "collection.replace.first",
-          "prompt": "Choisis la carte du deck à remplacer.",
+          "prompt": "Choisis le monstre à remplacer dans ton deck.",
           "wait_for": "deck_card_replaced",
           "expect": {
             "new_id": "le_sac_a_murmures_n1"
@@ -428,7 +428,7 @@
           "scene": "res://scenes/game/Board.tscn",
           "anchor": "board.cell.1.1",
           "dialogue": "tuto_03_intro",
-          "prompt": "Case bloquée : ni pose, ni attaque à travers.",
+          "prompt": "Impossible de poser un monstre ici. Cette case arrête aussi les tirs.",
           "wait_for": "tutorial_advance"
         }
       ]

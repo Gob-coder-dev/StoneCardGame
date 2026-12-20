@@ -12,6 +12,9 @@ func run() -> void:
 	_check(PlayerData.get_active_deck().size() == 5 and PlayerData.unlocked_god_ids().is_empty(),
 		"un profil neuf commence avec les cinq neutres et sans dieu")
 	var economy := EconomyService.new()
+	_check(EconomyService.missing_souls_message(1) == "Il te manque 1 âme."
+		and EconomyService.missing_souls_message(2) == "Il te manque 2 âmes.",
+		"le labo accorde le nombre d’âmes manquantes")
 	var inventory := PlayerInventory.from_dict(PlayerData.inventory_dict())
 	_check(inventory.credit({"neutral": 100, "veskar": 18}), "crédit des deux familles")
 	_check(not inventory.credit({"neutral": 4, "inconnue": 3}) and inventory.balance("neutral") == 100,

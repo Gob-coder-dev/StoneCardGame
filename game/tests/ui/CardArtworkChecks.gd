@@ -1,6 +1,7 @@
 extends "res://tests/support/CombatTestSuite.gd"
 
 const GodIdentityModel := preload("res://scripts/data/GodIdentity.gd")
+const CardLayout := preload("res://scripts/ui/MonsterCardLayout.gd")
 
 
 func run() -> void:
@@ -9,6 +10,7 @@ func run() -> void:
 	_test_godless_warmup()
 	_test_shared_texture_and_missing_artwork()
 	_test_illustration_layout()
+	_test_name_layout()
 	_test_level_badge_layout()
 	_test_rarity_and_board_ownership_styles()
 	_test_godless_portraits()
@@ -88,6 +90,26 @@ func _test_illustration_layout() -> void:
 	_check(fitted.size.is_equal_approx(Vector2(60, 120))
 		and fitted.get_center().is_equal_approx(bounds.get_center()),
 		"une image verticale reste entière sans étirement ni rognage")
+	card.free()
+
+
+func _test_name_layout() -> void:
+	var font := ThemeDB.fallback_font
+	var overflow: Array[String] = []
+	for side in [150, 200, 220, 300]:
+		var layout := CardLayout.calculate(Vector2(side, side))
+		var rect: Rect2 = layout["name_rect"]
+		for monster in MonsterLoader.get_all_monsters(2):
+			var full := str(monster["name"])
+			var label := CardLayout.fit_name(rect, font, full)
+			if label["width"] > rect.size.x - CardLayout.NAME_PADDING or full.is_empty():
+				overflow.append("%s à %d" % [monster["id"], side])
+	_check(overflow.is_empty(), "les noms tiennent dans les quatre formats : %s" % [overflow])
+	var card := MonsterCard.new()
+	var machine := MonsterLoader.get_monster("la_machine_aux_mille_depouilles_n1")
+	card.setup(machine)
+	_check(machine["name"] == "L’Œil d’acier", "l’ancien identifiant retrouve le monstre renommé")
+	_check(card.accessibility_name == machine["name"], "l’accessibilité reprend le nom du catalogue")
 	card.free()
 
 

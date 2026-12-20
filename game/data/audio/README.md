@@ -62,12 +62,12 @@ réel. Les `.gitkeep` inutiles ont également été retirés.
 | `res://data/audio/sfx/combat/attack.wav` | **Départ d'une attaque.** Quand une carte attaque, avant la résolution des captures. |
 | `res://data/audio/sfx/combat/attack_miss.wav` | **Attaque bloquée.** Attaque qui ne capture pas : mur, défense égale ou supérieure à l'attaque. |
 | `res://data/audio/sfx/combat/captured.wav` | **Carte capturée.** Chaque carte qui change de camp, quel que soit le camp qui capture. |
-| `res://data/audio/sfx/combat/weakness.wav` | **Boule de poison.** Miasme local ou carte adverse qui entre dans une aura déjà active. |
+| `res://data/audio/sfx/combat/weakness.wav` | **Boule de poison.** Projectile d’affaiblissement du Miasme local. |
 | `res://data/audio/sfx/combat/weakness_wave.wav` | **Déferlante de Miasme.** Pose d’une carte de Nérava qui affaiblit au moins un ennemi sur sa rangée ou sa colonne. |
-| `res://data/audio/sfx/combat/repair.wav` | **Fin d'affaiblissement.** Quand une carte n'est plus affaiblie par un Flétri : expiration du Miasme ou de l'Échec corrosif. |
+| `res://data/audio/sfx/combat/repair.wav` | **Fin d’affaiblissement.** Quand la disparition d’un malus est visible, sans nouvel affaiblissement simultané de la cible. |
 | `res://data/audio/sfx/combat/random_blade.wav` | **Pouvoir des lames aléatoires.** Révélation et placement des lames roses tirées au sort par un Aléator. |
 | `res://data/audio/sfx/combat/swarm.wav` | **Activation des lianes d'Essaim.** Formation ou évolution du réseau de lianes entre les cartes Essaim alliées. |
-| `res://data/audio/sfx/combat/pillage.wav` | **Vol de symboles des Assimilateurs.** Quand une carte assimilatrice vole des symboles (picks) à une carte vaincue et les répartit en boucliers. |
+| `res://data/audio/sfx/combat/pillage.wav` | **Pillage des Assimilateurs.** Quand l’attaquant gagne des boucliers après une capture ou une égalité au contact. La cible conserve ses symboles. |
 
 ### `sfx/coin_flip/` — 4 fichiers
 

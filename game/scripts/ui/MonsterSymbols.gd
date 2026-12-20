@@ -12,6 +12,21 @@ const MIASMA := Color("#e889d4")
 const AXIAL_MIASMA := {"row": Effects.WEAKEN_ROW, "column": Effects.WEAKEN_COLUMN}
 const THEFT := Color("#ef8b45")
 const GOLD := Color("#ffe9a8")
+const BLADE_OUTLINE := Color("#383b45")
+const CHIP_TIP := 1.04
+const CHIP_CENTER := 0.405
+const CHIP_INK := Color("#421b3a")
+const BROKEN_TINT := Color("#644577")
+
+# Coordonnées locales de la feuille, la pointe est orientée selon l'axe Y.
+static var _leaf_outline := PackedVector2Array([
+	Vector2(0, 1.02), Vector2(-0.10, 0.87), Vector2(-0.32, 0.65),
+	Vector2(-0.46, 0.46), Vector2(-0.49, 0.32), Vector2(-0.44, 0.18),
+	Vector2(-0.34, 0.06), Vector2(0, -0.16), Vector2(0.34, 0.06),
+	Vector2(0.44, 0.18), Vector2(0.49, 0.32), Vector2(0.46, 0.46),
+	Vector2(0.32, 0.65), Vector2(0.10, 0.87)
+])
+static var _leaf_vein := PackedVector2Array([Vector2(-0.065, -0.06), Vector2(0, 0.68), Vector2(0.065, -0.06)])
 
 
 static func badges_for(monster: Dictionary) -> Array[Dictionary]:
@@ -154,6 +169,112 @@ static func _draw_miasma(canvas: CanvasItem, center: Vector2, radius: float, kin
 		canvas.draw_circle(tip, radius * 0.14, MIASMA, true, -1.0, true)
 	canvas.draw_circle(center, radius * 0.32, MIASMA, true, -1.0, true)
 	canvas.draw_circle(center, radius * 0.13, MIASMA.lightened(0.60), true, -1.0, true)
+
+
+## Le même profil de base reste visible sur les lames intactes et brisées.
+static func draw_blade(canvas: CanvasItem, base: Vector2, outward: Vector2, width: float,
+		depth: float, kind: String, broken: bool, frame_center: Vector2) -> void:
+	if kind == "swarm":
+		_draw_leaf(canvas, base, outward, width, depth, broken)
+		return
+	if kind == "random":
+		_draw_chip(canvas, base, outward, depth, broken)
+		return
+	var color := LONG if kind == "long" else GOLD
+	var axis := outward * depth * (1.28 if kind == "long" else 1.0)
+	var tangent := Vector2(-outward.y, outward.x)
+	var left := base - tangent * width * 0.5
+	var right := base + tangent * width * 0.5
+	var tip := base + axis
+	var body := PackedVector2Array([left, right, tip])
+	if broken:
+		var left_break := left.lerp(tip, 0.58)
+		var right_break := right.lerp(tip, 0.58)
+		var middle := base + axis * 0.635
+		var offset := axis * 0.13 + tangent * axis.length() * 0.045
+		body = PackedVector2Array([left, right, right_break, middle, left_break])
+		color = color.lerp(BROKEN_TINT, 0.72)
+		var shard := PackedVector2Array([left_break + offset, middle + offset,
+			right_break + offset, tip + offset])
+		_fill_blade(canvas, shard, color.darkened(0.08), true)
+	_fill_blade(canvas, body, color, broken)
+	if broken:
+		var crack := PackedVector2Array([left.lerp(tip, 0.58), base + axis * 0.635, right.lerp(tip, 0.58)])
+		canvas.draw_polyline(crack, MIASMA, maxf(1.2, axis.length() * 0.10), true)
+		canvas.draw_circle(base + axis * 0.755, maxf(1.2, axis.length() * 0.08), Color(0.58, 0.26, 0.70, 0.45))
+	elif kind == "long":
+		var inner := PackedVector2Array()
+		for point in body:
+			inner.append(point.lerp(frame_center, 0.28))
+		canvas.draw_colored_polygon(inner, GOLD)
+
+
+## Les trajectoires utilisent le centre du projectile, les cartes la base de la lame.
+static func draw_flying_blade(canvas: CanvasItem, center: Vector2, direction: Vector2,
+		length: float, kind: String, alpha: float = 1.0) -> void:
+	var forward := direction if not direction.is_zero_approx() else Vector2.UP
+	if kind == "random":
+		var depth := length / (CHIP_TIP - CHIP_CENTER)
+		_draw_chip(canvas, center - forward * depth * CHIP_CENTER, forward, depth, false, alpha)
+	elif kind == "swarm":
+		_draw_leaf(canvas, center - forward * length * 0.6, forward, length * 1.4,
+			length * 1.6, false, alpha)
+
+
+static func _draw_leaf(canvas: CanvasItem, base: Vector2, outward: Vector2,
+		width: float, depth: float, broken: bool, alpha: float = 1.0) -> void:
+	var across := Vector2(-outward.y, outward.x) * minf(width, depth * 1.12) * 0.81
+	var local := Transform2D(across, outward * depth * 0.98, base)
+	var points := local * _leaf_outline
+	if broken:
+		var split := local * PackedVector2Array([Vector2(-0.39, 0.55), Vector2(0, 0.63), Vector2(0.39, 0.55)])
+		var lower := points.slice(3, 12)
+		lower.append_array(PackedVector2Array([split[2], split[1], split[0]]))
+		var upper := points.slice(12) + points.slice(0, 3) + split
+		var offset := outward * depth * 0.13 + across * 0.045
+		var dim := SWARM.lerp(BROKEN_TINT, 0.72)
+		_fill_blade(canvas, lower, dim, true)
+		_fill_blade(canvas, Transform2D(0.0, offset) * upper, dim.darkened(0.08), true)
+		canvas.draw_polyline(split, MIASMA, maxf(1.2, depth * 0.10), true)
+		return
+	canvas.draw_colored_polygon(points, Color("#5ab051", alpha))
+	canvas.draw_colored_polygon(points.slice(0, 8), Color("#92da65", alpha))
+	canvas.draw_colored_polygon(local * _leaf_vein, Color("#2b5b39", alpha))
+	points.append(points[0])
+	canvas.draw_polyline(points, Color(BLADE_OUTLINE, alpha), minf(1.5, depth * 0.12), true)
+
+
+static func _draw_chip(canvas: CanvasItem, base: Vector2, outward: Vector2, depth: float,
+		broken: bool, alpha: float = 1.0) -> void:
+	var axis := outward * depth
+	var across := Vector2(-axis.y, axis.x)
+	var center := base + axis * CHIP_CENTER
+	var ink := Color(CHIP_INK, alpha)
+	var face := FORTUNE.lerp(BROKEN_TINT, 0.72) if broken else Color(FORTUNE, alpha)
+	var tip_base := base + axis * 0.59
+	var tip := PackedVector2Array([tip_base - across * 0.32,
+		base + axis * CHIP_TIP, tip_base + across * 0.32])
+	canvas.draw_colored_polygon(tip, face)
+	tip.append(tip[0])
+	canvas.draw_polyline(tip, Color("#351932", alpha), clampf(depth * 0.055, 0.95, 2.1), true)
+	canvas.draw_circle(center, depth * 0.414, ink, true, -1, true)
+	canvas.draw_circle(center, depth * 0.373, face, true, -1, true)
+	for i in range(8):
+		var ray := axis.rotated(i * TAU / 8)
+		canvas.draw_line(center + ray * 0.265, center + ray * 0.39, ink, depth * 0.115, true)
+	canvas.draw_circle(center, depth * 0.243, ink, true, -1, true)
+	canvas.draw_circle(center, depth * 0.172, face, true, -1, true)
+	if broken:
+		var crack := PackedVector2Array([center - across * 0.40, center + axis * 0.12,
+			center - axis * 0.07, center + across * 0.40 + axis * 0.07])
+		canvas.draw_polyline(crack, MIASMA, maxf(1.2, depth * 0.10), true)
+
+
+static func _fill_blade(canvas: CanvasItem, points: PackedVector2Array, color: Color, broken: bool) -> void:
+	canvas.draw_colored_polygon(points, color)
+	var outline := points.duplicate()
+	outline.append(points[0])
+	canvas.draw_polyline(outline, Color("#35243d") if broken else BLADE_OUTLINE, 1.5, true)
 
 
 ## Demi-disque tourné vers l'extérieur, base plate contre le cadre.

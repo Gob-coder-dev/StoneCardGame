@@ -11,10 +11,20 @@ const BotIdentityModel := preload("res://scripts/data/BotIdentity.gd")
 const GameModeRulesModel := preload("res://scripts/domain/GameModeRules.gd")
 const CardPowerTierRulesModel := preload("res://scripts/domain/CardPowerTierRules.gd")
 
+static func player_god_problem(node: CampaignNode, player_god_id: String) -> String:
+	if player_god_id.is_empty() and (node.game_mode() == GameModeRulesModel.MODE_DRAFT
+			or node.opponent_god_policy() == CampaignNode.GOD_PROFILE):
+		return "Choisis un dieu pour ce combat."
+	return ""
+
+
 static func build(node: CampaignNode, campaign_version: int, player_god_id: String,
 		player_deck: Array, attempt: int) -> Dictionary:
 	if node == null:
 		return _failure("Nœud de campagne absent.")
+	var problem := player_god_problem(node, player_god_id)
+	if not problem.is_empty():
+		return _failure(problem)
 	var mode := node.game_mode()
 	var tier := node.max_power_tier()
 	var generation_seed := node.resolved_seed(campaign_version, attempt)

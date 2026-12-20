@@ -134,8 +134,7 @@ func _show_powers() -> void:
 
 func _show_decks() -> void:
 	_add_rule("Compose ton deck",
-		"Choisis %d cartes neutres ou de la famille de ton dieu, pour %d points maximum. "
-		% [DeckRules.DECK_SIZE, DeckRules.DECK_BUDGET]
+		"Choisis %d monstres neutres ou de la famille de ton dieu. " % DeckRules.DECK_SIZE
 		+ "Chaque lignée occupe une seule place, même si tu possèdes plusieurs formes. "
 		+ "Chaque dieu a trois decks sauvegardés automatiquement.")
 	_add_rule("Lis une carte",
@@ -146,7 +145,7 @@ func _show_decks() -> void:
 			["avortons_des_caves_n1", "charognard_courbe_n1", "mille_gueules_n1", "le_voyeur_n1"],
 			["Commune", "Rare", "Épique", "Légendaire"], true))
 	_add_rule("Débloque les formes",
-		"La première copie débloque le niveau 1. Améliore la carte avec des copies supplémentaires et des âmes. "
+		"Au laboratoire, utilise les âmes de la famille du monstre pour débloquer sa forme suivante. Tu conserves les formes déjà obtenues. "
 		+ "Une commune peut atteindre le niveau 4, une rare le niveau 3 et une épique le niveau 2. "
 		+ "Une légendaire a une seule forme.", null,
 		_card_examples("LevelExamples",
@@ -154,7 +153,7 @@ func _show_decks() -> void:
 			["Niveau 1", "Niveau 2", "Niveau 3"]))
 	_add_rule("Choisis la forme jouée",
 		"Le filtre de niveau change l’aperçu de la collection. Dans la fiche, consulte les formes avec les boutons "
-		+ "numérotés. « Utiliser » équipe la forme affichée si tu l’as débloquée et que ton deck respecte le budget.")
+		+ "numérotés. Touche « Utiliser » pour équiper une forme débloquée si ton deck le permet.")
 
 
 func _card_examples(group_name: String, ids: Array[String], captions: Array[String],
