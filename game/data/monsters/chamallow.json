@@ -19,7 +19,7 @@
       "illustration_scale": 0.94,
       "name": "Chamallow costaud",
       "description": "Il est toujours là. Il s’est entraîné.",
-      "power_text": "À la pose, avant l’attaque, neutralise pour la manche les pouvoirs des quatre voisins.",
+      "power_text": "À la pose, avant l’attaque, neutralise les pouvoirs des monstres adverses adjacents jusqu’à la fin de la manche.",
       "blades": {"top": 4, "bottom": 4, "left": 4, "right": 4},
       "effects": ["anti_power"]
     }

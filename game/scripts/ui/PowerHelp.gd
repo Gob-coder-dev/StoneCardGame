@@ -18,7 +18,8 @@ const BY_GOD := {
 const SWARM_RULE := "Au contact d’une carte Essaim alliée, cette carte gagne {swarm} lame d’attaque par carte reliée."
 
 const ENTRIES := {
-	"anti_power": ["Anti-pouvoir", "À la pose, neutralise les pouvoirs des quatre voisins pour la manche."],
+	"anti_power": ["Anti-pouvoir",
+		"À la pose, avant l’attaque, neutralise les pouvoirs des monstres adverses adjacents jusqu’à la fin de la manche."],
 	"fortune": ["Lames aléatoires",
 		"À la pose, les lames roses vont au hasard sur les faces qui ont de la place. La carte indique leur nombre."],
 	"coin_horizontal": ["Pile ou face horizontal",

@@ -188,6 +188,21 @@ func hold_previous_weakness(next_monster: BattleMonsterModel) -> void:
 			set_visual_weakness(before)
 
 
+## Le moteur a déjà retiré les pouvoirs. Reconstitue uniquement leur aspect avant impact.
+func power_before_block(next: BattleMonsterModel) -> BattleMonsterModel:
+	if next == null or not next.neutralized or _drawn_monster_state.is_empty() \
+			or _drawn_monster_state[5] or Symbols.badges_for(_monster).is_empty():
+		return null
+	var preview: BattleMonsterModel = next.clone()
+	preview.base_blades = _drawn_monster_state[0]
+	preview.random_blades = _drawn_monster_state[1]
+	preview.swarm_blades = _drawn_monster_state[2]
+	preview.long_blades = _drawn_monster_state[3]
+	preview.shields = _drawn_monster_state[4]
+	preview.neutralized = false
+	return preview
+
+
 static func _monster_state(monster: BattleMonsterModel) -> Array:
 	if monster == null:
 		return []
@@ -620,10 +635,21 @@ func _draw_blade_marker(frame_rect: Rect2, side: String, center: float,
 		depth * growth, kind, broken, frame_rect.get_center())
 
 
-func _draw_power_badges(art_rect: Rect2, square_side: float, family_color: Color) -> void:
+func power_badge_center() -> Vector2:
+	var art: Rect2 = CardLayout.calculate(size, _edge_margin_ratio)["art_rect"]
+	var inset := _badge_radius(art, minf(size.x, size.y)) * 1.28
+	return Vector2(art.end.x - inset, art.position.y + inset)
+
+
+func _badge_radius(art_rect: Rect2, square_side: float) -> float:
 	var radius := clampf(square_side * 0.064, 7.0, 24.0) * _power_badge_scale
 	if _power_badge_art_ratio > 0.0:
 		radius = maxf(7.0, minf(art_rect.size.x, art_rect.size.y) * _power_badge_art_ratio)
+	return radius
+
+
+func _draw_power_badges(art_rect: Rect2, square_side: float, family_color: Color) -> void:
+	var radius := _badge_radius(art_rect, square_side)
 	var gap := radius * 0.28
 	var right := art_rect.end.x - gap
 	var badges := Symbols.badges_for(_monster)

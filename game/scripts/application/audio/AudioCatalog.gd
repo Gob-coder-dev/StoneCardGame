@@ -25,6 +25,7 @@ const SFX_WEAKNESS := "weakness"
 const SFX_WEAKNESS_WAVE := "weakness_wave"
 const SFX_REPAIR := "repair"
 const SFX_RANDOM_BLADE := "random_blade"
+const SFX_ANTI_POWER := "anti_power"
 const SFX_SWARM := "swarm"
 const SFX_PILLAGE := "pillage"
 const SFX_COIN_FLIP := "coin_flip"
@@ -61,6 +62,7 @@ const SFX_PATHS := {
 	SFX_WEAKNESS_WAVE: "res://data/audio/sfx/combat/weakness_wave.wav",
 	SFX_REPAIR: "res://data/audio/sfx/combat/repair.wav",
 	SFX_RANDOM_BLADE: "res://data/audio/sfx/combat/random_blade.wav",
+	SFX_ANTI_POWER: "res://data/audio/sfx/combat/anti_power.wav",
 	SFX_SWARM: "res://data/audio/sfx/combat/swarm.wav",
 	SFX_PILLAGE: "res://data/audio/sfx/combat/pillage.wav",
 	SFX_COIN_FLIP: "res://data/audio/sfx/coin_flip/coin_flip.wav",

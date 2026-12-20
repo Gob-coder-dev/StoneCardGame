@@ -21,6 +21,7 @@ const BlockedOverlay := preload("res://scripts/ui/BlockedCellOverlay.gd")
 const Symbols := preload("res://scripts/ui/MonsterSymbols.gd")
 const NO_CELL := Vector2i(-1, -1)
 var animations: Control
+var pending_blocks := {}
 var _board_size: int = GameState.DEFAULT_BOARD_SIZE
 
 var _slots: Array = []        ## Panel par case (index 1D)
@@ -208,6 +209,7 @@ func _on_slot_input(event: InputEvent, row: int, col: int) -> void:
 
 ## Synchronise l'affichage avec l'état logique.
 func refresh(state: GameState, defer_weakness := false) -> void:
+	pending_blocks.clear()
 	if not _built:
 		return
 	if state.board_size != _board_size:
@@ -240,6 +242,9 @@ func refresh(state: GameState, defer_weakness := false) -> void:
 				var monster = cell.get("monster")
 				if defer_weakness:
 					_cards[idx].hold_previous_weakness(monster)
+					var before = _cards[idx].power_before_block(monster)
+					if before != null:
+						pending_blocks[_cards[idx]] = before
 				_cards[idx].set_combat_owner(cell["owner"])
 				_cards[idx].set_battle_monster(monster)
 			slot.accessibility_description = "Occupée par %s" % _cards[idx].accessibility_name

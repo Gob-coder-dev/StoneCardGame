@@ -13,6 +13,7 @@ func run() -> void:
 	var fixture := Fixture.new()
 	_test_quests()
 	_test_placement()
+	_test_swarm_neighbors()
 	_test_pvp()
 	fixture.restore()
 
@@ -72,6 +73,9 @@ func _test_placement() -> void:
 	_force_instance(state, 2, 1, "fx_miasma_row", 2)
 	_force_instance(state, 2, 2, "fx_plain", 1)
 	_force_instance(state, 0, 0, "fx_miasma_column", 2)
+	# Deux monstres déjà capturés : c'est leur camp actuel qui compte.
+	state.get_cell(1, 0)["placed_by"] = 2
+	state.get_cell(0, 1)["placed_by"] = 1
 	var ally: BattleMonster = state.get_cell(1, 0)["monster"]
 	var diagonal: BattleMonster = state.get_cell(0, 0)["monster"]
 	var distant: BattleMonster = state.get_cell(2, 2)["monster"]
@@ -84,12 +88,16 @@ func _test_placement() -> void:
 	ally.miasma_weakness = 1
 	distant.miasma_weakness = 1
 	var placed := CombatResolver.place_monster(state, 1, 1, N2, 1)
-	_check(placed["success"] and ally.neutralized and ranged.neutralized and caster.neutralized
-		and not diagonal.neutralized and not distant.neutralized and _sum(ranged.long_blades) == 0
-		and _sum(ally.shields) == 0 and _sum(ally.random_blades) == 0 and ally.coin_flipped
-		and _sum(ally.base_blades) == 4, "Anti-pouvoir : seulement les voisins et les symboles spéciaux, avant attaque")
-	_check(ally.weakness() == 0 and distant.weakness() == 0 and caster.miasma_targets == 0
-		and diagonal.miasma_targets == 0, "Anti-pouvoir : purification et extinction des sources touchées")
+	_check(placed["success"] and ranged.neutralized and caster.neutralized
+		and not diagonal.neutralized and not distant.neutralized and _sum(ranged.long_blades) == 0,
+		"Anti-pouvoir : seuls les ennemis adjacents sont neutralisés avant l’attaque")
+	_check(not ally.neutralized and _sum(ally.shields) == 4 and _sum(ally.random_blades) == 1
+		and ally.coin_flipped and _sum(ally.base_blades) == 4,
+		"Anti-pouvoir : un allié capturé conserve ses pouvoirs et ses symboles")
+	_check(ally.weakness() == 1 and diagonal.miasma_targets == 1 << state.index_of(1, 0),
+		"Anti-pouvoir : le Miasme d’une source en diagonale reste sur l’allié adjacent")
+	_check(distant.weakness() == 0 and caster.miasma_targets == 0,
+		"Anti-pouvoir : le Miasme de la source neutralisée disparaît même à distance")
 	CombatResolver.finish_move(state, 1, 1, 1)
 	var copy := state.clone_for_ai()
 	_check(copy.get_cell(0, 1)["monster"].neutralized and state.get_cell(0, 1)["owner"] == 1,
@@ -99,16 +107,31 @@ func _test_placement() -> void:
 	_check(Fingerprint.of(state) != key, "Anti-pouvoir : état inclus dans la synchronisation")
 	ranged.neutralized = true
 	CombatResolver.place_monster(state, 3, 0, "fx_miasma_column", 2)
-	_check(ally.weakness() == 1, "Anti-pouvoir : un nouveau poison reste possible")
-	var swarm := _state_with_hands([N2], [])
+	_check(ally.weakness() == 2, "Anti-pouvoir : un nouveau Miasme se cumule avec le précédent")
+
+
+func _test_swarm_neighbors() -> void:
+	var swarm := _state_with_hands([], [N2])
+	swarm.human_god_id = "sylkha"
+	swarm.ai_god_id = "sylkha"
 	for col in 3:
-		_force_instance(swarm, 0, col, "fx_swarm_a", 1)
+		_force_instance(swarm, 0, col, "fx_swarm_okuni_a", 2)
+		_force_instance(swarm, 2, col, "fx_swarm_okuni_b", 1)
 	CombatResolver.recalculate_swarm(swarm)
-	var links := CombatResolver.swarm_links(swarm).size()
-	CombatResolver.place_monster(swarm, 1, 1, N2, 1)
-	_check(links == 2 and CombatResolver.swarm_links(swarm).is_empty()
-		and _sum(swarm.get_cell(0, 1)["monster"].swarm_blades) == 0, "Anti-pouvoir : rupture du pont de Sylkha")
-	_force_instance(swarm, 1, 2, "fx_wall", 2)
+	var ally: BattleMonster = swarm.get_cell(0, 1)["monster"]
+	var enemy: BattleMonster = swarm.get_cell(2, 1)["monster"]
+	var before := ally.swarm_blades.duplicate()
+	_check(CombatResolver.swarm_links(swarm).size() == 4 and _sum(before) > 0,
+		"Anti-pouvoir : les deux camps ont chacun deux liaisons avant la pose")
+	CombatResolver.place_monster(swarm, 1, 1, N2, 2)
+	_check(enemy.neutralized and _sum(enemy.swarm_blades) == 0
+		and CombatResolver.swarm_links(swarm).size() == 2,
+		"Anti-pouvoir : seul le pont adverse de Sylkha est rompu")
+	CombatResolver.finish_move(swarm, 1, 1, 2)
+	_check(not ally.neutralized and ally.swarm_blades == before
+		and CombatResolver.swarm_links(swarm).size() == 2,
+		"Anti-pouvoir : le pont allié et ses feuilles restent intacts après l’attaque")
+	_force_instance(swarm, 1, 2, "fx_wall", 1)
 	_check(not swarm.get_cell(1, 2)["monster"].neutralized, "Anti-pouvoir : aucune aura après la pose")
 
 

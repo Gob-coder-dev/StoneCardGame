@@ -1,6 +1,7 @@
 ## Traduit les événements du moteur en coordonnées et attend les animations.
 ## Ne modifie ni le GameState ni son hasard.
 extends Control
+const BlockReveal := preload("res://scripts/ui/combat/animations/AntiPowerAnimation.gd")
 const RandomReveal := preload("res://scripts/ui/combat/animations/RandomBladeAnimation.gd")
 const CoinReveal := preload("res://scripts/ui/combat/animations/CoinFlipAnimation.gd")
 const PillageReveal := preload("res://scripts/ui/combat/animations/PillageAnimation.gd")
@@ -134,6 +135,13 @@ func animate_placement(row: int, col: int) -> void:
 	var tween := _create_tracked_tween()
 	tween.tween_property(card, "scale", Vector2.ONE * 1.035, Timeline.PLACEMENT * 0.55).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tween.tween_property(card, "scale", Vector2.ONE, Timeline.PLACEMENT * 0.45)
+	if not _board.pending_blocks.is_empty():
+		var seal := BlockReveal.new()
+		add_child(seal)
+		_track(seal)
+		seal.hold(_board.pending_blocks)
+		_board.pending_blocks.clear()
+		tween.tween_callback(seal.play.bind(card))
 	if _batch != null and not _batch.completed:
 		_batch.track(tween.finished)
 

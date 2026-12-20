@@ -88,11 +88,12 @@ le reçu et la quête sont enregistrés ensemble avant la révélation.
 La rareté secrète est rouge. Les images pourront être renseignées dans
 le champ asset de chaque forme de la lignée chamallow.
 
-À la pose, avant l’attaque, Anti-pouvoir neutralise les voisins orthogonaux
-présents pour le reste de la manche. Il retire leurs symboles spéciaux et
-recalcule l’Essaim et les Miasmes. Les alliés voisins perdent le poison en
-cours. Les sources neutralisées perdent toutes leurs cibles. Les poses
-ultérieures restent libres de déclencher de nouveaux effets.
+À la pose, avant l’attaque, Anti-pouvoir neutralise uniquement les monstres
+adverses déjà présents en haut, en bas, à gauche ou à droite de Chamallow costaud.
+La neutralisation dure jusqu’à la fin de la manche, même après une capture.
+Les alliés conservent leurs pouvoirs et leurs liaisons d’Essaim. Seuls les
+Miasmes émis par les sources neutralisées disparaissent, même à distance.
+Les monstres posés ensuite peuvent déclencher leurs pouvoirs normalement.
 
 ## Sauvegarde et profil de test
 
