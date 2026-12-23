@@ -23,7 +23,7 @@ static func make_monster_card(monster: Dictionary, owner: int, card_size: float)
 	card.set_show_cost(true)
 	return card
 
-static func make_empty_deck_slot() -> Panel:
+static func make_empty_deck_slot(symbol := "+") -> Panel:
 	var empty := Panel.new()
 	empty.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	empty.custom_minimum_size = Vector2(UITheme.CARD_DECK, UITheme.CARD_DECK)
@@ -35,7 +35,7 @@ static func make_empty_deck_slot() -> Panel:
 	style.set_corner_radius_all(12)
 	empty.add_theme_stylebox_override("panel", style)
 	var plus := Label.new()
-	plus.text = "+"
+	plus.text = symbol
 	plus.set_anchors_preset(Control.PRESET_FULL_RECT)
 	plus.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	plus.vertical_alignment = VERTICAL_ALIGNMENT_CENTER

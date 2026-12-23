@@ -39,11 +39,14 @@ func start() -> bool:
 	var blocked: Array = BoardSetupGenerator.generate(board_size) \
 		if match_setup["random_blocked_cells"] else match_setup["blocked_cells"]
 	local_side = GameState.PLAYER_ONE
-	records_campaign_stats = true
+	records_campaign_stats = BattleContext.free_combat == null
 	local_name = PlayerData.player_name
 	opponent_name = UIFormat.campaign_combatant_name(_npc_data)
 	local_god = GodIdentityModel.player(player_god_id)
 	opponent_god = GodIdentityModel.bot(opponent_god_id)
+	if BattleContext.free_combat != null:
+		opponent_god = GodIdentityModel.player(opponent_god_id)
+		opponent_name = "IA " + str(_npc_data.difficulty_label)
 	_ai_runner = AITurnRunner.new()
 	add_child(_ai_runner)
 	_ai_runner.setup(_create_ai(story), turn_manager)

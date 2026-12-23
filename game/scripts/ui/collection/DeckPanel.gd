@@ -4,6 +4,8 @@ signal card_requested(monster_id: String, wrapper: VBoxContainer, source: int)
 const Layout := preload("res://scripts/ui/collection/CardGridLayout.gd")
 var deck_rows: VBoxContainer
 var _current_deck: Array = []
+var owner := MonsterCard.OWNER_HUMAN
+var mystery := false
 
 func _init(rows: VBoxContainer) -> void:
 	deck_rows = rows
@@ -30,14 +32,14 @@ func _make_deck_slot(index: int, expand: bool) -> Control:
 	wrapper.resized.connect(_fit_slot.bind(wrapper))
 	if index < _current_deck.size():
 		var monster_id: String = _current_deck[index]
-		var card := Layout.make_monster_card(MonsterLoader.get_monster(monster_id), MonsterCard.OWNER_HUMAN, UITheme.CARD_DECK)
+		var card := Layout.make_monster_card(MonsterLoader.get_monster(monster_id), owner, UITheme.CARD_DECK)
 		card.focus_mode = Control.FOCUS_ALL
 		card.set_edge_margin_ratio(UITheme.CARD_DECK_EDGE_MARGIN)
 		card.set_marker_scale(MonsterCard.BLADE_MARGIN / UITheme.CARD_DECK_EDGE_MARGIN)
 		card.card_pressed.connect(card_requested.emit.bind(wrapper, CardActionDrawer.Source.DECK))
 		wrapper.add_child(card)
 		return wrapper
-	wrapper.add_child(Layout.make_empty_deck_slot())
+	wrapper.add_child(Layout.make_empty_deck_slot("?" if mystery else "+"))
 	return wrapper
 
 

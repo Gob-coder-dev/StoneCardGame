@@ -46,6 +46,11 @@ func _refresh() -> void:
 	var series: Dictionary = state.get("series", {})
 	round_label.text = "Partie simple" if format == SeriesRules.SERIES_FT1 \
 		else "MANCHE %d • %s" % [int(series.get("round_index", 1)), format.to_upper()]
+	if BattleContext.free_combat != null:
+		title_label.text = GameModeRules.mode_label(mode).to_upper()
+		if format != SeriesRules.SERIES_FT1:
+			round_label.text = "Manche %d sur une série en %d victoires" % [
+				int(series.get("round_index", 1)), SeriesRules.wins_needed(format)]
 	status_label.visible = false
 	status_label.add_theme_color_override("font_color", UITheme.COL_TEXT_DIM)
 	var draft: Dictionary = state.get("draft", {})
@@ -90,8 +95,9 @@ func _on_confirm() -> void:
 
 
 func _on_back() -> void:
+	var free := BattleContext.free_combat != null
 	BattleContext.clear_mode_session()
-	Routes.go(get_tree(), Routes.CAMPAIGN_MAP)
+	Routes.go(get_tree(), Routes.FREE_COMBAT if free else Routes.CAMPAIGN_MAP)
 
 
 func _unhandled_input(event: InputEvent) -> void:

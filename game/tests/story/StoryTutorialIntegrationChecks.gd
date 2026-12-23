@@ -12,6 +12,8 @@ const ServiceModel := preload("res://scripts/application/campaign/CampaignServic
 const Codec := preload("res://scripts/data/PlayerSaveCodec.gd")
 const InventoryModel := preload("res://scripts/domain/economy/PlayerInventory.gd")
 const ProfileFixture := preload("res://tests/support/PlayerProfileFixture.gd")
+const Challenges := preload("res://scripts/application/campaign/BossChallenges.gd")
+const FreeMatch := preload("res://scripts/application/FreeCombat.gd")
 const PATH := "user://story_tutorial_integration_checks.json"
 const SWAP_PATH := "user://story_swap_checks.json"
 const SWAP_DECK := [
@@ -455,11 +457,30 @@ func _test_rules_research(service: CampaignService) -> void:
 	rules.menu_page_activated()
 	var done := await _wait_until(func() -> bool:
 		return StoryService.is_chapter_done("rules_research") and not StoryService.is_tutorial_running())
-	_check(done and not StoryLayer._spotlight.visible,
-		"recherches : ouvrir les règles suffit, puis la consultation est libre")
+	_check(done and not StoryLayer._spotlight.visible and not StoryLayer._dialogue.visible,
+		"recherches : la visite se termine à l'ouverture des règles")
 	_check(StoreModel.new(PATH).load_progress().story_state("chapter:rules_research:done")
 		and StoryService._chapter_for_scene(GameRoutes.CAMPAIGN_RESULT).is_empty(),
 		"recherches : la visite est sauvegardée et ne sera plus redemandée")
+	var route := []
+	home.scene_changer = func(path): route.append(path)
+	home._refresh()
+	home.extra_content.free_button.pressed.emit()
+	var locked := FreeMatch.new()
+	_check(not home.extra_content.visible and route.is_empty() and not locked.begin(),
+		"accueil : la visite des règles ne donne accès à aucun des deux modes")
+	service.complete_node(service.graph().final_node_id)
+	home._refresh()
+	_check(home._new_challenge_unlock(service) and not home.extra_content.visible,
+		"accueil : le marathon prépare la révélation commune")
+	service.mark_story_state(Challenges.REVEAL_STATE)
+	home._refresh()
+	home.extra_content.pantheon_button.pressed.emit()
+	home.extra_content.free_button.pressed.emit()
+	_check(home.extra_content.visible and route == [GameRoutes.BOSS_CHALLENGES, GameRoutes.FREE_COMBAT],
+		"accueil : les deux modes deviennent accessibles ensemble après la révélation")
+	_test_free_ownership()
+	_test_free_combat()
 	rules.queue_free()
 	home.queue_free()
 	await get_tree().process_frame
@@ -472,3 +493,175 @@ func _test_rules_research(service: CampaignService) -> void:
 	BattleContext.selected_opponent = saved_opponent
 	BattleContext.selected_npc_id = saved_npc
 	fixture.restore()
+
+
+func _test_free_ownership() -> void:
+	var original := PlayerData.get_profile()
+	var limited := original.duplicate(true)
+	limited.inventory.cards[MonsterLoader.monster_lineage("de_boiteux_n1")].unlocked_level = 1
+	limited.inventory.cards.erase(MonsterLoader.monster_lineage("avortons_des_caves_n1"))
+	PlayerData._apply_profile(limited)
+	var free := FreeMatch.new()
+	free.settings_path = "user://test_free_combat.cfg"
+	var owned := free.monster_pool().map(func(m): return m.id)
+	_check(owned.has("de_boiteux_n1") and not owned.has("de_boiteux_n2")
+		and not owned.has("avortons_des_caves_n1"),
+		"combat libre : la sélection des deux camps respecte les formes réellement acquises")
+	_check(free.monster_pool(true).any(func(m): return not PlayerData.owns_monster(m.id)),
+		"combat libre : les tirages peuvent sortir de la collection")
+	for side in ["right", "left"]:
+		free.reset()
+		free.options[side] = "veskar"
+		free.options[side + "_source"] = "custom"
+		free.options[side + "_custom"] = PlayerData.get_active_deck().duplicate()
+		free.options[side + "_custom"][0] = "de_boiteux_n2"
+		_check(not free.begin() and free.error.contains("indisponible"),
+			"combat libre : refus au lancement d'une forme non acquise pour " + side)
+	PlayerData._apply_profile(original)
+
+
+func _test_free_combat() -> void:
+	var free := preload("res://scripts/application/FreeCombat.gd").new()
+	free.settings_path = "user://test_free_combat.cfg"
+	var profile := PlayerData.get_profile().duplicate(true)
+	_test_free_picker(free)
+	var options := free.options
+	options.right = "nerava"
+	options.level = 6
+	options.series = "ft2"
+	options.first = 2
+	options.blocks = -2
+	options.cells = [0, 7]
+	for mode in ["classic", "random", "mirror", "draft"]:
+		options.mode = mode
+		var ok := free.begin()
+		_check(ok, "combat libre : lancement %s (%s)" % [mode, free.error])
+		if not ok:
+			continue
+		if mode == "draft":
+			BattleContext.advance_mode_preparation(64.0)
+		_check(BattleContext.has_prepared_loadouts(), "combat libre : deux decks valides • " + mode)
+		if mode == "mirror":
+			_check(BattleContext.effective_player_deck() == BattleContext.effective_opponent_deck(),
+				"combat libre : le miroir copie le deck choisi")
+		var data := BattleContext.current_opponent()
+		_check(data.ai.anticipation and data.ai.precision == 1.0 and data.match_setup.board_size == 4
+			and data.match_setup.blocked_cells == [[0, 0], [1, 3]] and BattleContext.forced_first_player == 2,
+			"combat libre : terrain manuel, premier joueur et anticipation")
+		BattleContext.confirm_mode_preparation()
+		free.record(1, 5, 2)
+		_check(not free.result.finished and free.next_round(), "combat libre : deuxième manche")
+		BattleContext.clear_campaign_node()
+	var restored := preload("res://scripts/application/FreeCombat.gd").new()
+	restored.settings_path = free.settings_path
+	restored.restore()
+	_check(restored.options == options, "combat libre : restauration des réglages")
+	DirAccess.remove_absolute(free.settings_path)
+	_check(PlayerData.get_profile() == profile and BattleContext.free_combat == null
+		and not BattleContext.has_mode_session(), "combat libre : aucun résultat inscrit au profil")
+
+
+func _read_free_options(path: String) -> Dictionary:
+	var reopened := preload("res://scripts/application/FreeCombat.gd").new()
+	reopened.settings_path = path
+	reopened.restore()
+	return reopened.options
+
+
+func _test_free_settings(view) -> void:
+	var defaults: Dictionary = view.cfg.duplicate(true)
+	var path: String = view.duel.settings_path
+	view._set_option("level", 5)
+	view._set_option("series", "ft3")
+	view._set_option("mode", "random")
+	view._choose_god("right", "nerava")
+	_check(_read_free_options(path) == view.cfg, "combat libre : réglages conservés avant tout lancement")
+	view._open_settings()
+	view._change("first", 2)
+	view._change("blocks", -2)
+	view._block(4)
+	view._settings.visible = true
+	view._apply_settings()
+	var confirmed: Dictionary = view.cfg.duplicate(true)
+	view._open_settings()
+	view._block(7)
+	view._back()
+	_check(_read_free_options(path) == confirmed and confirmed.cells == [4],
+		"combat libre : les paramètres avancés annulés ne remplacent pas les choix confirmés")
+	view._reset()
+	_check(_read_free_options(path) == defaults, "combat libre : réinitialisation conservée sans combattre")
+
+
+func _test_free_picker(free) -> void:
+	var view = load(GameRoutes.FREE_COMBAT).instantiate()
+	add_child(view)
+	view.duel = free
+	view.cfg = free.options
+	view._main()
+	_test_free_settings(view)
+	var saved: Dictionary = free.options.duplicate(true)
+	view._sources("left")
+	var picker = view._picker
+	picker._tab(1)
+	var empty := 0
+	for row in picker._panel.deck_rows.get_children():
+		for slot in row.get_children():
+			if slot.get_child(0) is Panel:
+				empty += 1
+	_check(empty == 8 and picker._confirm.disabled and view._picker == picker,
+		"combat libre : deck vide affiché avec huit cases sans validation")
+	picker._tab(0)
+	_check(not picker._confirm.disabled and picker.deck == PlayerData.get_active_deck(),
+		"combat libre : consulter un deck complet sans en sortir")
+	picker._editor()
+	var sorts := []
+	for i in range(4):
+		sorts.append(picker._catalogue._sort_mode)
+		if i < 3:
+			picker._next_sort()
+	_check(sorts == [picker.Sort.COST, picker.Sort.RARITY, picker.Sort.NAME, picker.Sort.COST],
+		"combat libre : le tri par famille ne double pas les filtres")
+	picker._write(picker.deck.slice(0, 3))
+	_check(picker._confirm.disabled and picker._panel.deck_rows.get_child(0).get_child(3).get_child(0) is Panel,
+		"combat libre : un deck temporaire incomplet conserve ses cases vides")
+	picker.back()
+	picker.back()
+	_check(free.options == saved and _read_free_options(free.settings_path) == saved,
+		"combat libre : annuler ne publie aucune modification")
+	view._sources("right")
+	picker = view._picker
+	picker._copy()
+	_check(picker.deck == PlayerData.get_active_deck() and free.options == saved,
+		"combat libre : l'aperçu de copie ne change ni le mode ni le dieu")
+	picker._editor()
+	var old_id: String = picker.deck[0]
+	var first = picker._panel.deck_rows.get_child(0).get_child(0).get_child(0)
+	first.card_pressed.emit(old_id)
+	_check(picker.sheet.visible, "combat libre : le deck fixe ouvre la fiche du bestiaire")
+	picker.sheet._select_level(2)
+	picker.sheet.use_button.pressed.emit()
+	_check(picker.deck[0] == "de_boiteux_n2" and picker.deck.size() == 8,
+		"combat libre : changer de forme conserve l'emplacement")
+	picker._filter_by("neutral")
+	var cards = picker._catalogue._owned_grid
+	var lineages := {}
+	for wrapper in cards.get_children():
+		var id: String = wrapper.get_child(0).get_monster_id()
+		lineages[MonsterLoader.monster_lineage(id)] = true
+	_check(lineages.size() == cards.get_child_count() and not lineages.is_empty(),
+		"combat libre : une seule entrée par lignée dans le filtre neutre")
+	picker._equip("avortons_des_caves_n1")
+	_check(picker._incoming == "avortons_des_caves_n1", "combat libre : le neuvième monstre attend un remplacement")
+	picker._panel.deck_rows.get_child(0).get_child(0).get_child(0).card_pressed.emit(picker.deck[0])
+	picker._commit()
+	_check(free.options.mode == "classic" and free.options.right_source == "custom"
+		and free.options.right == free.options.left and free.options.right_custom[0] == "avortons_des_caves_n1"
+		and free.selected_deck("left")[0] == old_id, "combat libre : copie indépendante et modifiable")
+	_check(_read_free_options(free.settings_path) == free.options,
+		"combat libre : deck temporaire confirmé conservé sans lancer de partie")
+	view._sources("right")
+	view._picker._random()
+	view._picker._commit()
+	_check(free.options.right_source == "random", "combat libre : quitter la copie sans passer par le mode miroir")
+	view.queue_free()
+	free.options.merge(saved, true)

@@ -19,6 +19,7 @@ const COL_SCORE := Color("#ffe9a8")
 
 var _human_plate: PanelContainer
 var _ai_plate: PanelContainer
+var _column: VBoxContainer
 var _human_name: Button
 var _ai_name: Button
 var _name_dialog: AcceptDialog
@@ -54,11 +55,15 @@ func _ready() -> void:
 
 
 func _build() -> void:
-	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", UITheme.GAP_SMALL)
-	add_child(col)
-	col.add_child(_build_plate_row())
-	col.add_child(_build_banner())
+	_column = VBoxContainer.new()
+	_column.add_theme_constant_override("separation", UITheme.GAP_SMALL)
+	add_child(_column)
+	_column.add_child(_build_plate_row())
+	_column.add_child(_build_banner())
+
+
+func add_opponent_hand(hand: HBoxContainer) -> void:
+	_column.add_child(hand)
 
 
 func _build_plate_row() -> HBoxContainer:

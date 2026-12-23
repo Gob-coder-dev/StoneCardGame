@@ -32,8 +32,8 @@ Un monstre se pose par toucher successif (carte, puis case) ou par glisser-dépo
 Les gestes tactiles sont prévus pour laisser défiler les écrans lorsqu'ils ne
 deviennent pas un appui volontaire.
 
-L'accueil propose deux modes de largeur égale : **CAMPAGNE**, qui ouvre la
-carte unifiée de 165 niveaux contre l'IA, et **PVP**, qui ouvre un salon local. Deux téléphones
+À la création du profil, **CAMPAGNE** ouvre la carte unifiée de 165 niveaux
+contre l'IA et **PVP** ouvre un salon local. Deux téléphones
 Android sur le même Wi-Fi peuvent créer et rejoindre une partie sans serveur
 Internet, sans compte et sans service externe. Les deux modes partagent le même
 plateau, le même moteur et les mêmes vues ; seul le driver du match change. Un
@@ -41,6 +41,37 @@ deck incomplet laisse le joueur sur l'accueil et ouvre une fenêtre modale
 « DECK INCOMPLET ». Elle bloque les actions en arrière-plan, indique le nombre
 de cartes manquantes et propose soit de fermer l'avertissement, soit d'ouvrir
 directement la collection pour compléter le deck.
+
+Après la victoire au marathon du Pr. Stone, le **PANTHÉON** et le
+**COMBAT LIBRE** apparaissent ensemble au-dessus de Campagne et PVP.
+Le Combat libre reste accessible avec un deck actif incomplet. Choisissez
+un dieu et une composition pour chaque camp. Les trois onglets affichent les
+huit emplacements du deck, y compris les cases vides. Confirmez pour appliquer
+votre choix ou revenez en arrière pour l'annuler. « Copier mon dieu et mon
+deck » crée une copie modifiable. En mode Miroir, les deux camps jouent
+toujours la même composition.
+Les choix de l’écran principal sont enregistrés immédiatement dans
+`user://free_combat.cfg`. Les paramètres avancés et les decks temporaires
+sont enregistrés à la confirmation, même si vous quittez sans combattre.
+Un deck du profil reste lié à son emplacement et suit les modifications
+faites au bestiaire.
+
+Dans l'éditeur, le deck reste visible au-dessus du catalogue. Touchez une
+lignée pour choisir une forme, ou un monstre du deck pour le remplacer, le
+retirer ou changer sa forme. Le catalogue réunit par défaut les monstres du
+dieu et les neutres. Filtrez par famille ou triez par coût, rareté ou nom.
+Les deux camps utilisent uniquement les formes que vous possédez, y compris
+en Sélection. Seuls les decks tirés au sort, dans le mode Aléatoire ou via
+« Deck aléatoire », peuvent inclure des formes non acquises. Les tirages
+respectent les paliers et raretés du laboratoire. Pour inclure un monstre secret
+déjà obtenu, activez cette option dans les paramètres avancés.
+Le plateau reste en 4 × 4 avec huit monstres par camp. On peut fixer le premier joueur,
+montrer la main adverse et condamner jusqu'à deux cases à la main.
+
+Les six difficultés utilisent l'IA de campagne, avec anticipation au dernier
+cran. Les manches et les victoires sont comptées dans la série en cours
+uniquement. Le Combat libre ne rapporte rien et ne modifie ni les statistiques
+du profil, ni les quêtes, ni la campagne, ni le Panthéon.
 
 Le salon PVP propose quatre préparations — **Classique** (dieu et deck du
 profil), **Aléatoire** (dieux et decks générés à chaque manche), **Miroir** (un

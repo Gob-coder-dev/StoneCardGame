@@ -184,7 +184,7 @@ layout_mode = 2
 mouse_filter = 2
 script = ExtResource("8_extra")
 
-[node name="Button" type="Button" parent="Content/Hero/Identity/ExtraContent"]
+[node name="Modes" type="HBoxContainer" parent="Content/Hero/Identity/ExtraContent"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -195,10 +195,24 @@ offset_right = -78.0
 offset_bottom = -8.0
 grow_horizontal = 2
 grow_vertical = 2
+theme_override_constants/separation = 20
+
+[node name="PantheonButton" type="Button" parent="Content/Hero/Identity/ExtraContent/Modes"]
+layout_mode = 2
+size_flags_horizontal = 3
 theme_type_variation = &"PrimaryButton"
 theme_override_font_sizes/font_size = 39
 theme_override_colors/font_color = Color(1, 0.9, 0.82, 1)
 text = "LE PANTHÉON"
+script = ExtResource("4_touch_button")
+
+[node name="FreeCombatButton" type="Button" parent="Content/Hero/Identity/ExtraContent/Modes"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"PrimaryButton"
+theme_override_font_sizes/font_size = 39
+theme_override_colors/font_color = Color(0.87, 0.96, 1, 1)
+text = "COMBAT LIBRE"
 script = ExtResource("4_touch_button")
 
 [node name="ModeButtons" type="HBoxContainer" parent="Content/Hero/Identity" unique_id=1682283070]

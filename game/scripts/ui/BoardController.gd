@@ -40,6 +40,7 @@ var _best_move_captures: int = 0
 var _card_drag: CardDragController = null  ## couche du glisser-déposer
 var _leaving := false
 var _keyboard_play := false
+var _opponent_hand: HBoxContainer
 ## Un match PVP terminé passe la main à l'écran de résultat, qui garde la
 ## session ouverte pour proposer une revanche.
 var _finished_pvp := false
@@ -72,6 +73,12 @@ func _ready() -> void:
 
 
 func _initialize_view() -> void:
+	if BattleContext.free_combat != null and BattleContext.free_combat.options.visible:
+		_opponent_hand = HBoxContainer.new()
+		_opponent_hand.alignment = BoxContainer.ALIGNMENT_CENTER
+		_opponent_hand.custom_minimum_size.y = 112
+		hud.add_opponent_hand(_opponent_hand)
+		_refresh_opponent_hand()
 	_apply_responsive_layout()
 	var state := turn_manager.get_state()
 	if state != null:
@@ -80,6 +87,20 @@ func _initialize_view() -> void:
 	_refresh_after_build()
 	_register_story_anchors()
 	StoryService.notify_screen(Routes.BOARD)
+
+
+func _refresh_opponent_hand() -> void:
+	if _opponent_hand == null:
+		return
+	for child in _opponent_hand.get_children():
+		_opponent_hand.remove_child(child)
+		child.queue_free()
+	for id in turn_manager.get_state().ai_hand:
+		var card := MonsterCard.new()
+		card.custom_minimum_size = Vector2(108, 108)
+		card.setup(MonsterLoader.get_monster(id), MonsterCard.OWNER_AI)
+		card.card_pressed.connect(func(_id): _card_inspector.inspect(card))
+		_opponent_hand.add_child(card)
 
 
 func _on_viewport_size_changed() -> void:
@@ -141,7 +162,10 @@ func _apply_match_identity() -> void:
 
 
 func _on_start_failed() -> void:
-	if PvpMatchContext.is_active():
+	if BattleContext.free_combat != null:
+		BattleContext.free_combat.error = _driver.start_error
+		Routes.go.call_deferred(get_tree(), Routes.FREE_COMBAT)
+	elif PvpMatchContext.is_active():
 		PvpMatchContext.clear()
 		LanSession.leave_with_notice("Impossible de démarrer la partie PVP.")
 		call_deferred("_return_to_pvp_lobby")
@@ -398,6 +422,8 @@ func _on_turn_started(player: int) -> void:
 
 func _on_monster_placed(row: int, col: int, _monster_id: String, _owner: int) -> void:
 	var state := turn_manager.get_state()
+	if _owner == GameState.PLAYER_AI:
+		_refresh_opponent_hand()
 	board_view.set_miasma_preview("")
 	board_view.refresh(state, true)
 	hand_view.refresh(state.hand_of(_driver.local_side))
@@ -432,6 +458,12 @@ func _on_turn_ended(score_human: int, score_ai: int) -> void:
 
 func _on_game_over(winner: int, score_human: int, score_ai: int) -> void:
 	hud.set_game_over()
+	if BattleContext.free_combat != null:
+		BattleContext.free_combat.record(winner, score_human, score_ai)
+		await get_tree().create_timer(1.5).timeout
+		if is_inside_tree():
+			Routes.go(get_tree(), Routes.FREE_COMBAT)
+		return
 	if _driver.records_campaign_stats and winner == GameState.PLAYER_HUMAN:
 		StoryService.notify_event("match_won", {
 			"winner": winner, "score_human": score_human, "score_ai": score_ai,

@@ -53,7 +53,8 @@ func _ready() -> void:
 	profile_button.pressed.connect(_on_profile_pressed)
 	campaign_button.pressed.connect(_on_mode_pressed.bind("campaign"))
 	pvp_button.pressed.connect(_on_mode_pressed.bind("pvp"))
-	extra_content.button.pressed.connect(_open_challenges)
+	extra_content.pantheon_button.pressed.connect(_open_challenges)
+	extra_content.free_button.pressed.connect(_open_free_combat)
 	summary.minimum_size_changed.connect(_fit_summary)
 	complete_deck_button.pressed.connect(_open_collection)
 	close_warning_button.pressed.connect(_close_deck_warning)
@@ -207,6 +208,11 @@ func _deck_is_ready(mode: String = "") -> bool:
 	return false
 
 
+func _open_free_combat() -> void:
+	if not _revealing and Challenges.available():
+		Routes.go_with_override(get_tree(), scene_changer, Routes.FREE_COMBAT)
+
+
 func _on_mode_pressed(mode: String) -> void:
 	if mode == "campaign" and CampaignContext.get_service().load_error() != OK:
 		Routes.go_with_override(get_tree(), scene_changer, Routes.CAMPAIGN_MAP)
@@ -278,5 +284,5 @@ func _on_profile_pressed() -> void:
 
 
 func _open_challenges() -> void:
-	if not _revealing:
+	if not _revealing and Challenges.available():
 		Routes.go_with_override(get_tree(), scene_changer, Routes.BOSS_CHALLENGES)

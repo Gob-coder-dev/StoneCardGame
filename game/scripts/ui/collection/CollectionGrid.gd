@@ -48,6 +48,13 @@ func rebuild(god_id: String, deck: Array, sorting: int) -> void:
 	_sort_mode = sorting as SortMode
 	_populate_collection()
 
+
+## Une forme disponible par lignée, choisie par l'éditeur de combat libre.
+func rebuild_available(forms: Array, deck: Array, sorting: int) -> void:
+	_current_deck = deck
+	_sort_mode = sorting as SortMode
+	_populate_collection(forms.duplicate(), true)
+
 ## Une modification du deck masque ou réaffiche seulement les cartes concernées.
 ## Les nœuds et la position de défilement sont conservés.
 func update_deck(deck: Array) -> void:
@@ -67,8 +74,9 @@ func set_preview_level(level: int) -> void:
 		return
 	_populate_collection()
 
-func _populate_collection() -> void:
-	var monsters := _displayed_monsters()
+func _populate_collection(monsters: Array = [], temporary := false) -> void:
+	if not temporary:
+		monsters = _displayed_monsters()
 	monsters.sort_custom(_sorts_before)
 	_ensure_grids()
 	var desired := {}
@@ -87,6 +95,22 @@ func _populate_collection() -> void:
 		if card.get_monster_id() != str(monster["id"]):
 			card.setup(monster, MonsterCard.OWNER_NONE)
 			card.name = "c_" + str(monster["id"])
+		if temporary:
+			wrapper.show()
+			card.set_selected(_current_deck.has(monster.id))
+			if not card.has_node("Equipped"):
+				var mark := Control.new()
+				mark.name = "Equipped"
+				mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				mark.anchor_top = 1.0
+				mark.anchor_bottom = 1.0
+				mark.offset_left = 29
+				mark.offset_top = -29
+				mark.draw.connect(_draw_check.bind(mark))
+				card.add_child(mark)
+			card.get_node("Equipped").visible = _current_deck.has(monster.id)
+			owned_ordered.append(wrapper)
+			continue
 		_update_owned_style(wrapper, lineage, str(monster["id"]))
 		wrapper.visible = DeckRules.lineage_index(MonsterLoader, _current_deck, lineage) < 0
 		# La section décrit exactement la variante actuellement affichée. Posséder
@@ -105,6 +129,13 @@ func _populate_collection() -> void:
 	_place_ordered(_locked_grid, locked_ordered)
 	locked_collection_rows.visible = not locked_ordered.is_empty()
 	locked_collection_title.visible = not locked_ordered.is_empty()
+
+
+static func _draw_check(mark: Control) -> void:
+	mark.draw_circle(Vector2.ZERO, 27, Color("#162721"))
+	mark.draw_circle(Vector2.ZERO, 25, Color("#70e7ae"), false, 3.0, true)
+	mark.draw_polyline(PackedVector2Array([Vector2(-13, 0), Vector2(-4, 10), Vector2(14, -10)]),
+		Color("#70e7ae"), 6.0, true)
 
 
 func _displayed_monsters() -> Array:

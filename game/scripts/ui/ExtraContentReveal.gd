@@ -1,4 +1,4 @@
-## Le panneau se charge, éclate et laisse apparaître le nouveau bouton.
+## Une fracture commune révèle les deux modes de fin de campagne.
 extends Control
 
 const HEIGHT := 104.0
@@ -6,9 +6,12 @@ const INTACT_TIME := 0.65
 const RISE_TIME := 2.15
 const CHARGE_TIME := 4.65
 const BURST_TIME := 1.60
-const RESIDUAL_LIGHT := 0.39
+const RESIDUAL_LIGHT := 0.55
 const EMBER := Color("#ff693b")
 const CRACK_RED := Color("#ff3048")
+const CRACK_BLUE := Color("#258aff")
+const ICE := Color("#3abcff")
+const SKY := Color("#a5ecff")
 const GOLD := Color("#ffbd77")
 const CORE := Color("#fff1c8")
 const SURFACE := Color("#18161c")
@@ -22,30 +25,38 @@ var _elapsed := -1.0:
 var _shards: Array[Dictionary] = []
 var _seams: Array[Dictionary] = []
 
-@onready var button: Button = $Button
+@onready var modes: HBoxContainer = $Modes
+@onready var pantheon_button: Button = $Modes/PantheonButton
+@onready var free_button: Button = $Modes/FreeCombatButton
 
 
 func _ready() -> void:
-	var face := UITheme.panel_style(Color("#761f2a"), Color("#f39071"), 3, 12)
-	button.add_theme_stylebox_override("normal", face)
-	button.add_theme_stylebox_override("disabled", face)
-	button.add_theme_color_override("font_disabled_color", button.get_theme_color("font_color"))
-	button.add_theme_stylebox_override("hover", UITheme.panel_style(
-		Color("#982d3a"), Color("#ffc2a4"), 3, 12))
-	button.add_theme_stylebox_override("pressed", UITheme.panel_style(
-		Color("#531722"), Color("#ed725e"), 3, 12))
+	_style_button(pantheon_button, Color("#761f2a"), Color("#ff7266"))
+	_style_button(free_button, Color("#123d79"), Color("#5dc5ff"))
 	resized.connect(_prepare_surface)
 	_prepare_surface()
 
 
+func _style_button(button: Button, fill: Color, rim: Color) -> void:
+	var face := UITheme.panel_style(fill, rim, 3, 12)
+	button.add_theme_stylebox_override("normal", face)
+	button.add_theme_stylebox_override("disabled", face)
+	button.add_theme_color_override("font_disabled_color", button.get_theme_color("font_color"))
+	button.add_theme_stylebox_override("hover", UITheme.panel_style(
+		fill.lightened(0.13), rim.lightened(0.28), 3, 12))
+	button.add_theme_stylebox_override("pressed", UITheme.panel_style(
+		fill.darkened(0.25), rim.darkened(0.12), 3, 12))
+
+
 func play(summary: Control, lift: float, reduced: bool) -> void:
 	Audio.play_sfx(AudioCatalog.SFX_EXTRA_CONTENT_CHARGE)
-	button.modulate.a = 0.0
-	button.disabled = true
+	modes.modulate.a = 0.0
+	pantheon_button.disabled = true
+	free_button.disabled = true
 	var resting_z := z_index
 	var tween := create_tween().set_parallel()
 	if reduced:
-		tween.tween_property(button, "modulate:a", 1.0, 0.30)
+		tween.tween_property(modes, "modulate:a", 1.0, 0.30)
 	else:
 		_elapsed = 0.0
 		z_index = 4
@@ -53,12 +64,13 @@ func play(summary: Control, lift: float, reduced: bool) -> void:
 		tween.tween_property(self, "_elapsed", CHARGE_TIME + BURST_TIME, CHARGE_TIME + BURST_TIME)
 		tween.tween_property(summary, "position:y", 0.0, RISE_TIME) \
 			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-		tween.tween_property(button, "modulate:a", 1.0, 0.50).set_delay(CHARGE_TIME) \
+		tween.tween_property(modes, "modulate:a", 1.0, 0.50).set_delay(CHARGE_TIME) \
 			.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	await tween.finished
 	_elapsed = -1.0
 	z_index = resting_z
-	button.disabled = false
+	pantheon_button.disabled = false
+	free_button.disabled = false
 
 
 ## Les branches sortent de la zone d'impact. Les arêtes internes découpent les éclats.
@@ -151,7 +163,8 @@ func _add_piece(points: PackedVector2Array, origin: Vector2, rng: RandomNumberGe
 		"velocity": direction * rng.randf_range(460.0, 1150.0),
 		"spin": rng.randf_range(-11.0, 11.0),
 		"life": rng.randf_range(0.92, BURST_TIME),
-		"color": SURFACE.lerp(Color("#9a373a"), rng.randf_range(0.10, 0.72)),
+		"color": SURFACE.lerp(Color("#9a373a") if center.x < origin.x else Color("#245d9c"),
+			rng.randf_range(0.10, 0.72)),
 		"points": points,
 	})
 
@@ -180,14 +193,15 @@ func _draw_charge(center: Vector2, progress: float) -> void:
 		var point := center + Vector2.from_angle(angle) * Vector2(size.x * 0.54, 280.0) * radius
 		var tail := center + Vector2.from_angle(angle - 0.15) * Vector2(size.x * 0.54, 280.0) * (radius + 0.09)
 		var brightness := sin(phase * PI) * strength
-		draw_line(tail, point, Color(EMBER, brightness * 0.72), 2.0 + 2.0 * strength, true)
-		draw_circle(point, 2.0 + 2.3 * strength, Color(GOLD, brightness), true, -1.0, true)
+		var left := point.x < center.x
+		draw_line(tail, point, Color(EMBER if left else ICE, brightness * 0.72), 2.0 + 2.0 * strength, true)
+		draw_circle(point, 2.0 + 2.3 * strength, Color(GOLD if left else SKY, brightness), true, -1.0, true)
 	_draw_glow(center, 18.0 + 128.0 * strength, strength)
 	_draw_glow(center, size.x * 0.25, pow(strength, 4.0) * 0.44)
 	var orbit := 18.0 + 18.0 * strength
 	var arc_rotation := progress * TAU
 	draw_arc(center, orbit, arc_rotation, arc_rotation + PI * 0.95, 24, Color(GOLD, strength), 3.0, true)
-	draw_arc(center, orbit * 1.35, -arc_rotation, -arc_rotation + PI * 0.66, 24, Color(EMBER, strength), 2.0, true)
+	draw_arc(center, orbit * 1.35, -arc_rotation, -arc_rotation + PI * 0.66, 24, Color(ICE, strength), 2.0, true)
 	draw_circle(center, 5.0 + 11.0 * strength, Color(CORE, strength), true, -1.0, true)
 
 
@@ -197,12 +211,14 @@ func _draw_burst(center: Vector2, elapsed: float) -> void:
 	_draw_cracks(1.0, shock * shock, RESIDUAL_LIGHT * (1.0 - shock))
 	_draw_glow(center, lerpf(125.0, 260.0, spread), shock)
 	var flare := exp(-elapsed * 13.0)
-	draw_line(center - Vector2(280.0, 0.0), center + Vector2(280.0, 0.0),
-		Color(EMBER, flare * 0.85), 19.0, true)
+	draw_line(center, center - Vector2(280.0, 0.0), Color(EMBER, flare * 0.85), 19.0, true)
+	draw_line(center, center + Vector2(280.0, 0.0), Color(ICE, flare * 0.85), 19.0, true)
 	draw_line(center - Vector2(160.0, 0.0), center + Vector2(160.0, 0.0),
 		Color(CORE, flare), 5.0, true)
 	draw_set_transform(center, 0.0, Vector2(1.0, 0.64))
-	draw_arc(Vector2.ZERO, 51.0 + spread * 490.0, 0.0, TAU, 48, Color(GOLD, shock * 0.8), 3.5, true)
+	var radius := 51.0 + spread * 490.0
+	draw_arc(Vector2.ZERO, radius, PI * 0.5, PI * 1.5, 24, Color(GOLD, shock * 0.8), 3.5, true)
+	draw_arc(Vector2.ZERO, radius, -PI * 0.5, PI * 0.5, 24, Color(SKY, shock * 0.8), 3.5, true)
 	draw_set_transform(Vector2.ZERO)
 	for shard in _shards:
 		var life := float(shard["life"])
@@ -213,19 +229,22 @@ func _draw_burst(center: Vector2, elapsed: float) -> void:
 		var point: Vector2 = shard["position"] + velocity * (1.0 - exp(-elapsed * 1.65)) / 1.65
 		point.y += 230.0 * elapsed * elapsed
 		var tail := point - velocity * 0.025 * shock
-		draw_line(tail, point, Color(EMBER, alpha * shock), 2.0, true)
+		var left := point.x < center.x
+		draw_line(tail, point, Color(EMBER if left else ICE, alpha * shock), 2.0, true)
 		draw_set_transform(point, float(shard["spin"]) * elapsed, Vector2.ONE)
 		var points: PackedVector2Array = shard["points"]
 		draw_colored_polygon(points, Color(shard["color"], alpha))
-		draw_line(points[0], points[1], Color(GOLD, alpha * (0.35 + shock * 0.65)), 2.0, true)
+		draw_line(points[0], points[1], Color(GOLD if left else SKY, alpha * (0.35 + shock * 0.65)), 2.0, true)
 		draw_set_transform(Vector2.ZERO)
 
 
 func _draw_glow(center: Vector2, radius: float, intensity: float) -> void:
 	for layer in range(7, 0, -1):
 		var fraction := float(layer) / 7.0
-		draw_circle(center, radius * fraction,
-			Color(GOLD.lerp(EMBER, fraction), intensity * lerpf(0.18, 0.028, fraction)), true, -1.0, true)
+		var offset := Vector2(radius * fraction * 0.34, 0.0)
+		var alpha := intensity * lerpf(0.15, 0.025, fraction)
+		draw_circle(center - offset, radius * fraction, Color(GOLD.lerp(EMBER, fraction), alpha))
+		draw_circle(center + offset, radius * fraction, Color(SKY.lerp(ICE, fraction), alpha))
 	draw_circle(center, radius * 0.105, Color(CORE, intensity), true, -1.0, true)
 
 
@@ -243,6 +262,9 @@ func _draw_cracks(fracture: float, light: float, residual: float = 0.0) -> void:
 		for index in ceili(traveled):
 			var start := points[index]
 			var end := start.lerp(points[index + 1], minf(1.0, traveled - index))
-			draw_line(start, end, Color(CRACK_RED, brightness * 0.23), width * 3.4, true)
-			draw_line(start, end, Color(CRACK_RED.lerp(EMBER, heat * light * 0.52), brightness), width, true)
+			var left := start.x + end.x < size.x
+			var base := CRACK_RED if left else CRACK_BLUE
+			var hot := EMBER if left else ICE
+			draw_line(start, end, Color(base, brightness * 0.23), width * 3.4, true)
+			draw_line(start, end, Color(base.lerp(hot, heat * light * 0.52), brightness), width, true)
 			draw_line(start, end, Color(CORE, brightness * heat * light * 0.63), width * 0.37, true)

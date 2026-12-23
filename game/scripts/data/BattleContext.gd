@@ -27,6 +27,7 @@ var last_save_error: Error = OK
 ## Préparation optionnelle d'un mode de campagne. Les loadouts restent
 ## transitoires et ne modifient jamais le profil permanent du joueur.
 var campaign_mode_session: CampaignModeSession = null
+var free_combat: Variant = null
 var challenge_ai: AIPlayer = null
 var campaign_marathon: MarathonSession = null
 var player_loadout: GameLoadout = null
@@ -228,6 +229,11 @@ func effective_opponent_deck() -> Array:
 
 
 func clear_mode_session() -> void:
+	if free_combat != null:
+		selected_opponent = {}
+		selected_npc_id = ""
+		forced_first_player = 0
+		free_combat = null
 	campaign_mode_session = null
 	challenge_ai = null
 	campaign_marathon = null

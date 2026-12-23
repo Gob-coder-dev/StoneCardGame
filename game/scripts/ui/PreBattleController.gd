@@ -110,15 +110,19 @@ func _setup_campaign() -> void:
 	var npc_id := BattleContext.effective_opponent_god_id()
 	var human_identity := GodIdentityModel.player(human_id)
 	var npc_identity := GodIdentityModel.bot(npc_id)
+	if BattleContext.free_combat != null:
+		npc_identity = GodIdentityModel.player(npc_id)
+		npc_label.text = str(npc_identity.name)
 	var npc_is_godless := MonsterLoader.get_god(npc_id).is_empty()
 	if GameModeRules.generates_loadout(mode) and not npc_is_godless:
 		npc_label.text = str(npc_identity.get("name", npc_id))
 	background.set_gods(human_identity, npc_identity)
+	var separator := "   " if BattleContext.free_combat != null else " • "
 	_setup_god_identity(player_god_portrait, player_god_name, player_god_family,
-		human_identity, "TOI • %s" % str(human_identity.get("name", "Sans dieu")))
+		human_identity, "TOI" + separator + str(human_identity.get("name", "Sans dieu")))
 	var npc_god_label := "Sans dieu" if npc_is_godless else str(npc_identity.get("name", "?"))
 	_setup_god_identity(opponent_god_portrait, opponent_god_name, opponent_god_family,
-		npc_identity, "LUI • %s" % npc_god_label)
+		npc_identity, "LUI" + separator + npc_god_label)
 
 
 ## ─── PVP local ───────────────────────────────────────────────────────────────
@@ -274,6 +278,11 @@ func _notification(what: int) -> void:
 ## Le retour retrouve la carte de campagne. En PVP, il rend la main au salon en fermant la
 ## session réseau, sinon deux téléphones resteraient attachés à un match mort.
 func _go_back() -> void:
+	if BattleContext.free_combat != null:
+		_leaving = true
+		BattleContext.clear_campaign_node()
+		Routes.go(get_tree(), Routes.FREE_COMBAT)
+		return
 	if _is_pvp():
 		_leaving = true
 		_close_start_link()

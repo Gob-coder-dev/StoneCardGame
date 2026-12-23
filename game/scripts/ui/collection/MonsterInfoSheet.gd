@@ -39,6 +39,9 @@ var _power_button: Button
 var _focus := FocusScope.new()
 var _focus_controls: Array[Control] = []
 var _combat := false
+var _temporary := false
+var _read_only := false
+var _available := {}
 var _appear: Tween
 
 
@@ -80,6 +83,9 @@ func _build_god_help() -> void:
 ## La hauteur participe réellement au VBox et au défilement de la fiche.
 func _fit_card() -> void:
 	var side := card_container.size.x
+	if _temporary:
+		side = minf(side, minf(600.0, size.y * 0.32))
+		_card.custom_minimum_size.x = side
 	if _combat:
 		var horizontal_padding := _panel.get_theme_stylebox("panel").get_minimum_size().x
 		var scrollbar_width := _scroll.get_v_scroll_bar().get_combined_minimum_size().x
@@ -172,6 +178,19 @@ func _fit_combat_panel() -> void:
 
 
 
+## Le catalogue de l'adversaire peut inclure des formes non acquises par le joueur.
+func open_temporary(monster_id: String, deck: Array, opener: Control, available: Dictionary,
+		read_only: bool, extra_actions: Array) -> void:
+	_temporary = true
+	_card.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_read_only = read_only
+	_available = available
+	use_button.visible = not read_only
+	open_for(monster_id, deck, opener)
+	_focus_controls.append_array(extra_actions)
+	_fit_card.call_deferred()
+
+
 func open_for(monster_id: String, deck: Array = [], opener: Control = null) -> void:
 	if not MonsterLoader.has_monster(monster_id):
 		return
@@ -186,10 +205,13 @@ func open_for(monster_id: String, deck: Array = [], opener: Control = null) -> v
 	var maximum := MonsterLoader.lineage_max_level(_lineage)
 	if _lineage == MonsterLoader.SECRET_LINEAGE:
 		maximum = int(PlayerData.card_entry(_lineage).get("unlocked_level", 0))
-	_levels.visible = maximum > 1
+	if _temporary:
+		while maximum > 1 and not _available.has(MonsterLoader.variant_id(_lineage, maximum)):
+			maximum -= 1
+	_levels.visible = maximum > 1 and not _read_only
 	_selector = NumberedSelector.new(_levels, maximum)
 	_selector.value_selected.connect(_select_level)
-	_selector.show_unlocked_through(int(PlayerData.card_entry(_lineage).get("unlocked_level", 0)))
+	_selector.show_unlocked_through(maximum if _temporary else int(PlayerData.card_entry(_lineage).get("unlocked_level", 0)))
 	_refresh_form(monster_id)
 	$InfoPanel/InfoContent/Scroll.scroll_vertical = 0
 	visible = true
@@ -199,6 +221,8 @@ func open_for(monster_id: String, deck: Array = [], opener: Control = null) -> v
 
 func _select_level(level: int) -> void:
 	var id := MonsterLoader.variant_id(_lineage, level)
+	if _temporary and (_read_only or not _available.has(id)):
+		return
 	if _lineage == MonsterLoader.SECRET_LINEAGE and not PlayerData.owns_monster(id):
 		return
 	if id != "":
@@ -210,11 +234,15 @@ func _refresh_form(monster_id: String) -> void:
 	_shown_variant = monster_id
 	var monster := MonsterLoader.get_monster(monster_id)
 	var level := MonsterLoader.monster_level(monster_id)
-	var owned := PlayerData.owns_monster(monster_id)
+	var owned := _available.has(monster_id) if _temporary else PlayerData.owns_monster(monster_id)
 	var unlocked_level := int(PlayerData.card_entry(_lineage).get("unlocked_level", 0))
 	var is_next_level := not owned and level == unlocked_level + 1
 	_selector.refresh(level)
-	if owned:
+	if _temporary:
+		var equipped := DeckRules.lineage_index(MonsterLoader, _deck, _lineage) >= 0
+		_set_action_state("CHANGER DE FORME" if equipped else "AJOUTER AU DECK",
+			not owned or _deck.has(monster_id), false)
+	elif owned:
 		_set_action_state("UTILISER", _deck.has(monster_id), false)
 	elif is_next_level:
 		_set_action_state("VOIR AU LABO", false, false)
@@ -238,6 +266,10 @@ func _refresh_form(monster_id: String) -> void:
 		blades.get("left", 0), blades.get("right", 0), _special_summary(monster)
 	]
 	_card.setup(monster, MonsterCard.OWNER_NONE)
+	if _temporary:
+		summary_label.text = "%s   %s   Niv. %d" % [UIFormat.rarity_label(monster.get("rarity", "")), family, level]
+		stats_label.text = stats_label.text.replace("•", "")
+		power_label.text = power_label.text.replace(" • ", "   ")
 	_card.modulate = Color.WHITE if owned else Color(0.38, 0.38, 0.43, 0.72)
 
 
@@ -255,6 +287,10 @@ func _set_action_state(title: String, disabled: bool, upgrading: bool,
 
 func _on_primary_pressed() -> void:
 	if _shown_variant == "":
+		return
+	if _temporary:
+		if not _read_only and _available.has(_shown_variant):
+			use_requested.emit(_shown_variant)
 		return
 	if PlayerData.owns_monster(_shown_variant):
 		use_requested.emit(_shown_variant)

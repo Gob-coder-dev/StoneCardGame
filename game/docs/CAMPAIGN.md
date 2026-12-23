@@ -379,9 +379,18 @@ Les decks se règlent dans `data/campaign/authoring/final_marathon.json`.
 Le générateur les intègre au nœud `final_01`. Les dialogues se trouvent
 dans `data/story/dialogues.json`, sous les identifiants `final_marathon_*`.
 
+### Déblocage du Panthéon et du Combat libre
+
+La première victoire du marathon (`final_01`) débloque les deux modes.
+Au retour à l'accueil, la même animation dévoile le Panthéon en rouge
+à gauche et le Combat libre en bleu à droite. L'état de campagne
+`extra_content:revealed` est enregistré à la fin de l'animation.
+En Combat libre, les compositions des deux camps et la Sélection se
+limitent aux formes acquises. Seuls les tirages de decks aléatoires
+peuvent puiser hors de la collection, à l'exception des monstres secrets.
+
 ### Le Panthéon
 
-La première victoire du marathon débloque le Panthéon à l’accueil.
 Chaque adversaire joue son deck spécialisé. Le premier à remporter trois
 manches gagne la série. Le joueur utilise le deck actif du bestiaire.
 Avec un dieu équipé, le deck doit contenir au moins une carte de sa famille.
@@ -507,10 +516,10 @@ même projection `ContentAccessState`.
 
 Après la victoire contre `init_enigma`, une fois les félicitations lues, le
 chapitre guidé `rules_research` présente les recherches de Pr. Stone. Il désigne
-l'accueil depuis le résultat, puis le bouton Règles. La simple ouverture du
-menu termine la visite et enregistre `chapter:rules_research:done` dans les
-états de scénario. Aucun onglet ni vidéo n'est imposé. Le préchargement d'une
-page pendant un glissement ne valide pas la visite.
+l'accueil depuis le résultat, puis le bouton Règles. L'ouverture de ce
+menu enregistre `chapter:rules_research:done` dans les états de scénario.
+Aucun combat, onglet ou visionnage n'est imposé. Le préchargement d'une page
+pendant un glissement ne valide pas la visite.
 
 ## Migration des sauvegardes
 

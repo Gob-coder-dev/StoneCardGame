@@ -5,7 +5,6 @@ const NeuralBoss := preload("res://scripts/ai/neural/NeuralAI.gd")
 const BOSS_PATH := "res://data/bosses/%s.sspolicy"
 const SERIES := SeriesRules.SERIES_FT3
 const PREVIEW_SETTING := "beastpact/extra_content/preview"
-const LOCAL_TEST_ACCESS := "user://extra-content-test-access"
 const PILOT_SETTING := "beastpact/extra_content/allow_pilot_policies"
 const REVEAL_STATE := "extra_content:revealed"
 
@@ -21,8 +20,7 @@ static func unlocked(service: CampaignService) -> bool:
 
 
 static func available() -> bool:
-	return unlocked(CampaignContext.get_service()) or preview_enabled() \
-		or (OS.has_feature("editor") and FileAccess.file_exists(LOCAL_TEST_ACCESS))
+	return unlocked(CampaignContext.get_service()) or preview_enabled()
 
 
 static func deck_problem() -> String:
