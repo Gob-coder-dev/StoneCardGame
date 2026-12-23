@@ -7,6 +7,8 @@ extends VBoxContainer
 signal card_chosen(monster_id: String)
 
 const LayoutModel := preload("res://scripts/ui/preparation/ModePreparationLayout.gd")
+const CardInspector := preload("res://scripts/ui/combat/BattleCardInspector.gd")
+var _inspector: CardInspector
 const GodIdentityModel := preload("res://scripts/data/GodIdentity.gd")
 
 @onready var draft_panel: VBoxContainer = $DraftPanel
@@ -49,7 +51,14 @@ func _ready() -> void:
 	local_grid.card_chosen.connect(card_chosen.emit)
 
 
-func bind_scroll(value: ScrollContainer) -> void:
+func bind_scroll(value: ScrollContainer, screen: Control) -> void:
+	if _inspector == null:
+		_inspector = CardInspector.new()
+		screen.add_child(_inspector)
+		_inspector.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		_inspector.setup(is_visible_in_tree)
+		for grid in [local_grid, draft_deck_grid, deck_grid]:
+			grid.inspection_started.connect(_inspector.begin)
 	if _scroll != null and _scroll.resized.is_connected(_on_scroll_resized):
 		_scroll.resized.disconnect(_on_scroll_resized)
 	_scroll = value
@@ -58,7 +67,21 @@ func bind_scroll(value: ScrollContainer) -> void:
 	_on_scroll_resized()
 
 
+func close_inspection() -> bool:
+	return _inspector != null and _inspector.back()
+
+
+func _end_inspection() -> void:
+	local_grid.cancel_taps()
+	if _inspector != null:
+		_inspector.close()
+
+
 func show_draft(draft: Dictionary, chosen: String = "") -> void:
+	# Une mise à jour distante du chrono ou du choix adverse ne change pas la fiche locale.
+	if draft.get("own_step", draft.get("step")) != _draft.get("own_step", _draft.get("step")) \
+			or draft.get("own_offers") != _draft.get("own_offers") or chosen != _chosen:
+		_end_inspection()
 	_draft = draft.duplicate(true)
 	_loadout.clear()
 	_chosen = chosen
@@ -71,6 +94,8 @@ func show_draft(draft: Dictionary, chosen: String = "") -> void:
 
 func show_loadout(loadout: Dictionary, power_tier: int,
 		series_format: String) -> Dictionary:
+	if not _draft.is_empty() or loadout.get("deck") != _loadout.get("deck"):
+		_end_inspection()
 	_draft.clear()
 	_loadout = loadout.duplicate(true)
 	_tier = power_tier
@@ -99,6 +124,7 @@ func show_loadout(loadout: Dictionary, power_tier: int,
 
 
 func show_waiting(message: String) -> void:
+	_end_inspection()
 	_draft.clear()
 	_loadout.clear()
 	draft_panel.visible = false

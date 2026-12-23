@@ -19,6 +19,7 @@ const GAP_SMALL: int = 16          ## entre éléments proches
 
 ## Distance commune aux appuis et au défilement, dans le canevas 1080×1920.
 const TOUCH_SLOP: int = 18
+const CARD_HOLD_SECONDS := 0.45
 
 ## ─── Tailles de police ───────────────────────────────────────────────────────
 const FONT_TITLE: int = 64         ## titres d'écran (MON DECK, etc.)

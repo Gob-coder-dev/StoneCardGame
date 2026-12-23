@@ -37,7 +37,7 @@ func _ready() -> void:
 	back_button.pressed.connect(_leave_session)
 	confirm_button.pressed.connect(_on_confirm)
 	preparation_view.card_chosen.connect(_on_card_chosen)
-	preparation_view.bind_scroll(scroll)
+	preparation_view.bind_scroll(scroll, self)
 	_flow.state_changed.connect(_on_state)
 	_flow.preparation_started.connect(_on_state)
 	_flow.draft_updated.connect(_on_state)
@@ -216,7 +216,7 @@ func _on_session_state(session_state: int) -> void:
 ## RETOUR AU SALON est un départ individuel : le lien ENet reste ouvert et le
 ## pair ne reçoit qu'une présence LOBBY, jamais un ordre de navigation.
 func _leave_session() -> void:
-	if _leaving:
+	if _leaving or preparation_view.close_inspection():
 		return
 	_leaving = true
 	_disconnect_flow()

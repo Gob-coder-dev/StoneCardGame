@@ -5,7 +5,7 @@ signal opened
 
 const InfoScene := preload("res://scenes/ui/MonsterInfoSheet.tscn")
 const Gesture := preload("res://scripts/ui/input/DragGesture.gd")
-const HOLD_SECONDS := 0.45
+const HOLD_SECONDS := UITheme.CARD_HOLD_SECONDS
 
 var _allowed: Callable
 var _gesture := Gesture.new()
@@ -54,6 +54,10 @@ func inspect(card: MonsterCard) -> void:
 	_open_sheet(card)
 
 
+func back() -> bool:
+	return (is_instance_valid(_sheet) and _sheet.visible and _sheet.close_power_help()) or close()
+
+
 func close() -> bool:
 	if not is_instance_valid(_sheet):
 		return false
@@ -79,7 +83,7 @@ func _process(delta: float) -> void:
 
 func _open_sheet(card: MonsterCard) -> void:
 	# La levée du doigt doit terminer la consultation, pas sélectionner ni poser la carte.
-	card.notification(Control.NOTIFICATION_SCROLL_BEGIN)
+	card.cancel_tap()
 	opened.emit()
 	_sheet.open_in_combat(card)
 	set_process(true)

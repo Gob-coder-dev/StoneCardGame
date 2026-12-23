@@ -3,12 +3,14 @@
 ##
 ## Elle ne contient aucune règle de draft ni de série : elle reçoit des
 ## `monster_id`, réutilise ses `MonsterCard` et laisse le contrôleur décider si les
-## cartes sont sélectionnables. Les cartes non sélectionnables ignorent les
-## gestes pour laisser le défilement au ScrollContainer parent.
+## cartes sont sélectionnables ou consultables.
 class_name LoadoutCardGrid
 extends GridContainer
 
 signal card_chosen(monster_id: String)
+signal inspection_started(card: MonsterCard, pointer: int, position_on_canvas: Vector2)
+
+const Gesture := preload("res://scripts/ui/input/DragGesture.gd")
 
 var _cards: Array[MonsterCard] = []
 var _selectable := false
@@ -35,17 +37,19 @@ func show_cards(monster_ids: Array, card_size: int, columns_count: int,
 	_selectable = selectable
 	_selected_id = selected_monster_id
 	_resize_pool(monster_ids.size(), card_size)
+	var interactive := selectable or inspection_started.has_connections()
 	for index in range(monster_ids.size()):
 		var raw_id: Variant = monster_ids[index]
 		var monster_id := str(raw_id)
 		var card := _cards[index]
 		if card.get_monster_id() != monster_id:
+			card.cancel_tap()
 			card.setup(MonsterLoader.get_monster(monster_id), MonsterCard.OWNER_NONE)
 		var wrapper := card.get_parent() as AspectRatioContainer
 		wrapper.custom_minimum_size = Vector2(0, card_size)
-		wrapper.mouse_filter = Control.MOUSE_FILTER_PASS if selectable else Control.MOUSE_FILTER_IGNORE
+		wrapper.mouse_filter = Control.MOUSE_FILTER_PASS if interactive else Control.MOUSE_FILTER_IGNORE
 		card.custom_minimum_size = Vector2(0, card_size)
-		card.mouse_filter = Control.MOUSE_FILTER_PASS if selectable else Control.MOUSE_FILTER_IGNORE
+		card.mouse_filter = Control.MOUSE_FILTER_PASS if interactive else Control.MOUSE_FILTER_IGNORE
 	_apply_selection()
 	_relayout.call_deferred()
 
@@ -69,6 +73,8 @@ func _resize_pool(target: int, card_size: int) -> void:
 		var card := MonsterCard.new()
 		card.focus_mode = Control.FOCUS_ALL
 		card.card_pressed.connect(_on_card_pressed)
+		if inspection_started.has_connections():
+			card.gui_input.connect(_on_card_input.bind(card))
 		wrapper.add_child(card)
 		add_child(wrapper)
 		_cards.append(card)
@@ -97,10 +103,24 @@ func _relayout() -> void:
 			wrapper.custom_minimum_size = Vector2(0, _card_size)
 
 
+func _on_card_input(event: InputEvent, card: MonsterCard) -> void:
+	var pointer := Gesture.pressed_pointer(event)
+	if pointer != Gesture.NO_POINTER:
+		inspection_started.emit(card, pointer, card.get_global_transform_with_canvas() * event.position)
+
+
+func cancel_taps() -> void:
+	for card in _cards:
+		card.cancel_tap()
+
+
 func lock(selected_monster_id: String) -> void:
 	_selectable = false
 	_selected_id = selected_monster_id
 	for card in _cards:
+		card.cancel_tap()
+		if inspection_started.has_connections():
+			continue
 		card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var wrapper := card.get_parent() as Control
 		if wrapper != null:
@@ -118,14 +138,7 @@ func _on_card_pressed(monster_id: String) -> void:
 	if not _cards.any(func(card: MonsterCard) -> bool: return card.get_monster_id() == monster_id):
 		return
 	Audio.play_sfx(AudioCatalog.SFX_BUTTON)
-	_selectable = false
-	_selected_id = monster_id
-	for card in _cards:
-		card.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var wrapper := card.get_parent() as Control
-		if wrapper != null:
-			wrapper.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_apply_selection()
+	lock(monster_id)
 	card_chosen.emit(monster_id)
 
 

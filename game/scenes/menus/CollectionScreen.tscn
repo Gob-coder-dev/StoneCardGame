@@ -62,6 +62,14 @@ size_flags_horizontal = 3
 text = "BESTIAIRE"
 vertical_alignment = 1
 
+[node name="ReturnToLevel" type="Button" parent="Content/Header"]
+visible = false
+layout_mode = 2
+script = ExtResource("7_touch_button")
+custom_minimum_size = Vector2(0, 96)
+theme_override_font_sizes/font_size = 30
+text = "RETOUR AU NIVEAU"
+
 [node name="StatusLabel" type="Label" parent="Content"]
 visible = false
 layout_mode = 2
@@ -228,6 +236,14 @@ theme_override_constants/separation = 40
 [node name="CollectionHeader" type="HBoxContainer" parent="Content/Scroll/Page"]
 layout_mode = 2
 theme_override_constants/separation = 16
+
+[node name="CopyButton" type="Button" parent="Content/Scroll/Page/CollectionHeader"]
+visible = false
+layout_mode = 2
+custom_minimum_size = Vector2(320, 100)
+script = ExtResource("7_touch_button")
+theme_override_font_sizes/font_size = 30
+text = "COPIER LE DECK"
 
 [node name="Spacer" type="Control" parent="Content/Scroll/Page/CollectionHeader"]
 layout_mode = 2

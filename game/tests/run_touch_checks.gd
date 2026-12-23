@@ -81,6 +81,7 @@ func _run() -> void:
 	await _check_battle_keyboard_and_gamepad()
 	await _check_buffered_input()
 	await _check_battle_touch()
+	await _check_board_hold()
 	await _check_battle_power_help()
 	await _check_battle_drag()
 	await _check_battle_card_inspection()
@@ -163,6 +164,14 @@ func _check_pending_vault_scroll() -> void:
 	var card: Control = section.get_child(0).get_child(1).get_child(0).get_child(0)
 	var behind: ScrollContainer = page.get_node("Content/Scroll")
 	var behind_before := behind.scroll_vertical
+	var family := [""]
+	vault.laboratory_requested.disconnect(page._open_laboratory_from_vault)
+	vault.laboratory_requested.connect(func(id: String): family[0] = id)
+	await _tap(_center(section.get_child(0).get_child(0)))
+	_check(family[0] == section.get_meta("god_id") and not family[0].is_empty(),
+		"coffre : l'en-tête cible la famille de la récompense")
+	await _tap(_center(vault.laboratory_button))
+	_check(family[0] == "", "coffre : le bouton général ne force aucune famille")
 	_check(scroll.get_v_scroll_bar().max_value > scroll.size.y, "coffre : les récompenses dépassent la fenêtre")
 	await _swipe(_center(card), Vector2(0, -240))
 	_check(scroll.scroll_vertical > 60 and behind.scroll_vertical == behind_before,
@@ -208,6 +217,71 @@ func _check_deck_slots() -> void:
 	await _tap(_center(second))
 	_check(second.button_pressed and PlayerData.get_selected_deck() == 1,
 		"decks : retoucher le numéro actif conserve sa sélection")
+	var empty: Control = page.deck_rows.get_child(0).get_child(0).get_child(0)
+	scroll.ensure_control_visible(empty)
+	await _settle()
+	await _tap(_center(empty))
+	_check(absf(scroll.get_node("Page/CollectionTitle").global_position.y - scroll.global_position.y) < 2.0
+		and PlayerData.get_active_deck().is_empty(), "decks : le + rejoint la collection sans ajout")
+	_check(not page.copy_button.visible, "decks : un deck vide ne peut pas être copié")
+	await _reset_scroll(scroll)
+	await _tap(_center(slots.get_child(0)))
+	scroll.ensure_control_visible(page.copy_button)
+	await _settle()
+	var revision := PlayerData.profile_revision()
+	await _tap(_center(page.copy_button))
+	_check(page.copy_button.text == "ANNULER" and page.copy_button.theme_type_variation == &"DangerButton"
+		and page.copy_button.get_theme_stylebox("hover") == page.copy_button.get_theme_stylebox("normal")
+		and not slots.get_child(0).get_node("CopyTarget").visible and second.get_node("CopyTarget").visible
+		and slots.get_child(2).get_node("CopyTarget").visible and page.clear_deck_button.disabled
+		and page._copy_pulse != null and not page.menu_swipe_allowed(), "decks : les deux destinations pulsent")
+	await _tap(_center(slots.get_child(0)))
+	_check(not page.confirm_popup.is_open(), "decks : la source ne peut pas se remplacer elle-même")
+	await _tap(_center(second))
+	_check(page.confirm_popup.is_open() and page.confirm_popup.yes_btn.text == "VALIDER"
+		and page._deck_panel._current_deck.is_empty() and second.button_pressed
+		and PlayerData.get_selected_deck() == 0 and PlayerData.profile_revision() == revision,
+		"decks : aperçu de la cible vide sans écriture avant accord")
+	await _tap(_center(page.confirm_popup.yes_btn))
+	_check(PlayerData.get_active_deck() == ProfileFixture.DECK and PlayerData.get_selected_deck() == 1
+		and PlayerData.profile_revision() == revision + 1 and page._copy_pulse == null
+		and page.copy_button.text == "COPIER LE DECK", "decks : une seule écriture, destination active après copie")
+	page._on_primary_requested(ProfileFixture.DECK[0], CardActionDrawer.Source.DECK)
+	var partial := PlayerData.get_active_deck()
+	await _settle()
+	var motion := Accessibility.reduced_motion
+	Accessibility.reduced_motion = true
+	await _tap(_center(page.copy_button))
+	_check(page._copy_pulse == null and slots.get_child(0).get_node("CopyTarget").visible,
+		"decks : repère fixe en mouvement réduit pour un deck incomplet")
+	Accessibility.reduced_motion = motion
+	await _tap(_center(slots.get_child(0)))
+	_check(page.confirm_popup.is_open() and page._deck_panel._current_deck == ProfileFixture.DECK
+		and partial.size() == 7 and PlayerData.get_active_deck() == partial
+		and page.confirm_popup.card.get_global_rect().end.y < page.deck_rows.global_position.y,
+		"decks : le deck à remplacer reste visible sous la confirmation")
+	page.notification(NOTIFICATION_WM_GO_BACK_REQUEST)
+	_check(not page.confirm_popup.is_open() and page._deck_panel._current_deck == partial
+		and second.button_pressed and page.copy_button.text == "ANNULER",
+		"decks : retour Android restaure la source et permet de choisir une autre cible")
+	page.notification(NOTIFICATION_WM_GO_BACK_REQUEST)
+	_check(page.copy_button.text == "COPIER LE DECK" and not page.clear_deck_button.disabled
+		and PlayerData.get_active_deck() == partial, "decks : second retour quitte la copie")
+	await _tap(_center(page.copy_button))
+	await _tap(_center(page.copy_button))
+	_check(page._copy_source < 0 and not second.get_node("CopyTarget").visible, "decks : annulation au toucher")
+	page._select_deck(0)
+	await _settle()
+	await _tap(_center(page.copy_button))
+	await _tap(_center(second))
+	_check(page._deck_panel._current_deck == partial, "decks : aperçu du deck incomplet avant remplacement")
+	await _tap(_center(page.confirm_popup.yes_btn))
+	_check(PlayerData.get_selected_deck() == 1 and PlayerData.get_active_deck() == ProfileFixture.DECK
+		and PlayerData.get_deck("veskar", 0) == ProfileFixture.DECK,
+		"decks : la copie confirmée conserve l'ordre, les formes et la source")
+	page._commit_operation(DeckRules.try_clear(page._current_deck))
+	await _settle()
+	await _reset_scroll(scroll)
 	await _tap(_center(slots.get_child(0)))
 	_check(PlayerData.get_active_deck() == ProfileFixture.DECK and not page.status_label.visible,
 		"decks : revenir au premier deck restaure ses cartes sans message de sauvegarde")
@@ -508,6 +582,11 @@ func _check_main_menu() -> void:
 	await _tap(_center(menu.close_warning_button))
 	_check(not menu.deck_warning_overlay.visible,
 		"accueil : FERMER referme la modale au toucher")
+	await _tap(_center(menu.campaign_button))
+	if menu.deck_warning_overlay.visible:
+		menu.notification(NOTIFICATION_WM_GO_BACK_REQUEST)
+	_check(not menu.deck_warning_overlay.visible and not ProjectSettings.get_setting("application/config/quit_on_go_back"),
+		"accueil : retour Android ferme l'avertissement de deck sans quitter")
 	PlayerData._decks_by_god[god_id][slot] = original
 	menu._refresh()
 	var settings: SettingsPopover = menu.settings
@@ -691,6 +770,21 @@ func _check_laboratory_and_quest_scroll() -> void:
 	var previous_profile := PlayerData.get_profile()
 	var starter := preload("res://scripts/data/PlayerSaveCodec.gd").starter_profile()
 	PlayerData._apply_profile(starter)
+	var book := await _open_scene(GameRoutes.COLLECTION)
+	book._select_deck(1)
+	book._select_preview_level(2)
+	await _settle()
+	var locked_form: Control = book._collection_grid._wrappers["gueule_de_travers"]
+	book.scroll.ensure_control_visible(locked_form)
+	await _settle()
+	await _tap(_center(locked_form.get_child(0)))
+	_check(locked_form.get_child(0).silhouette and book.info_sheet.visible and book.info_sheet._card.silhouette
+		and book.info_sheet.use_button.text == "VOIR AU LABO" and PlayerData.get_active_deck().is_empty(),
+		"bestiaire : le niveau suivant ouvre Infos en silhouette sans l'équiper")
+	book.info_sheet._select_level(1)
+	_check(not book.info_sheet._card.silhouette, "bestiaire : la forme acquise retrouve son illustration")
+	book._select_deck(0)
+	await _remove(book)
 	var lab := await _open_scene(GameRoutes.LABORATORY)
 	var lab_scroll: ScrollContainer = lab.get_node("Content/Scroll")
 	var sections: VBoxContainer = lab.page
@@ -733,6 +827,9 @@ func _check_laboratory_and_quest_scroll() -> void:
 	var maxed: Button = lab._card_buttons.get("mille_gueules")
 	var normal: Button = lab._card_buttons.get("gueule_de_travers")
 	var level_label: Label = maxed.get_node("Level")
+	_check(normal.get_node("Level").text.contains("Évolution") and normal.accessibility_name.contains("Évolution disponible")
+		and not maxed.accessibility_name.contains("Évolution") and lab._card_buttons["avortons_des_caves"].get_child(0).silhouette,
+		"labo : seules les évolutions achetables sont signalées, les créations sont en silhouette")
 	_check(not lab._card_buttons.has("le_roi_des_oubliettes") and maxed.get_index() > normal.get_index()
 		and level_label.text == "Max" and level_label.get_theme_color("font_color") == lab._accent_for("neutral"),
 		"labo : une carte de quête obtenue s’affiche en bas à son maximum et prend la couleur de sa famille")
@@ -758,6 +855,9 @@ func _check_laboratory_and_quest_scroll() -> void:
 	await _settle()
 	var tank: Control = lab._preview.get_node("Tank")
 	var comparison: HBoxContainer = lab._preview.get_node("Comparison")
+	_check(not tank._card.silhouette and not comparison.get_child(0).get_child(0).get_child(1).silhouette
+		and comparison.get_child(1).get_child(0).get_child(1).silhouette,
+		"labo : seul l'après est masqué dans la comparaison")
 	_check(tank._card.get_monster_id() == "gueule_de_travers_n1" and comparison.get_child_count() == 2,
 		"labo : la sélection met la carte dans la cuve et affiche l’avant et l’après")
 	var next_scene := [""]
@@ -839,7 +939,9 @@ func _check_laboratory_and_quest_scroll() -> void:
 	incubation = await _open_scene(GameRoutes.LABORATORY_INCUBATION)
 	_check(incubation.confirm_button.text == "Créer" and not PlayerData.owns_monster("avortons_des_caves_n1"),
 		"labo : la création attend sa confirmation")
+	_check(incubation.tank._card.silhouette, "labo : la cuve garde la silhouette avant création")
 	await _tap(_center(incubation.confirm_button))
+	_check(not incubation.tank._card.silhouette, "labo : la révélation retrouve l'illustration")
 	_check(not incubation.return_button.visible and not incubation.skip_hint.visible
 		and incubation.tank._animating, "labo : le mouvement réduit conserve la seconde révélation")
 	var original_progress: float = incubation.tank._elapsed
@@ -992,10 +1094,43 @@ func _check_pvp_draft_touch() -> void:
 	_check(cards.size() == 2 and view.draft_deck_grid.get_child_count() == 0,
 		"draft tactile : deux offres locales et un deck vide sont affichés")
 	if cards.size() == 2:
+		var point := _center(cards[0] as MonsterCard)
+		var remaining := host.remaining_seconds()
+		_press(point)
+		await get_tree().create_timer(0.52).timeout
+		_release(point)
+		await _settle()
+		_check(view._inspector._sheet.visible and not view._inspector._sheet.use_button.visible
+			and view.draft_deck_grid.get_child_count() == 0, "draft : maintenir consulte sans choisir")
+		_check(host.remaining_seconds() < remaining and not view._inspector._sheet._card.silhouette,
+			"draft : le chrono continue et la carte jouable conserve son illustration")
+		if view._inspector._sheet.visible:
+			page.notification(NOTIFICATION_WM_GO_BACK_REQUEST)
+		_check(not view._inspector._sheet.visible and not page._leaving, "draft : retour ferme la fiche sans quitter la série")
 		await _tap(_center(cards[0] as MonsterCard))
 	_check(view.draft_deck_grid.get_child_count() == 1
 		and view.draft_status.text.contains("Choix enregistré"),
 		"draft tactile : un toucher sélectionne une seule offre et actualise le deck")
+	if view.draft_deck_grid.get_child_count() == 1:
+		var chosen: MonsterCard = view.draft_deck_grid._cards[0]
+		page.scroll.ensure_control_visible(chosen)
+		await _settle()
+		_press(_center(chosen))
+		await get_tree().create_timer(0.52).timeout
+		_release(_center(chosen))
+		_check(view._inspector._sheet.visible and view._inspector._sheet._shown_variant == chosen.get_monster_id(),
+			"draft : le deck en construction reste consultable")
+		view.show_loadout({"god_id": "veskar", "deck": ProfileFixture.DECK}, 4, "ft1")
+		await _settle()
+		_check(not view._inspector._sheet.visible, "draft : changement de phase referme la fiche")
+		var final_card: MonsterCard = view.deck_grid._cards[0]
+		page.scroll.ensure_control_visible(final_card)
+		await _settle()
+		_press(_center(final_card))
+		await get_tree().create_timer(0.52).timeout
+		_release(_center(final_card))
+		_check(view._inspector._sheet.visible and view._inspector._sheet._shown_variant == final_card.get_monster_id(),
+			"préparation : la fiche du deck final est consultable sans validation")
 	await _remove(page)
 	PvpMatchContext.close_presence()
 	PvpMatchContext.clear()
@@ -1039,8 +1174,20 @@ func _check_battle_touch() -> void:
 	var board := await _open_scene("res://scenes/game/Board.tscn")
 	var hand: HandView = board.get_node("Root/HandView")
 	var card: MonsterCard = hand.get_child(0).get_child(0)
+	var original_rect := card.get_global_rect()
+	await _tap(_center(board.board_view.slot_at(0, 0)))
+	_check(board.hud._banner.text == "À toi de jouer", "combat : toucher le plateau sans carte garde l'annonce du tour")
 	await _tap(_center(card))
 	_check(board._selected_monster_id != "", "combat : sélectionner une carte avec un toucher natif")
+	_check(card.hand_lift() > 0 and card.get_global_rect() == original_rect and hand.card_at(1).hand_lift() == 0,
+		"combat : seule la carte choisie se soulève, sa cible tactile reste fixe")
+	await _tap(_center(card))
+	_check(board._selected_monster_id.is_empty() and card.hand_lift() == 0,
+		"combat : retoucher la carte active la désélectionne et la rabaisse")
+	await _tap(_center(card))
+	board.notification(NOTIFICATION_WM_GO_BACK_REQUEST)
+	_check(board._selected_monster_id.is_empty(), "combat : retour Android désélectionne sans jouer")
+	await _tap(_center(card))
 	var slot: Panel = board.get_node("Root/BoardArea/BoardView/cell_1_1")
 	var state: GameState = board.turn_manager.get_state()
 	# Le plateau peut comporter une case bloquée : choisir une case libre.
@@ -1049,9 +1196,135 @@ func _check_battle_touch() -> void:
 			slot = board.get_node("Root/BoardArea/BoardView").get_node("cell_%d_%d" % [
 				index / GameState.BOARD_SIZE, index % GameState.BOARD_SIZE])
 			break
+	var target := _center(slot)
+	_press(target)
+	_check(state.human_hand.size() == DeckRules.DECK_SIZE, "combat : aucune pose à l'appui")
+	_drag(target + Vector2(70, 0), Vector2(70, 0))
+	_release(target, true)
+	_check(state.human_hand.size() == DeckRules.DECK_SIZE and board._selected_monster_id == card.get_monster_id(),
+		"combat : une annulation système avant le délai ne pose pas la carte")
 	await _tap(_center(slot))
 	_check(state.human_hand.size() == DeckRules.DECK_SIZE - 1, "combat : une seule carte est posée au toucher")
 	await _remove(board)
+	BattleContext.selected_npc_id = saved_npc
+	BattleContext.forced_first_player = saved_first
+
+
+func _check_board_hold() -> void:
+	var saved_npc := BattleContext.selected_npc_id
+	var saved_first := BattleContext.forced_first_player
+	BattleContext.select_opponent(preload("res://tests/support/OpponentFixture.gd").get_npc("disciple_muraille"))
+	for mouse in [false, true]:
+		var board := await _open_battle(GameState.PLAYER_HUMAN)
+		var view: BoardView = board.board_view
+		var state: GameState = board.turn_manager.get_state()
+		var first := _free_cell(state)
+		var second := _free_cell(state, func(r: int, c: int) -> bool: return Vector2i(r, c) != first)
+		var start := _center(view.slot_at(first.x, first.y))
+		var end := _center(view.slot_at(second.x, second.y))
+		var card: MonsterCard = board.hand_view.card_at(0)
+		var id := card.get_monster_id()
+		var device := "à la souris" if mouse else "au doigt"
+		if mouse:
+			_mouse_move(_center(card))
+			_mouse_button(_center(card), true)
+			_mouse_button(_center(card), false)
+			_mouse_button(_center(card), true)
+			_mouse_button(_center(card), false)
+			_check(not card.has_focus() and card.hand_lift() == 0 and board._selected_monster_id.is_empty(),
+				"souris : la désélection enlève le relief et le cadre de focus")
+			_mouse_button(_center(card), true)
+			_mouse_button(_center(card), false)
+			_mouse_move(start)
+			_mouse_button(start, true)
+			_mouse_move(end)
+		else:
+			await _tap(_center(card))
+			_press(start)
+			_drag(end, end - start)
+			var outside := _center(card)
+			_drag(outside, outside - end)
+			_release(outside)
+			await _settle()
+			_check(state.human_hand.size() == DeckRules.DECK_SIZE and board._selected_monster_id == id,
+				"terrain : sortir du plateau avant le délai conserve la carte")
+			_press(start)
+			await get_tree().create_timer(0.34).timeout
+			_drag(outside, outside - start)
+			_release(outside)
+			await _settle()
+			_check(view._drop_target == Vector2i(-1, -1) and state.human_hand.size() == DeckRules.DECK_SIZE
+				and board._selected_monster_id == id and card.hand_lift() > 0 and is_equal_approx(card.modulate.a, 1.0),
+				"terrain : lâcher hors plateau conserve la sélection et retire la copie")
+			_press(start)
+			await get_tree().create_timer(0.34).timeout
+			_release(start, true)
+			await _settle()
+			_check(not board._card_drag.is_dragging() and board._selected_monster_id == id
+				and view._drop_target == Vector2i(-1, -1) and state.human_hand.size() == DeckRules.DECK_SIZE,
+				"terrain : une annulation système après maintien ne pose rien")
+			_press(start)
+			_drag(end, end - start)
+		await get_tree().create_timer(0.22).timeout
+		_check(not board._card_drag.is_dragging() and state.human_hand.size() == DeckRules.DECK_SIZE,
+			"terrain : le mouvement initial ne pose rien avant le relâchement " + device)
+		await get_tree().create_timer(0.12).timeout
+		_check(board._card_drag.is_dragging() and view._drop_target == second and card.modulate.a < 1.0
+			and state.human_hand.size() == DeckRules.DECK_SIZE,
+			"terrain : après 0,3 s la visée apparaît sur la case rejointe dès l'appui " + device)
+		if mouse:
+			_mouse_move(start)
+		else:
+			_drag(start, start - end)
+		await _settle()
+		_check(view._drop_target == first, "terrain : le maintien autorise un changement de direction " + device)
+		if mouse:
+			_mouse_move(end)
+		else:
+			_drag(end, end - start)
+		await _settle()
+		_check(view._drop_target == second, "terrain : la surbrillance suit le déplacement " + device)
+		if mouse:
+			_mouse_button(end, false)
+		else:
+			_release(end)
+		await _settle()
+		_check(state.get_cell(first.x, first.y).owner == GameState.PLAYER_NONE
+			and state.get_cell(second.x, second.y).owner == GameState.PLAYER_HUMAN
+			and state.human_hand.size() == DeckRules.DECK_SIZE - 1 and board._selected_monster_id.is_empty(),
+			"terrain : seule la destination finale reçoit la carte " + device)
+		await _remove(board)
+	var quick := await _open_battle(GameState.PLAYER_HUMAN)
+	var quick_state: GameState = quick.turn_manager.get_state()
+	var origin := _free_cell(quick_state)
+	var destination := _free_cell(quick_state, func(r: int, c: int) -> bool: return Vector2i(r, c) != origin)
+	var from := _center(quick.board_view.slot_at(origin.x, origin.y))
+	var to := _center(quick.board_view.slot_at(destination.x, destination.y))
+	await _tap(_center(quick.hand_view.card_at(0)))
+	_press(from)
+	_drag(to, to - from)
+	_release(to)
+	await _settle()
+	_check(quick_state.get_cell(origin.x, origin.y).owner == GameState.PLAYER_NONE
+		and quick_state.get_cell(destination.x, destination.y).owner == GameState.PLAYER_HUMAN
+		and quick_state.human_hand.size() == DeckRules.DECK_SIZE - 1,
+		"terrain : un glissement bref pose une seule fois sur la case de relâchement")
+	await _remove(quick)
+	var still := await _open_battle(GameState.PLAYER_HUMAN)
+	var current: GameState = still.turn_manager.get_state()
+	var cell := _free_cell(current)
+	var slot: Control = still.board_view.slot_at(cell.x, cell.y)
+	var point := _center(slot) - Vector2(0, slot.size.y * 0.30)
+	await _tap(_center(still.hand_view.card_at(0)))
+	_press(point)
+	await get_tree().create_timer(0.34).timeout
+	_check(still._card_drag.is_dragging(), "terrain : un maintien immobile affiche la carte dès 0,3 s")
+	_release(point)
+	await _settle()
+	_check(current.get_cell(cell.x, cell.y).owner == GameState.PLAYER_HUMAN
+		and current.human_hand.size() == DeckRules.DECK_SIZE - 1,
+		"terrain : un maintien immobile pose sur la case pressée malgré le décalage visuel")
+	await _remove(still)
 	BattleContext.selected_npc_id = saved_npc
 	BattleContext.forced_first_player = saved_first
 
@@ -1065,8 +1338,8 @@ func _check_battle_keyboard_and_gamepad() -> void:
 	var state: GameState = board.turn_manager.get_state()
 	view.slot_at(0, 0).grab_focus()
 	await _key(KEY_SPACE)
-	_check(board.hud._banner.text == "Choisis d’abord une carte." and state.human_hand.size() == DeckRules.DECK_SIZE,
-		"combat : une pose sans sélection explique l’action attendue")
+	_check(board.hud._banner.text == "À toi de jouer" and state.human_hand.size() == DeckRules.DECK_SIZE,
+		"combat : une case sans sélection conserve le message du tour")
 	view.slot_at(0, 0).release_focus()
 	await _key(KEY_TAB)
 	var card: MonsterCard = board.hand_view.card_at(0)
@@ -1275,6 +1548,18 @@ func _check_battle_card_inspection() -> void:
 	placed.temporary_weakness = 1
 	_check(state.place_initial_monster(cell.x, cell.y, placed, GameState.PLAYER_AI),
 		"inspection : un monstre adverse peut servir de cible de consultation")
+	board.board_view.refresh(state)
+	await _settle()
+	await _tap(_center(card))
+	var occupied := _center(board.board_view.slot_at(cell.x, cell.y))
+	_press(occupied)
+	await get_tree().create_timer(0.52).timeout
+	_release(occupied)
+	await _settle()
+	_check(sheet.visible and not board._card_drag.is_dragging() and board._selected_monster_id == card.get_monster_id()
+		and state.human_hand.size() == DeckRules.DECK_SIZE, "terrain : une case occupée garde l'inspection avec une sélection")
+	await _tap(_center(sheet.close_button))
+	await _tap(_center(card))
 	state.current_player = GameState.PLAYER_AI
 	board.board_view.refresh(state)
 	board._update_interaction()

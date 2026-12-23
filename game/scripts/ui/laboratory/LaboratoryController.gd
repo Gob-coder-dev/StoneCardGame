@@ -87,7 +87,7 @@ func _reveal_pending_power() -> void:
 		var card := MonsterLoader.get_monster(id)
 		if not card.is_empty():
 			notice.hide()
-			tank.show_card(card, _accent_for(_family))
+			tank.show_card(card, _accent_for(_family), _inventory.unlocked_level(_lineage) == 0)
 	_power_reveal = PowerReveal.new()
 	var target := _access.lab_tier
 	_power_reveal.power_ready.connect(_show_revealed_power.bind(target))
@@ -141,7 +141,9 @@ func _input(_event: InputEvent) -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST and not _busy and not get_meta("menu_preview", false):
-		MenuNavigation.cancel_for_back()
+		if not MenuNavigation.cancel_for_back() and not StoryService.is_playing() \
+				and not StoryService.is_tutorial_running():
+			GameRoutes.go_with_override(get_tree(), scene_changer, GameRoutes.MAIN_MENU)
 
 
 func _render(offset: int = 0) -> void:
@@ -278,7 +280,7 @@ func _draw_preview() -> void:
 		_show_blocked_tank(tank, "Laboratoire pas assez puissant\nPuissance %d / 3 requise" % clampi(required - 1, 1, 3))
 		reason = ""
 	else:
-		tank.show_card(current, tint)
+		tank.show_card(current, tint, level == 0)
 		CardArtCache.promote_pending(str(current.get("asset", "")))
 	if level > 0 and not target.is_empty():
 		_draw_comparison(current, target, tint)
@@ -340,6 +342,7 @@ func _draw_comparison(before: Dictionary, after: Dictionary, tint: Color) -> voi
 		view.custom_minimum_size = Vector2(330, 330)
 		view.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		view.setup(form, MonsterCard.OWNER_NONE)
+		view.silhouette = after_form
 		column.add_child(view)
 
 
@@ -388,10 +391,12 @@ func _card_tile(lineage: String, level: int, available: bool, maxed: bool) -> Bu
 	tile.disabled = not available
 	tile.modulate = Color.WHITE if available else Color(0.49, 0.48, 0.53)
 	tile.tooltip_text = str(definition.get("name", ""))
+	tile.accessibility_name = tile.tooltip_text
 	var card := MonsterCard.new()
 	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	card.set_show_cost(false)
 	card.setup(definition, MonsterCard.OWNER_NONE)
+	card.silhouette = level == 0
 	tile.add_child(card)
 	card.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	card.offset_left = -117
@@ -404,6 +409,10 @@ func _card_tile(lineage: String, level: int, available: bool, maxed: bool) -> Bu
 		metadata.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		if maxed:
 			metadata.add_theme_color_override("font_color", _accent_for(_family))
+		elif available and _economy.card_offer(lineage, _inventory, _access, _prices).get("ok", false):
+			metadata.text += "  ↑ Évolution"
+			tile.tooltip_text += " — Évolution disponible"
+			tile.accessibility_name = tile.tooltip_text
 		tile.add_child(metadata)
 		metadata.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 		metadata.offset_top = -32

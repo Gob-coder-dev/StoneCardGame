@@ -271,6 +271,25 @@ func set_player_deck(value: Array) -> bool:
 	return true
 
 
+## Le nouvel emplacement et son contenu sont enregistrés en une seule écriture.
+func copy_active_deck_to(target: int) -> bool:
+	var source := get_selected_deck()
+	if target == source or target < 0 or target >= DeckRules.DECKS_PER_GOD:
+		return false
+	var cards := get_active_deck()
+	if cards.is_empty() or not _can_store_deck(cards, player_god_id):
+		return false
+	var key := _deck_key(player_god_id)
+	var previous: Array = _decks_by_god[key][target]
+	_decks_by_god[key][target] = cards
+	_selected_deck_by_god[key] = target
+	if save() != OK:
+		_decks_by_god[key][target] = previous
+		_selected_deck_by_god[key] = source
+		return false
+	return true
+
+
 ## Ouvre la banque du dieu et retrouve son dernier emplacement sélectionné.
 func set_player_god(god_id: String) -> bool:
 	if god_id != "" and not has_unlocked_god(god_id):

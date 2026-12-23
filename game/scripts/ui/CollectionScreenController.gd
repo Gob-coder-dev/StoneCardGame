@@ -10,6 +10,7 @@ const Gesture := preload("res://scripts/ui/input/TapGesture.gd")
 
 ## Dans l'ordre de SortMode et des boutons du menu de tri.
 const SORT_LABELS: Array[String] = ["FAMILLE", "COÛT", "RARETÉ", "NOM"]
+const SORT_PATH := "user://collection_view.cfg"
 const DeckPanelView := preload("res://scripts/ui/collection/DeckPanel.gd")
 const CollectionGridView := preload("res://scripts/ui/collection/CollectionGrid.gd")
 const GodSelectorView := preload("res://scripts/ui/collection/GodSelector.gd")
@@ -25,6 +26,10 @@ var _god_selector: RefCounted
 var _deck_slot_selector: NumberedSelector
 var _level_selector: NumberedSelector
 var _preview_level := 1
+var _return_node := ""
+var _active_page := false
+var _last_lineage := ""
+var _restore_view := {}
 
 @onready var scroll: ScrollContainer = $Content/Scroll
 @onready var background: MenuBackground = $Background
@@ -50,6 +55,12 @@ var _preview_level := 1
 	$Content/Scroll/Page/CollectionTitle/PendingRewardsButton/Badge
 @onready var pending_rewards_vault: PendingRewardsVault = $PendingRewardsVault
 @onready var sort_button: Button = $Content/Scroll/Page/CollectionHeader/SortButton
+@onready var copy_button: Button = $Content/Scroll/Page/CollectionHeader/CopyButton
+@onready var deck_slots: HBoxContainer = $Content/Scroll/Page/GodDeckPanel/GodDeckContent/GodDeckRow/IdentityDeck/DeckSlots
+var _copy_source := -1
+var _copy_target := -1
+var _copy_revision := -1
+var _copy_pulse: Tween
 @onready var sort_menu: PanelContainer = $Content/Scroll/Page/SortMenu
 @onready var sort_options: VBoxContainer = $Content/Scroll/Page/SortMenu/SortOptions
 @onready var status_label: Label = $Content/StatusLabel
@@ -76,6 +87,13 @@ var _clearing_scroll_tap: bool = false
 
 
 func _ready() -> void:
+	_active_page = not get_meta("menu_preview", false)
+	if not get_meta("menu_preview", false) and get_tree().has_meta("deck_return_node"):
+		_return_node = get_tree().get_meta("deck_return_node")
+		get_tree().remove_meta("deck_return_node")
+		$Content/Header/ReturnToLevel.show()
+		$Content/Header/ReturnToLevel.pressed.connect(_return_to_level)
+	_load_view()
 	_current_deck = PlayerData.get_active_deck()
 	_prepare_card_art()
 	scroll.gui_input.connect(_on_scroll_gui_input)
@@ -86,16 +104,16 @@ func _ready() -> void:
 	_deck_panel = DeckPanelView.new(deck_rows)
 	_collection_grid = CollectionGridView.new(collection_rows, locked_collection_rows,
 		locked_collection_title)
+	_collection_grid.set_preview_level(_preview_level)
 	_god_selector = GodSelectorView.new(
 		god_button, god_portrait, god_name, god_title, god_family,
 		god_description, god_change_label, god_menu, god_options
 	)
-	_deck_slot_selector = NumberedSelector.new(
-		$Content/Scroll/Page/GodDeckPanel/GodDeckContent/GodDeckRow/IdentityDeck/DeckSlots,
-		DeckRules.DECKS_PER_GOD, 0
-	)
+	_deck_slot_selector = NumberedSelector.new(deck_slots, DeckRules.DECKS_PER_GOD, 0)
+	_setup_copy_highlights()
 	_level_selector = NumberedSelector.new($Content/Scroll/Page/LevelMenu/Levels, MonsterEvolutionRules.MAX_PREVIEW_LEVEL)
 	_deck_panel.card_requested.connect(_open_card_actions)
+	_deck_panel.empty_slot_requested.connect(_show_collection)
 	_collection_grid.card_requested.connect(_open_card_actions)
 	_god_selector.god_selected.connect(_select_god)
 	_deck_slot_selector.value_selected.connect(_select_deck)
@@ -110,27 +128,81 @@ func _ready() -> void:
 	pending_rewards_button.pressed.connect(_open_pending_rewards)
 	pending_rewards_vault.laboratory_requested.connect(_open_laboratory_from_vault)
 	clear_deck_button.pressed.connect(_request_clear_deck)
-	confirm_popup.confirmed.connect(_clear_deck)
+	copy_button.pressed.connect(_toggle_copy)
+	confirm_popup.confirmed.connect(_confirm_deck_action)
+	confirm_popup.cancelled.connect(_cancel_copy_preview)
 	if not PlayerData.inventory_changed.is_connected(_on_inventory_changed):
 		PlayerData.inventory_changed.connect(_on_inventory_changed)
 	sort_menu.visible = false
 	_refresh_all(false, true)
 	StoryService.spotlight_requested.connect(_on_story_spotlight_requested)
 	if not get_meta("menu_preview", false):
+		_restore_position()
 		StoryService.notify_screen(Routes.COLLECTION)
 
 
 func menu_page_activated() -> void:
+	_active_page = true
+	_restore_position()
 	_prepare_card_art()
 	_register_story_anchors()
 	StoryService.notify_screen(Routes.COLLECTION)
+
+
+func _load_view() -> void:
+	if StoryService.is_tutorial_running():
+		return
+	var config := ConfigFile.new()
+	if config.load(SORT_PATH) == OK:
+		var saved: Variant = config.get_value("collection", "sort", SortMode.FAMILY)
+		if saved is int and saved >= 0 and saved < SORT_LABELS.size():
+			_sort_mode = saved
+	if _return_node != "":
+		return
+	var view: Dictionary = get_tree().get_meta("collection_view", {})
+	if view.get("god") == PlayerData.player_god_id:
+		_restore_view = view
+		_preview_level = view.level
+		level_button.text = "AFFICHER : NIVEAU %d ▼" % _preview_level
+
+
+func _restore_position() -> void:
+	if _restore_view.is_empty():
+		return
+	await get_tree().process_frame
+	if is_inside_tree() and _active_page and not StoryService.is_tutorial_running():
+		_collection_grid.restore_anchor(scroll, _restore_view)
+		_restore_view = {}
+
+
+func menu_page_deactivated() -> void:
+	# Les pages préchargées et les balayages annulés ne remplacent pas la vue active.
+	if not _active_page:
+		return
+	_active_page = false
+	if _copy_source >= 0:
+		_dismiss_confirm_popup()
+		_set_copy_mode(false)
+	if not StoryService.is_tutorial_running():
+		var state := {}
+		if scroll.scroll_vertical > 0:
+			state = _collection_grid.scroll_anchor(scroll, _last_lineage)
+		state.merge({"god": PlayerData.player_god_id, "level": _preview_level, "scroll": scroll.scroll_vertical})
+		get_tree().set_meta("collection_view", state)
+	_return_node = ""
+	$Content/Header/ReturnToLevel.hide()
+
+
+func _exit_tree() -> void:
+	if _active_page:
+		menu_page_deactivated()
 
 
 func menu_swipe_allowed() -> bool:
 	return not confirm_popup.is_open() and not pending_rewards_vault.visible \
 		and not info_sheet.visible and not replacement_panel.visible \
 		and not is_instance_valid(_drawer.drawer) and not god_menu.visible \
-		and not sort_menu.visible and not level_menu.visible
+		and not sort_menu.visible and not level_menu.visible and _copy_source < 0
 
 
 func _toggle_level_menu() -> void:
@@ -165,6 +237,8 @@ func _toggle_god_menu() -> void:
 
 
 func _select_god(next_god_id: String) -> void:
+	if _copy_source >= 0:
+		return
 	if next_god_id == PlayerData.player_god_id:
 		god_menu.visible = false
 		_refresh_god_panel()
@@ -183,6 +257,9 @@ func _select_god(next_god_id: String) -> void:
 
 
 func _select_deck(slot: int) -> void:
+	if _copy_source >= 0:
+		_request_copy(slot)
+		return
 	if not PlayerData.set_selected_deck(slot):
 		_show_error("Impossible de changer de deck : la sauvegarde a échoué.")
 		_refresh_god_panel()
@@ -348,6 +425,9 @@ func _go_back() -> void:
 	if confirm_popup.is_open():
 		confirm_popup.dismiss()
 		return
+	if _copy_source >= 0:
+		_set_copy_mode(false)
+		return
 	if pending_rewards_vault.visible:
 		pending_rewards_vault.close()
 		return
@@ -365,7 +445,16 @@ func _go_back() -> void:
 	if god_menu.visible or sort_menu.visible or level_menu.visible:
 		_close_inline_menus()
 		return
+	if _return_node != "":
+		_return_to_level()
+		return
 	Routes.go(get_tree(), Routes.MAIN_MENU)
+
+
+func _return_to_level() -> void:
+	CampaignContext.request_node(_return_node)
+	if Routes.go(get_tree(), Routes.CAMPAIGN_MAP) != OK:
+		CampaignContext.take_requested_node()
 
 
 func _setup_sort() -> void:
@@ -390,6 +479,10 @@ func _toggle_sort_menu() -> void:
 
 func _select_sort(index: int) -> void:
 	_sort_mode = index
+	if not StoryService.is_tutorial_running():
+		var config := ConfigFile.new()
+		config.set_value("collection", "sort", index)
+		config.save(SORT_PATH)
 	_update_sort_labels()
 	sort_menu.visible = false
 	_populate_collection()
@@ -406,25 +499,30 @@ func _update_sort_labels() -> void:
 func _refresh_all(preserve_scroll: bool = true, rebuild_collection: bool = false) -> void:
 	var previous_scroll := scroll.scroll_vertical
 	_drawer.close()
-	_refresh_deck()
+	_display_deck(_current_deck)
 	if rebuild_collection:
 		_populate_collection()
 	else:
 		_collection_grid.update_deck(_current_deck)
 	_refresh_god_panel()
 	_refresh_pending_rewards()
-	var cost := DeckRules.deck_cost(MonsterLoader, _current_deck)
-	deck_count_label.text = "%d/%d  •  %s/%d pts" % [
-		_current_deck.size(), DeckRules.DECK_SIZE, UIFormat.cost(cost), DeckRules.DECK_BUDGET
-	]
-	deck_count_label.add_theme_color_override(
-		"font_color",
-		UITheme.COL_SUCCESS if DeckRules.is_deck_valid(MonsterLoader, _current_deck, PlayerData.player_god_id) else UITheme.COL_WARNING
-	)
-	clear_deck_button.disabled = _current_deck.is_empty()
+	clear_deck_button.disabled = _current_deck.is_empty() or _copy_source >= 0
+	copy_button.visible = not _current_deck.is_empty() and not StoryService.is_tutorial_running()
 	if preserve_scroll:
 		_restore_scroll_deferred(previous_scroll)
 	_register_story_anchors()
+
+
+func _display_deck(cards: Array) -> void:
+	_deck_panel.refresh(cards)
+	var cost := DeckRules.deck_cost(MonsterLoader, cards)
+	deck_count_label.text = "%d/%d  •  %s/%d pts" % [
+		cards.size(), DeckRules.DECK_SIZE, UIFormat.cost(cost), DeckRules.DECK_BUDGET
+	]
+	deck_count_label.add_theme_color_override(
+		"font_color",
+		UITheme.COL_SUCCESS if DeckRules.is_deck_valid(MonsterLoader, cards, PlayerData.player_god_id) else UITheme.COL_WARNING
+	)
 
 
 func _open_pending_rewards() -> void:
@@ -433,8 +531,9 @@ func _open_pending_rewards() -> void:
 	pending_rewards_vault.open()
 
 
-func _open_laboratory_from_vault() -> void:
-	Routes.open_laboratory(get_tree(), "")
+func _open_laboratory_from_vault(family: String = "") -> void:
+	pending_rewards_vault.close()
+	Routes.open_laboratory(get_tree(), family)
 
 
 func _refresh_pending_rewards() -> void:
@@ -458,22 +557,143 @@ func _refresh_god_panel() -> void:
 	_deck_slot_selector.refresh(PlayerData.get_selected_deck())
 
 
-func _refresh_deck() -> void:
-	_deck_panel.refresh(_current_deck)
-
-
 ## Action destructive : elle ne modifie rien avant le OUI et ne concerne que
 ## l'emplacement affiché. Un deck déjà vide ne propose pas de confirmation.
 func _request_clear_deck() -> void:
-	if _current_deck.is_empty():
+	if _current_deck.is_empty() or _copy_source >= 0:
 		return
 	_close_card_panels()
 	_close_inline_menus()
 	confirm_popup.open(CLEAR_DECK_CONFIRMATION, "VIDER LE DECK", null, "ANNULER", clear_deck_button)
 
 
-func _clear_deck() -> void:
-	_commit_operation(DeckRules.try_clear(_current_deck))
+func _show_collection() -> void:
+	if _copy_source >= 0 or StoryService.is_tutorial_running():
+		return
+	_drawer.close()
+	_close_inline_menus()
+	await get_tree().process_frame
+	scroll.scroll_vertical += roundi($Content/Scroll/Page/CollectionTitle.global_position.y - scroll.global_position.y)
+
+
+func _setup_copy_highlights() -> void:
+	var style := UITheme.panel_style(Color(UITheme.COL_ACCENT_LIGHT, 0.18), UITheme.COL_ACCENT_LIGHT, 5, 14)
+	for button in deck_slots.get_children():
+		var highlight := Panel.new()
+		highlight.name = "CopyTarget"
+		highlight.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		highlight.add_theme_stylebox_override("panel", style)
+		button.add_child(highlight)
+		highlight.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		highlight.hide()
+
+
+func _toggle_copy() -> void:
+	if confirm_popup.is_open() or _current_deck.is_empty() or StoryService.is_tutorial_running():
+		return
+	_suppress_scroll_tap_once()
+	_close_card_panels()
+	_close_inline_menus()
+	_clear_status()
+	_set_copy_mode(_copy_source < 0)
+	if _copy_source >= 0:
+		scroll.ensure_control_visible(deck_slots)
+
+
+func _set_copy_mode(enabled: bool) -> void:
+	_copy_source = PlayerData.get_selected_deck() if enabled else -1
+	_copy_revision = PlayerData.profile_revision() if enabled else -1
+	_copy_target = -1
+	copy_button.text = "ANNULER" if enabled else "COPIER LE DECK"
+	copy_button.theme_type_variation = &"DangerButton" if enabled else &""
+	# TouchButton conserve le style normal au survol du clic émulé.
+	if copy_button.has_theme_stylebox_override("hover"):
+		copy_button.add_theme_stylebox_override("hover", copy_button.get_theme_stylebox("normal"))
+	deck_slots.get_node("../DeckLabel").text = "COPIER LE DECK %d VERS" % (_copy_source + 1) if enabled else "DECK SAUVEGARDÉ"
+	for button in [god_button, sort_button, level_button, pending_rewards_button]:
+		button.disabled = enabled
+	clear_deck_button.disabled = enabled or _current_deck.is_empty()
+	for rows in [deck_rows, collection_rows, locked_collection_rows]:
+		rows.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_DISABLED if enabled else Control.MOUSE_BEHAVIOR_INHERITED
+		rows.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_DISABLED if enabled else Control.FOCUS_BEHAVIOR_INHERITED
+	if _copy_pulse != null:
+		_copy_pulse.kill()
+		_copy_pulse = null
+	for button in deck_slots.get_children():
+		var destination: bool = enabled and button.get_index() != _copy_source
+		var highlight := button.get_node("CopyTarget") as Panel
+		highlight.visible = destination
+		highlight.modulate.a = 1.0
+		button.accessibility_name = "Copier vers le deck %s" % button.text if destination else "Deck %s" % button.text
+	if enabled and not Accessibility.reduced_motion:
+		_copy_pulse = create_tween().set_loops().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		_copy_pulse.tween_method(_set_copy_contrast, 1.0, 0.32, 0.65)
+		_copy_pulse.tween_method(_set_copy_contrast, 0.32, 1.0, 0.65)
+
+
+func _set_copy_contrast(alpha: float) -> void:
+	for button in deck_slots.get_children():
+		button.get_node("CopyTarget").modulate.a = alpha
+
+
+func _request_copy(slot: int) -> void:
+	if slot == _copy_source or _copy_source < 0 or confirm_popup.is_open():
+		return
+	_copy_target = slot
+	var cards := PlayerData.get_deck(PlayerData.player_god_id, slot)
+	# Aperçu uniquement. La sélection du profil et la source restent intactes.
+	_display_deck(cards)
+	_deck_slot_selector.refresh(slot)
+	if _copy_pulse != null:
+		_copy_pulse.pause()
+	_set_copy_contrast(0.0)
+	scroll.scroll_vertical = 0
+	var prompt := "Veux-tu vraiment remplacer le deck %d par une copie du deck %d ?" % [slot + 1, _copy_source + 1]
+	if cards.is_empty():
+		prompt = "Veux-tu copier le deck %d dans l’emplacement vide %d ?" % [_copy_source + 1, slot + 1]
+	# Garder les deux rangées du deck visibles sous la confirmation.
+	confirm_popup.get_node("Center").anchor_bottom = 0.34
+	confirm_popup.get_node("Dim").modulate.a = 0.65
+	confirm_popup.open(prompt, "VALIDER", null, "ANNULER", deck_slots.get_child(slot))
+
+
+func _reset_copy_preview() -> void:
+	_copy_target = -1
+	confirm_popup.get_node("Center").anchor_bottom = 1.0
+	confirm_popup.get_node("Dim").modulate.a = 1.0
+
+
+func _cancel_copy_preview() -> void:
+	if _copy_target < 0:
+		return
+	_reset_copy_preview()
+	_display_deck(_current_deck)
+	_deck_slot_selector.refresh(_copy_source)
+	_set_copy_contrast(1.0)
+	if _copy_pulse != null:
+		_copy_pulse.play()
+	_register_story_anchors()
+
+
+func _confirm_deck_action() -> void:
+	if _copy_source < 0:
+		_commit_operation(DeckRules.try_clear(_current_deck))
+		return
+	if _copy_target < 0:
+		return
+	var unchanged := _copy_revision == PlayerData.profile_revision() and _copy_source == PlayerData.get_selected_deck()
+	var copied := unchanged and PlayerData.copy_active_deck_to(_copy_target)
+	_reset_copy_preview()
+	_set_copy_mode(false)
+	_current_deck = PlayerData.get_active_deck()
+	_prepare_card_art()
+	_refresh_all()
+	if not unchanged:
+		_show_error("La sélection a changé. La copie a été annulée.")
+	elif not copied:
+		_show_error("La sauvegarde a échoué. Les decks sont inchangés.")
+	else:
+		_clear_status()
 
 
 func _populate_collection() -> void:
@@ -505,10 +725,22 @@ func _on_story_spotlight_requested(target: Control, _prompt: String, _show_advan
 
 
 func _open_card_actions(monster_id: String, wrapper: VBoxContainer, source: int) -> void:
+	if _copy_source >= 0:
+		return
+	_last_lineage = MonsterLoader.monster_lineage(monster_id)
 	_suppress_scroll_tap_once()
 	if not MonsterLoader.has_monster(monster_id):
 		return
 	if not PlayerData.owns_monster(monster_id):
+		var lineage := MonsterLoader.monster_lineage(monster_id)
+		if lineage != MonsterLoader.SECRET_LINEAGE and not StoryService.is_tutorial_running() \
+				and int(PlayerData.card_entry(lineage).get("unlocked_level", 0)) > 0:
+			_drawer.close()
+			_close_inline_menus()
+			_clear_status()
+			Audio.play_sfx(AudioCatalog.SFX_BUTTON)
+			info_sheet.open_for(monster_id, _current_deck, wrapper.get_child(0))
+			return
 		_show_error("Cette carte ou ce niveau n'est pas encore débloqué.")
 		return
 	Audio.play_sfx(AudioCatalog.SFX_BUTTON)
@@ -561,6 +793,8 @@ func _on_info_requested(monster_id: String) -> void:
 
 
 func _open_card_in_laboratory(lineage: String) -> void:
+	_last_lineage = lineage
+	_close_card_panels()
 	Routes.open_laboratory(get_tree(), PlayerInventory.affinity_of(lineage), lineage)
 
 

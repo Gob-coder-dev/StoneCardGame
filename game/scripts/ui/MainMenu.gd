@@ -276,6 +276,11 @@ func _notification(what: int) -> void:
 		if is_instance_valid(settings) and settings.is_open():
 			settings.close()
 			return
+		if is_instance_valid(deck_warning_overlay) and deck_warning_overlay.visible:
+			_close_deck_warning()
+			return
+		if StoryService.is_playing() or StoryService.is_tutorial_running():
+			return
 		Audio.quit_game()
 
 

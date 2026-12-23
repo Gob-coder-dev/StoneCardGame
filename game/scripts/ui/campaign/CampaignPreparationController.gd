@@ -19,7 +19,7 @@ func _ready() -> void:
 	back_button.pressed.connect(_on_back)
 	confirm_button.pressed.connect(_on_confirm)
 	preparation_view.card_chosen.connect(_on_card_chosen)
-	preparation_view.bind_scroll(scroll)
+	preparation_view.bind_scroll(scroll, self)
 	_refresh()
 
 
@@ -95,6 +95,8 @@ func _on_confirm() -> void:
 
 
 func _on_back() -> void:
+	if preparation_view.close_inspection():
+		return
 	var free := BattleContext.free_combat != null
 	BattleContext.clear_mode_session()
 	Routes.go(get_tree(), Routes.FREE_COMBAT if free else Routes.CAMPAIGN_MAP)

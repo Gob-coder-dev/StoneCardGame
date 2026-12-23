@@ -18,6 +18,7 @@ config/name="Beastpact"
 config/description="Un bestiaire de monstres et six dieux à maîtriser dans un jeu de cartes stratégique."
 config/version="0.12.4"
 run/main_scene="res://scenes/menus/MainMenu.tscn"
+config/quit_on_go_back=false
 config/features=PackedStringArray("4.7", "Mobile")
 config/icon="res://assets/ui/icon.svg"
 

@@ -1,6 +1,6 @@
 ## Suit un pointeur après un appui : doigt (par son index) ou souris physique.
-## Le glissement commence au-delà de UITheme.TOUCH_SLOP, le même seuil qui
-## annule un appui : un petit mouvement reste donc un simple appui.
+## Par défaut, le glissement commence au-delà de UITheme.TOUCH_SLOP.
+## Sur le plateau, le suivi peut commencer dès l'appui.
 ## Les positions sont dans le canevas, comme celles reçues par _input().
 extends RefCounted
 
@@ -13,7 +13,7 @@ const EMULATED_DEVICE: int = -1
 
 ## Position actuelle du pointeur dans le canevas.
 var position := Vector2.ZERO
-## Vrai une fois le seuil de glissement franchi.
+## Vrai dès le début du suivi immédiat ou une fois le seuil franchi.
 var dragging: bool = false
 var _pointer: int = NO_POINTER
 var _origin := Vector2.ZERO
@@ -35,11 +35,11 @@ func is_active() -> bool:
 	return _pointer != NO_POINTER
 
 
-func begin(pointer: int, canvas_position: Vector2) -> void:
+func begin(pointer: int, canvas_position: Vector2, immediate := false) -> void:
 	_pointer = pointer
 	_origin = canvas_position
 	position = canvas_position
-	dragging = false
+	dragging = immediate
 
 
 func cancel() -> void:
@@ -56,7 +56,7 @@ func update(event: InputEvent) -> Result:
 		if event is InputEventMouseMotion:
 			return _move(event.position)
 		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
-			return _finish(event.position, false)
+			return _finish(event.position, event.canceled)
 		return Result.NONE
 	if event is InputEventScreenDrag and event.index == _pointer:
 		return _move(event.position)

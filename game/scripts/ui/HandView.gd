@@ -122,6 +122,9 @@ func _on_card_pressed(monster_id: String) -> void:
 func _on_card_input(event: InputEvent, card: MonsterCard) -> void:
 	var pointer := DragGesture.pressed_pointer(event)
 	if pointer != DragGesture.NO_POINTER:
+		# La bordure blanche de navigation ne doit pas subsister après un clic de désélection.
+		if card.has_focus():
+			card.release_focus()
 		card_press_started.emit(card.get_monster_id(), card, pointer,
 			card.get_global_transform_with_canvas() * event.position)
 
@@ -161,4 +164,4 @@ func clear_selection() -> void:
 
 func _apply_selection() -> void:
 	for card in _cards:
-		card.set_selected(card.get_monster_id() == _selected_id and _selected_id != "")
+		card.set_selected(card.get_monster_id() == _selected_id and _selected_id != "", true)

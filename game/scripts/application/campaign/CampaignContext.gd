@@ -90,6 +90,14 @@ func take_requested_node() -> String:
 	return node_id
 
 
+func deck_problem(node: CampaignNode, player_deck: Array) -> String:
+	var deck_is_valid := DeckRules.is_deck_valid(MonsterLoader, player_deck, PlayerData.player_god_id)
+	if node.allows_incomplete_player_deck():
+		deck_is_valid = player_deck.size() >= node.player_hand_size() \
+			and bool(DeckRules.validate_deck(MonsterLoader, player_deck, false, PlayerData.player_god_id).get("valid", false))
+	return "" if deck_is_valid else "Complétez votre deck avant de lancer une campagne."
+
+
 ## Prépare une tentative complète de façon transactionnelle : toutes les
 ## générations sont validées avant l'écriture, puis le contexte est publié en
 ## une seule étape. Aucun loadout n'est écrit dans PlayerData.
@@ -106,12 +114,9 @@ func enter_node(node_id: String) -> Dictionary:
 	if not service.is_available(node_id):
 		return _failure("Ce niveau est encore verrouillé.")
 	var player_deck := PlayerData.get_active_deck()
-	var deck_is_valid := DeckRules.is_deck_valid(MonsterLoader, player_deck, PlayerData.player_god_id)
-	if node.allows_incomplete_player_deck():
-		deck_is_valid = player_deck.size() >= node.player_hand_size() \
-			and bool(DeckRules.validate_deck(MonsterLoader, player_deck, false, PlayerData.player_god_id).get("valid", false))
-	if not deck_is_valid:
-		return _failure("Complétez votre deck avant de lancer une campagne.")
+	var problem := deck_problem(node, player_deck)
+	if not problem.is_empty():
+		return _failure(problem)
 	var attempt := service.next_attempt_number(node_id)
 	if attempt <= 0:
 		return _failure("Numéro de tentative invalide.")

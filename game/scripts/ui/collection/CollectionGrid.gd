@@ -74,6 +74,31 @@ func set_preview_level(level: int) -> void:
 		return
 	_populate_collection()
 
+
+## L'ancre suit la lignée même si une évolution la déplace entre les deux grilles.
+func scroll_anchor(scroll: ScrollContainer, preferred: String) -> Dictionary:
+	var best := {}
+	var viewport_rect := scroll.get_global_rect()
+	for lineage in _wrappers:
+		var wrapper: Control = _wrappers[lineage]
+		if not wrapper.visible or not viewport_rect.intersects(wrapper.get_global_rect()):
+			continue
+		var offset := roundi(wrapper.global_position.y - viewport_rect.position.y)
+		if lineage == preferred:
+			return {"lineage": lineage, "offset": offset}
+		if best.is_empty() or absi(offset) < absi(best.offset):
+			best = {"lineage": lineage, "offset": offset}
+	return best
+
+
+func restore_anchor(scroll: ScrollContainer, state: Dictionary) -> void:
+	var wrapper: Control = _wrappers.get(state.get("lineage", ""))
+	if wrapper != null and wrapper.visible:
+		scroll.scroll_vertical += roundi(wrapper.global_position.y - scroll.global_position.y) - int(state.offset)
+	else:
+		scroll.scroll_vertical = int(state.scroll)
+
+
 func _populate_collection(monsters: Array = [], temporary := false) -> void:
 	if not temporary:
 		monsters = _displayed_monsters()
@@ -206,7 +231,7 @@ func _update_owned_style(wrapper: VBoxContainer, lineage_id: String, shown_monst
 	var entry := PlayerData.card_entry(lineage_id)
 	var unlocked := int(entry.get("unlocked_level", 0))
 	var shown_owned := unlocked >= MonsterLoader.monster_level(shown_monster_id)
-	card.modulate = Color.WHITE if shown_owned else Color(0.38, 0.38, 0.43, 0.72)
+	card.silhouette = not shown_owned
 
 
 ## Comparaison du tri choisi ; le nom départage les égalités.

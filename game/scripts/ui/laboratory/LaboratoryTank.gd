@@ -123,7 +123,7 @@ func set_installation(progress: float) -> void:
 	_hardware.queue_redraw()
 
 
-func show_card(monster: Dictionary, accent: Color) -> void:
+func show_card(monster: Dictionary, accent: Color, silhouette := false) -> void:
 	_animating = false
 	_elapsed = 0.0
 	_pressure = 0.0
@@ -138,6 +138,7 @@ func show_card(monster: Dictionary, accent: Color) -> void:
 	_card.visible = not monster.is_empty()
 	if _card.visible:
 		_card.setup(monster, MonsterCard.OWNER_NONE)
+		_card.silhouette = silhouette
 		_card.modulate = Color.WHITE
 		_card.scale = Vector2.ONE
 		_card.rotation = 0.0

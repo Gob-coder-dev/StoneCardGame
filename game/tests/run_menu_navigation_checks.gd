@@ -65,7 +65,72 @@ func _run() -> void:
 	await _cached_pages()
 	await _resize_and_exit()
 	await _reduced_motion()
+	await _collection_return()
+	await _campaign_deck_return()
 	await _finish()
+
+
+func _collection_return() -> void:
+	await _open(1)
+	var previous := _page
+	_page._select_sort(3)
+	_page._select_preview_level(2)
+	await _settled()
+	_page.scroll.scroll_vertical = 1950
+	await _settled()
+	var offset: int = _page.scroll.scroll_vertical
+	Routes.go(get_tree(), Routes.LABORATORY)
+	await _settled()
+	_page = get_tree().current_scene
+	_check(get_tree().get_meta("collection_view", {}).has("lineage"),
+		"la sortie du Bestiaire mémorise une lignée visible")
+	var original := PlayerData.player_name
+	PlayerData.set_player_name("Vue collection")
+	Routes.go(get_tree(), Routes.COLLECTION)
+	await _settled()
+	_page = get_tree().current_scene
+	_check(not is_instance_valid(previous) and _page._sort_mode == 3 and _page._preview_level == 2
+		and absi(_page.scroll.scroll_vertical - offset) <= 1,
+		"après reconstruction, le tri, la forme et la position du Bestiaire sont restaurés")
+	PlayerData.set_player_name(original)
+	Routes.go(get_tree(), Routes.MAIN_MENU)
+	await _settled()
+	_page = get_tree().current_scene
+	get_tree().remove_meta("collection_view")
+	await _open(1)
+	_check(_page._sort_mode == 3 and _page._preview_level == 1 and _page.scroll.scroll_vertical == 0,
+		"seul le tri est persistant hors de la session")
+	_page._select_sort(0)
+
+
+func _campaign_deck_return() -> void:
+	var store := preload("res://scripts/data/campaign/CampaignProgressStore.gd").new("user://test_deck_return.json")
+	var content := preload("res://scripts/data/campaign/CampaignContentLoader.gd").read()
+	var graph := CampaignGraph.build(content.definition)
+	var service := CampaignService.new(graph, CampaignProgress.new(), store, [])
+	CampaignContext.set_service_for_tests(service)
+	PlayerData.set_selected_deck(1)
+	CampaignContext.request_node("tuto_01")
+	Routes.go(get_tree(), Routes.CAMPAIGN_MAP)
+	await _settled()
+	_page = get_tree().current_scene
+	_check(_page.dialog.visible and _page.dialog.launch_button.text == "MODIFIER MON DECK",
+		"un deck incomplet renvoie au Bestiaire depuis un niveau disponible")
+	if _page.dialog._edit_deck:
+		_page.dialog.launch_button.pressed.emit()
+		await _settled()
+		_page = get_tree().current_scene
+		_check(_page.scene_file_path == Routes.COLLECTION and _page.get_node("Content/Header/ReturnToLevel").visible,
+			"le retour au niveau est proposé dans le Bestiaire")
+		_page._select_deck(0)
+		_page.notification(NOTIFICATION_WM_GO_BACK_REQUEST)
+		await _settled()
+		_page = get_tree().current_scene
+		_check(_page.scene_file_path == Routes.CAMPAIGN_MAP and _page.dialog.visible
+			and _page.dialog._node_id == "tuto_01" and _page.dialog.launch_button.text == "AFFRONTER"
+			and service.progress().attempts_for("tuto_01") == 0, "la fiche revient sans lancer de tentative")
+	CampaignContext.reset_for_tests()
+	DirAccess.remove_absolute("user://test_deck_return.json")
 
 
 func _reduced_motion() -> void:

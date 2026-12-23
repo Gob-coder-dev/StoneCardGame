@@ -500,7 +500,23 @@ func _test_deck_slots() -> void:
 	_check(page.status_label.visible and page.status_label.text.contains("échoué")
 		and PlayerData.get_selected_deck() == 0 and slots.get_child(0).button_pressed
 		and page._current_deck == ProfileFixture.DECK, "une erreur disque est visible et conserve le deck précédent dans l'interface")
+	var before_copy := PlayerData.get_profile().duplicate(true)
+	_expect_log("PlayerData: profil non enregistré")
+	page.copy_button.pressed.emit()
+	slots.get_child(2).pressed.emit()
+	page.confirm_popup.yes_btn.pressed.emit()
+	_check(PlayerData.get_profile() == before_copy and page.status_label.visible
+		and slots.get_child(0).button_pressed and page._deck_panel._current_deck == ProfileFixture.DECK,
+		"copie : un échec d'écriture restaure la destination et l'emplacement actif")
 	PlayerData._save_path = save_path
+	page._select_deck(2)
+	page.copy_button.pressed.emit()
+	slots.get_child(1).pressed.emit()
+	page.confirm_popup.yes_btn.pressed.emit()
+	_check(PlayerData.get_selected_deck() == 1 and PlayerData.get_active_deck() == ["jumeau_de_cuivre_n1"]
+		and PlayerData.get_deck("veskar", 2) == ["jumeau_de_cuivre_n1"]
+		and PlayerData.get_deck("enigma", 1) == ["porte_greffes_n1"],
+		"copie : un deck incomplet peut être dupliqué sans toucher aux autres dieux")
 	# Les tests suivants retrouvent le même profil de départ.
 	page._select_deck(1)
 	PlayerData.set_player_deck([])

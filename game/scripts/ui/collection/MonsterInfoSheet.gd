@@ -270,7 +270,8 @@ func _refresh_form(monster_id: String) -> void:
 		summary_label.text = "%s   %s   Niv. %d" % [UIFormat.rarity_label(monster.get("rarity", "")), family, level]
 		stats_label.text = stats_label.text.replace("•", "")
 		power_label.text = power_label.text.replace(" • ", "   ")
-	_card.modulate = Color.WHITE if owned else Color(0.38, 0.38, 0.43, 0.72)
+	_card.silhouette = not _temporary and not owned
+	_card.modulate = Color(0.38, 0.38, 0.43, 0.72) if _temporary and not owned else Color.WHITE
 
 
 func _set_action_state(title: String, disabled: bool, upgrading: bool,

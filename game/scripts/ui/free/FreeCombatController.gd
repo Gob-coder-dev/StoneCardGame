@@ -14,6 +14,7 @@ var _settings := {}
 var _leaving := false
 
 func _ready() -> void:
+	_setup_confirmation()
 	$Content/Header/Back.pressed.connect(_back)
 	if not Match.Challenges.available():
 		_page(MAIN, "Remporte le marathon du Pr. Stone pour débloquer le Combat libre.")
@@ -91,6 +92,13 @@ func _camp(parent: Control, side: String) -> void:
 		button(box, caption + "  ›", _sources.bind(side), false, 31)
 
 func _reset() -> void:
+	if not cfg.left_custom.is_empty() or not cfg.right_custom.is_empty():
+		_ask_confirmation("Réinitialiser le Combat libre et effacer les decks personnalisés des deux camps ?",
+			"RÉINITIALISER", _apply_reset)
+		return
+	_apply_reset()
+
+func _apply_reset() -> void:
 	duel.reset()
 	cfg = duel.options
 	_main()
@@ -116,6 +124,14 @@ func _gods(side: String) -> void:
 		god_card(list, god, 375, _choose_god.bind(side, god.id), cfg[side] == god.id)
 
 func _choose_god(side: String, id: String) -> void:
+	if cfg[side] != id and not cfg[side + "_custom"].is_empty():
+		var camp := "ton camp" if side == "left" else "l’adversaire"
+		_ask_confirmation("Changer de dieu effacera le deck personnalisé de %s." % camp,
+			"CHANGER", _apply_god.bind(side, id))
+		return
+	_apply_god(side, id)
+
+func _apply_god(side: String, id: String) -> void:
 	if cfg[side] != id:
 		cfg[side] = id
 		cfg[side + "_custom"] = []
@@ -241,7 +257,9 @@ func _go(path: String) -> void:
 		_error("Impossible d’ouvrir cet écran.")
 
 func _back() -> void:
-	if _picker != null:
+	if clear_dialog.is_open():
+		clear_dialog.dismiss()
+	elif _picker != null:
 		_picker.back()
 	elif title.text == MAIN:
 		_home()

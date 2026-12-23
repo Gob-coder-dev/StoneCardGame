@@ -38,7 +38,13 @@ const COL_NAME_TEXT := UITheme.COL_TEXT
 var _monster: Dictionary = {}
 var _owner: int = OWNER_NONE
 var _selected: bool = false
+var _hand_selected := false
 var _texture: Texture2D = null  ## illustration si disponible
+var silhouette := false:
+	set(value):
+		if silhouette != value:
+			silhouette = value
+			queue_redraw()
 var _asset_path := ""
 var _show_cost: bool = false
 var _battle_monster: BattleMonsterModel = null
@@ -86,6 +92,7 @@ func _init() -> void:
 
 
 func setup(monster: Dictionary, monster_owner: int = OWNER_NONE, battle_monster = null) -> void:
+	silhouette = false
 	_monster = monster
 	accessibility_name = str(monster.get("name", "Carte"))
 	_owner = monster_owner
@@ -303,10 +310,11 @@ func _marker_position_in(monster: BattleMonsterModel, side: String, index: int) 
 		_: return Vector2(frame.end.x + marker_margin * 0.3, frame.position.y + along)
 
 
-func set_selected(value: bool) -> void:
-	if value == _selected:
+func set_selected(value: bool, in_hand := false) -> void:
+	if value == _selected and _hand_selected == (value and in_hand):
 		return
 	_selected = value
+	_hand_selected = value and in_hand
 	queue_redraw()
 
 
@@ -392,6 +400,10 @@ func _on_texture_ready(path: String, loaded: Texture2D) -> void:
 
 ## ─── Entrée tactile / clic ────────────────────────────────────────────────────
 
+func cancel_tap() -> void:
+	_tap.reset()
+
+
 func _gui_input(event: InputEvent) -> void:
 	if has_focus() and event.is_action_pressed("ui_accept") and not _monster.is_empty():
 		accept_event()
@@ -405,6 +417,11 @@ func _gui_input(event: InputEvent) -> void:
 
 ## ─── Dessin ───────────────────────────────────────────────────────────────────
 
+## Le décalage est purement visuel. Le deuxième appui garde la même cible.
+func hand_lift() -> float:
+	return minf(minf(size.x, size.y) * 0.08, UITheme.GAP_MEDIUM * 0.75) if _hand_selected else 0.0
+
+
 func _draw() -> void:
 	if _monster.is_empty():
 		return
@@ -412,12 +429,19 @@ func _draw() -> void:
 	var square_side: float = layout["square"]
 	var frame_rect: Rect2 = layout["frame"]
 	var family_color := _family_color()
+	if _hand_selected:
+		draw_set_transform(Vector2(0, -hand_lift()))
+		var glow := square_side * 0.045
+		draw_rect(frame_rect.grow(glow * 0.5), Color("#ffe060", 0.16), false, glow * 2.0)
+		draw_rect(frame_rect.grow(glow * 0.3), Color("#ffe060", 0.32), false, glow)
 	_draw_combat_edges(frame_rect, square_side * _edge_margin_ratio * _marker_scale)
 	_draw_frame(frame_rect, square_side, family_color, layout["rarity_width"])
 	_draw_artwork(layout["art_rect"], square_side, family_color)
 	_draw_name_panel(layout["name_rect"])
 	_draw_card_overlays(frame_rect, square_side, float(layout["border_width"]))
-	if has_focus():
+	if _hand_selected:
+		draw_set_transform(Vector2.ZERO)
+	elif has_focus():
 		draw_rect(frame_rect.grow(-3), UITheme.COL_BG, false, 9.0)
 		draw_rect(frame_rect.grow(-3), UITheme.COL_TEXT, false, 5.0)
 
@@ -433,8 +457,9 @@ func _draw_frame(frame_rect: Rect2, square_side: float, family_color: Color, rar
 
 func _draw_artwork(art_rect: Rect2, square_side: float, family_color: Color) -> void:
 	if _texture != null:
-		draw_rect(art_rect, COL_ILLUSTRATION_BG, true)
-		draw_texture_rect(_texture, _illustration_rect(art_rect), false)
+		# Conserver l'alpha de l'illustration et les marqueurs au premier plan.
+		draw_rect(art_rect, COL_ILLUSTRATION_BG.lightened(0.35) if silhouette else COL_ILLUSTRATION_BG, true)
+		draw_texture_rect(_texture, _illustration_rect(art_rect), false, Color.BLACK if silhouette else Color.WHITE)
 	elif _monster.get("rarity") == "secret":
 		_draw_secret_seal(art_rect)
 	else:
@@ -482,7 +507,10 @@ func _draw_name_panel(name_rect: Rect2) -> void:
 
 
 func _draw_card_overlays(frame_rect: Rect2, square_side: float, border_width: float) -> void:
-	if _selected:
+	if _hand_selected:
+		draw_rect(frame_rect, COL_ILLUSTRATION_BG, false, border_width * 1.95)
+		draw_rect(frame_rect, Color("#ffe060"), false, maxf(3.0, border_width * 1.35))
+	elif _selected:
 		var selection_rect := frame_rect.grow(border_width * 0.48)
 		draw_rect(selection_rect, Color("#ffe060", 0.24), false, border_width * 1.65)
 		draw_rect(selection_rect, Color("#ffe060"), false, maxf(1.5, border_width * 0.62))

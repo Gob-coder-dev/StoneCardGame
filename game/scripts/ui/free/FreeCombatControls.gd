@@ -12,6 +12,23 @@ const INK := Color("#171220f5")
 @onready var title: Label = $Content/Header/Title
 
 @onready var pinned: VBoxContainer = $Content/Pinned
+@onready var clear_dialog: ConfirmPopup = preload("res://scenes/ui/ConfirmPopup.tscn").instantiate()
+var _pending_action: Callable
+
+func _setup_confirmation() -> void:
+	add_child(clear_dialog)
+	clear_dialog.confirmed.connect(_apply_confirmation)
+	clear_dialog.cancelled.connect(func(): _pending_action = Callable())
+
+func _ask_confirmation(prompt: String, verb: String, action: Callable) -> void:
+	_pending_action = action
+	clear_dialog.open(prompt, verb, null, "ANNULER")
+
+func _apply_confirmation() -> void:
+	var action := _pending_action
+	_pending_action = Callable()
+	if action.is_valid():
+		action.call()
 
 func _page(heading: String, hint := "") -> void:
 	clear_box(pinned)

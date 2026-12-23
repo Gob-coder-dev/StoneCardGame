@@ -77,7 +77,7 @@ func _ready() -> void:
 	Audio.set_button_silent(confirm_button)
 	confirm_button.pressed.connect(_confirm)
 	return_button.pressed.connect(_return_to_lab)
-	tank.show_card(_target if _before.is_empty() else _before, _accent)
+	tank.show_card(_target if _before.is_empty() else _before, _accent, _before.is_empty())
 	water.play()
 	if confirm_button.disabled:
 		return_button.grab_focus()

@@ -41,13 +41,11 @@ var _before_edit := []
 var _before_source := ""
 var _empty: Label
 @onready var sheet: MonsterInfoSheet = preload("res://scenes/ui/MonsterInfoSheet.tscn").instantiate()
-@onready var clear_dialog := preload("res://scenes/ui/ConfirmPopup.tscn").instantiate()
 
 func _ready() -> void:
 	$Content/Header/Back.pressed.connect(back)
 	add_child(sheet)
-	add_child(clear_dialog)
-	clear_dialog.confirmed.connect(_write.bind([]))
+	_setup_confirmation()
 	sheet.use_requested.connect(_equip)
 	_extra_actions = row(sheet.use_button.get_parent())
 	button(_extra_actions, "REMPLACER", _replace_from_deck)
@@ -171,6 +169,13 @@ func _copy() -> void:
 func _commit() -> void:
 	if source != "random" and not _valid():
 		return
+	if duel.options[side] != god and not duel.options[side + "_custom"].is_empty():
+		_ask_confirmation("Changer de dieu effacera le deck personnalisé de ce camp.",
+			"CHANGER", _apply_selection)
+		return
+	_apply_selection()
+
+func _apply_selection() -> void:
 	if duel.options[side] != god:
 		duel.options[side + "_custom"] = []
 	duel.options[side] = god
@@ -319,11 +324,11 @@ func _remove() -> void:
 
 func _ask_clear() -> void:
 	if not deck.is_empty():
-		clear_dialog.open("Vider ce deck temporaire ?", "VIDER", null, "ANNULER")
+		_ask_confirmation("Vider ce deck temporaire ?", "VIDER", _write.bind([]))
 
 func back() -> void:
 	if clear_dialog.is_open():
-		clear_dialog.close()
+		clear_dialog.dismiss()
 	elif sheet.visible:
 		if not sheet.close_power_help():
 			sheet.close_sheet()

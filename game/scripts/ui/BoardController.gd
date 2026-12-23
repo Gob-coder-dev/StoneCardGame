@@ -187,6 +187,7 @@ func _return_to_pvp_lobby() -> void:
 
 func _connect_signals() -> void:
 	board_view.cell_pressed.connect(_on_cell_pressed)
+	board_view.cell_held.connect(_on_cell_held)
 	hand_view.card_selected.connect(_on_card_selected)
 	hand_view.card_keyboard_selected.connect(_on_card_keyboard_selected)
 	turn_manager.turn_started.connect(_on_turn_started)
@@ -215,11 +216,13 @@ func _connect_signals() -> void:
 	_card_inspector.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_card_inspector.setup(_can_inspect_card)
 	_card_inspector.opened.connect(_card_drag.cancel)
+	_card_inspector.opened.connect(board_view.cancel_placement_tap)
 	board_view.card_press_started.connect(_card_inspector.begin)
 	board_view.card_inspected.connect(_card_inspector.inspect)
 
 
 func _open_god_help(god_id: String, anchor: Button) -> void:
+	board_view.cancel_placement_tap()
 	_card_inspector.close()
 	_card_drag.cancel()
 	_power_help.open_for_god(god_id, anchor)
@@ -227,8 +230,13 @@ func _open_god_help(god_id: String, anchor: Button) -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST and is_node_ready():
-		if not _card_inspector.close():
-			_power_help.close()
+		board_view.cancel_placement_tap()
+		if _card_inspector.back() or _power_help.close():
+			return
+		if _card_drag != null:
+			_card_drag.cancel()
+		if _human_can_play() and _selected_monster_id != "" and not StoryService.is_tutorial_running():
+			_clear_selection()
 
 
 ## ─── Gestes du joueur ─────────────────────────────────────────────────────────
@@ -237,6 +245,11 @@ func _on_card_selected(monster_id: String) -> void:
 	if _driver == null or not _driver.can_submit():
 		return
 	if not StoryService.selection_allowed({"monster_id": monster_id}):
+		return
+	board_view.cancel_placement_tap()
+	if _selected_monster_id == monster_id and not StoryService.is_tutorial_running():
+		_clear_selection()
+		Audio.play_sfx(AudioCatalog.SFX_BUTTON)
 		return
 	_selected_monster_id = monster_id
 	board_view.set_miasma_preview(_miasma_axis(monster_id),
@@ -247,11 +260,29 @@ func _on_card_selected(monster_id: String) -> void:
 	StoryService.notify_event("card_selected", {"monster_id": monster_id})
 
 
+func _clear_selection() -> void:
+	_selected_monster_id = ""
+	board_view.set_miasma_preview("")
+	hand_view.clear_selection()
+	hud.clear_move_feedback()
+
+
 func _on_cell_pressed(row: int, col: int) -> void:
+	if _selected_monster_id.is_empty() or _card_drag.is_dragging():
+		return
 	if _try_place(_selected_monster_id, row, col, true):
-		_selected_monster_id = ""
-		board_view.set_miasma_preview("")
-		hand_view.clear_selection()
+		_clear_selection()
+
+
+func _on_cell_held(cell: Vector2i, pointer: int, canvas_position: Vector2) -> void:
+	if _selected_monster_id.is_empty() or _card_drag.is_dragging() or StoryService.is_tutorial_running() \
+			or not _can_drop(_selected_monster_id, cell.x, cell.y):
+		return
+	var source := hand_view.card_for_monster(_selected_monster_id)
+	if source == null:
+		return
+	board_view.cancel_placement_tap()
+	_card_drag.begin(_selected_monster_id, source, pointer, canvas_position, true)
 
 
 func _on_card_keyboard_selected(monster_id: String) -> void:
@@ -269,12 +300,11 @@ func _on_card_keyboard_selected(monster_id: String) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not _human_can_play() or not board_view.is_built():
 		return
-	if event.is_action_pressed("ui_cancel") and _selected_monster_id != "":
+	if event.is_action_pressed("ui_cancel") and _selected_monster_id != "" and not StoryService.is_tutorial_running():
 		var card := hand_view.card_for_monster(_selected_monster_id)
-		_selected_monster_id = ""
-		board_view.set_miasma_preview("")
-		hand_view.clear_selection()
-		hud.clear_move_feedback()
+		board_view.cancel_placement_tap()
+		_card_drag.cancel()
+		_clear_selection()
 		if FocusScope.can_focus(card):
 			card.grab_focus()
 		get_viewport().set_input_as_handled()
@@ -307,6 +337,7 @@ func _can_inspect_card() -> bool:
 
 ## Le glissement n'est suivi que lorsque le joueur peut réellement jouer.
 func _on_card_press_started(monster_id: String, card: MonsterCard, pointer: int, canvas_position: Vector2) -> void:
+	board_view.cancel_placement_tap()
 	_card_inspector.begin(card, pointer, canvas_position)
 	if _human_can_play():
 		_keyboard_play = false
@@ -315,6 +346,7 @@ func _on_card_press_started(monster_id: String, card: MonsterCard, pointer: int,
 
 ## Une carte glissée n'est pas sélectionnée : une sélection précédente est retirée.
 func _on_card_drag_started(monster_id: String) -> void:
+	board_view.cancel_placement_tap()
 	_selected_monster_id = ""
 	board_view.set_miasma_preview(_miasma_axis(monster_id))
 	hand_view.clear_selection()
@@ -322,7 +354,8 @@ func _on_card_drag_started(monster_id: String) -> void:
 
 
 func _on_card_dropped(monster_id: String, row: int, col: int) -> void:
-	_try_place(monster_id, row, col, false)
+	if _try_place(monster_id, row, col, false) and _selected_monster_id == monster_id:
+		_clear_selection()
 
 
 func _try_place(monster_id: String, row: int, col: int, notify_press: bool) -> bool:

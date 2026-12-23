@@ -10,10 +10,12 @@ extends Control
 
 ## Émis quand le joueur touche une case jouable.
 signal cell_pressed(row: int, col: int)
+signal cell_held(cell: Vector2i, pointer: int, canvas_position: Vector2)
 signal card_press_started(card: MonsterCard, pointer: int, canvas_position: Vector2)
 signal card_inspected(card: MonsterCard)
 
 const Gesture := preload("res://scripts/ui/input/DragGesture.gd")
+const PLACEMENT_HOLD_SECONDS := 0.08
 const GAP: float = 16.0
 const SwarmLinks := preload("res://scripts/ui/combat/SwarmLinkLayer.gd")
 const AnimationController := preload("res://scripts/ui/combat/BoardAnimationController.gd")
@@ -29,6 +31,10 @@ var _cards: Array = []        ## MonsterCard par case (ou null)
 var _swarm_link_layer: Control = null
 var _built: bool = false
 var _input_enabled := true
+var _placement := Gesture.new()
+var _pressed_cell := NO_CELL
+var _pressed_pointer := Gesture.NO_POINTER
+var _hold_elapsed := 0.0
 ## Portée d'une case pour une carte glissée, en écarts entre deux cases.
 ## Au-delà de la moitié de la diagonale (0,71), tout le plateau est couvert.
 const DROP_RADIUS: float = 0.75
@@ -188,6 +194,31 @@ func _draw_slot_focus(slot: Panel) -> void:
 		slot.draw_style_box(_focus_style, Rect2(Vector2.ZERO, slot.size))
 
 
+func _ready() -> void:
+	set_process(false)
+	set_process_input(false)
+
+
+func _process(delta: float) -> void:
+	_hold_elapsed += delta
+	if _hold_elapsed >= PLACEMENT_HOLD_SECONDS:
+		set_process(false)
+		cell_held.emit(_pressed_cell, _pressed_pointer, _placement.position)
+
+
+## Suivre le pointeur dès l'appui, même lorsqu'il quitte la case de départ.
+## Le délai déclenche seulement l'apparition de la carte sous le pointeur.
+func _input(event: InputEvent) -> void:
+	var result := _placement.update(event)
+	if result == Gesture.Result.CANCELED:
+		cancel_placement_tap()
+	elif result == Gesture.Result.RELEASED:
+		var cell := cell_at_pointer(_placement.position)
+		cancel_placement_tap()
+		if _input_enabled and cell != NO_CELL and card_at(cell.x, cell.y) == null:
+			cell_pressed.emit(cell.x, cell.y)
+
+
 func _on_slot_input(event: InputEvent, row: int, col: int) -> void:
 	var slot := slot_at(row, col)
 	var card := card_at(row, col)
@@ -199,12 +230,33 @@ func _on_slot_input(event: InputEvent, row: int, col: int) -> void:
 			cell_pressed.emit(row, col)
 		return
 	var pointer := Gesture.pressed_pointer(event)
-	if pointer == Gesture.NO_POINTER:
-		return
-	if card != null:
-		card_press_started.emit(card, pointer, slot.get_global_transform_with_canvas() * event.position)
-	elif _input_enabled:
-		cell_pressed.emit(row, col)
+	if pointer != Gesture.NO_POINTER:
+		if _pressed_cell != NO_CELL:
+			cancel_placement_tap()
+			return
+		if card != null:
+			card_press_started.emit(card, pointer, slot.get_global_transform_with_canvas() * event.position)
+			return
+		if _input_enabled:
+			_pressed_cell = Vector2i(row, col)
+			_pressed_pointer = pointer
+			_placement.begin(pointer, slot.get_global_transform_with_canvas() * event.position, true)
+			_hold_elapsed = 0.0
+			set_process_input(true)
+			set_process(true)
+
+
+func cancel_placement_tap() -> void:
+	set_process(false)
+	set_process_input(false)
+	_placement.cancel()
+	_pressed_cell = NO_CELL
+	_pressed_pointer = Gesture.NO_POINTER
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+		cancel_placement_tap()
 
 
 ## Synchronise l'affichage avec l'état logique.
@@ -336,6 +388,17 @@ func _display_owner(monster_owner: int) -> int:
 
 ## ─── Glisser une carte vers le plateau ──────────────────────────────────────
 
+## Lors d'un maintien sur le terrain, la case sous le doigt reste la référence
+## même si l'illustration est légèrement relevée pour rester lisible.
+func cell_at_pointer(canvas_point: Vector2) -> Vector2i:
+	var local := get_global_transform_with_canvas().affine_inverse() * canvas_point
+	for row in range(_board_size):
+		for col in range(_board_size):
+			if slot_at(row, col).get_rect().has_point(local):
+				return Vector2i(row, col)
+	return NO_CELL
+
+
 ## Case acceptée la plus proche d'un point du canevas, ou (-1, -1). Une case est
 ## retenue jusqu'à DROP_RADIUS fois l'écart entre deux cases de son centre :
 ## le plateau entier est couvert et la carte peut être lâchée entre deux cases.
@@ -398,6 +461,8 @@ func swarm_link_count() -> int:
 	return _swarm_link_layer.link_count() if is_instance_valid(_swarm_link_layer) else 0
 
 func set_input_enabled(enabled: bool) -> void:
+	if not enabled:
+		cancel_placement_tap()
 	_input_enabled = enabled
 	for index in range(_slots.size()):
 		var slot: Panel = _slots[index]

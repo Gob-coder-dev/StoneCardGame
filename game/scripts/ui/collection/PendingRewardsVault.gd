@@ -2,8 +2,9 @@
 class_name PendingRewardsVault
 extends Control
 
-signal laboratory_requested
+signal laboratory_requested(family: String)
 
+const TouchButton := preload("res://scripts/ui/input/TouchButton.gd")
 const Presenter := preload("res://scripts/ui/collection/PendingRewardsPresenter.gd")
 const CardLayout := preload("res://scripts/ui/collection/CardGridLayout.gd")
 
@@ -15,7 +16,7 @@ const CardLayout := preload("res://scripts/ui/collection/CardGridLayout.gd")
 
 func _ready() -> void:
 	close_button.pressed.connect(close)
-	laboratory_button.pressed.connect(laboratory_requested.emit)
+	laboratory_button.pressed.connect(laboratory_requested.emit.bind(""))
 	visibility_changed.connect(_on_visibility_changed)
 	visible = false
 
@@ -52,9 +53,16 @@ func _make_god_section(group: Dictionary) -> PanelContainer:
 	var content := VBoxContainer.new()
 	content.add_theme_constant_override("separation", 18)
 	panel.add_child(content)
+	var shortcut := TouchButton.new()
+	shortcut.custom_minimum_size.y = 96
+	shortcut.flat = true
+	shortcut.pressed.connect(laboratory_requested.emit.bind(str(god.id)))
+	content.add_child(shortcut)
 	var header := HBoxContainer.new()
+	header.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	header.add_theme_constant_override("separation", 18)
-	content.add_child(header)
+	shortcut.add_child(header)
+	header.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var portrait := GodPortrait.new()
 	portrait.custom_minimum_size = Vector2(96, 96)
 	portrait.setup(god)
@@ -62,6 +70,7 @@ func _make_god_section(group: Dictionary) -> PanelContainer:
 	var title := Label.new()
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title.text = "DÉBLOQUER %s" % str(god.get("name", "")).to_upper()
+	shortcut.accessibility_name = title.text + " au Laboratoire"
 	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size", 34)
 	title.add_theme_color_override("font_color", color.lightened(0.22))

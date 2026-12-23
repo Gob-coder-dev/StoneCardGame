@@ -37,6 +37,7 @@ func _ready() -> void:
 	back_button.pressed.connect(_go_back)
 	map_view.node_activated.connect(_on_node_activated)
 	dialog.launch_requested.connect(_on_launch_requested)
+	dialog.edit_deck_requested.connect(_edit_deck)
 	dialog.replay_requested.connect(_on_replay_requested)
 	dialog.closed.connect(_on_dialog_closed)
 	map_view.streaming_changed.connect(_on_streaming_changed)
@@ -190,11 +191,24 @@ func _on_node_activated(node_id: String) -> void:
 			return
 		CampaignContext.focus_node_id = node_id
 		map_view.set_selected(node_id)
-	dialog.open(EncounterPresenter.summary(node, PlayerData.player_god_id),
-		state, map_view.node_control(node_id))
+	var summary := EncounterPresenter.summary(node, PlayerData.player_god_id)
+	if playable and not StoryService.is_tutorial_running():
+		if summary.launch_problem.is_empty():
+			summary.launch_problem = CampaignContext.deck_problem(node, PlayerData.get_active_deck())
+		summary.can_edit_deck = not summary.launch_problem.is_empty()
+	dialog.open(summary, state, map_view.node_control(node_id))
 	if playable:
 		_register_story_anchors()
 		StoryService.notify_event("campaign_node_opened", {"node_id": node_id})
+
+
+func _edit_deck(node_id: String) -> void:
+	if _launch_in_progress or _replay_in_progress or not _service.is_available(node_id):
+		return
+	_save_position_now()
+	get_tree().set_meta("deck_return_node", node_id)
+	if Routes.go(get_tree(), Routes.COLLECTION) != OK:
+		get_tree().remove_meta("deck_return_node")
 
 
 func _on_launch_requested(node_id: String) -> void:

@@ -1,6 +1,8 @@
 ## Affiche seulement les emplacements du deck et relaie les appuis.
 extends RefCounted
 signal card_requested(monster_id: String, wrapper: VBoxContainer, source: int)
+signal empty_slot_requested
+const TouchButton := preload("res://scripts/ui/input/TouchButton.gd")
 const Layout := preload("res://scripts/ui/collection/CardGridLayout.gd")
 var deck_rows: VBoxContainer
 var _current_deck: Array = []
@@ -39,7 +41,15 @@ func _make_deck_slot(index: int, expand: bool) -> Control:
 		card.card_pressed.connect(card_requested.emit.bind(wrapper, CardActionDrawer.Source.DECK))
 		wrapper.add_child(card)
 		return wrapper
-	wrapper.add_child(Layout.make_empty_deck_slot("?" if mystery else "+"))
+	var empty := Layout.make_empty_deck_slot("?" if mystery else "+")
+	wrapper.add_child(empty)
+	if not mystery and empty_slot_requested.has_connections():
+		var shortcut := TouchButton.new()
+		shortcut.flat = true
+		shortcut.accessibility_name = "Voir les cartes de la collection"
+		shortcut.pressed.connect(empty_slot_requested.emit)
+		empty.add_child(shortcut)
+		shortcut.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	return wrapper
 
 

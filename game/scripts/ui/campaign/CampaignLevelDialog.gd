@@ -11,6 +11,7 @@ class_name CampaignLevelDialog
 extends Control
 
 signal launch_requested(node_id: String)
+signal edit_deck_requested(node_id: String)
 signal replay_requested(sequence_ids: Array[String])
 signal closed
 
@@ -72,6 +73,7 @@ const GodIdentityModel := preload("res://scripts/data/GodIdentity.gd")
 @onready var launch_button: Button = $Panel/Margin/Content/LaunchButton
 
 var _node_id: String = ""
+var _edit_deck := false
 var _state: int = 0
 var _replay_sequence_ids: Array[String] = []
 var _pips: Array[PanelContainer] = []
@@ -147,7 +149,8 @@ func open(summary: Dictionary, state: int, opener: Control = null) -> void:
 	_refresh_replay()
 	var locked := state == CampaignUnlockRules.State.LOCKED
 	var problem := "" if locked else str(summary.get("launch_problem", ""))
-	launch_button.disabled = locked or not problem.is_empty()
+	_edit_deck = not locked and not problem.is_empty() and bool(summary.get("can_edit_deck", false))
+	launch_button.disabled = locked or (not problem.is_empty() and not _edit_deck)
 	match state:
 		CampaignUnlockRules.State.LOCKED:
 			launch_button.text = "NIVEAU VERROUILLÉ"
@@ -155,6 +158,8 @@ func open(summary: Dictionary, state: int, opener: Control = null) -> void:
 			launch_button.text = "REJOUER"
 		_:
 			launch_button.text = "AFFRONTER"
+	if _edit_deck:
+		launch_button.text = "MODIFIER MON DECK"
 	show_error(problem)
 	visible = true
 	if launch_button.disabled:
@@ -326,7 +331,10 @@ func show_error(message: String) -> void:
 func _on_launch() -> void:
 	if launch_button.disabled or _node_id == "":
 		return
-	launch_requested.emit(_node_id)
+	if _edit_deck:
+		edit_deck_requested.emit(_node_id)
+	else:
+		launch_requested.emit(_node_id)
 
 
 static func _type_color(node_type: String) -> Color:
