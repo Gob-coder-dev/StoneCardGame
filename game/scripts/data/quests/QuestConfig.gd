@@ -73,7 +73,7 @@ static func _index_definitions() -> void:
 
 
 static func problems(config: Dictionary = {}) -> Array[String]:
-	var value := get_config() if config.is_empty() else config
+	var value := get_config() if config.is_empty() else expand_groups(config)
 	var result: Array[String] = []
 	var daily_entries: Variant = value.get("daily", [])
 	var unique_entries: Variant = value.get("unique", [])
@@ -102,6 +102,10 @@ static func problems(config: Dictionary = {}) -> Array[String]:
 				result.append("Identifiant de quête en double : %s." % quest_id)
 			seen[quest_id] = true
 			var metric := str(quest.get("metric", ""))
+			var group := str(quest.get("god_group", DivineCatalog.ALL))
+			if quest.has("god_group") and (metric not in ["gods_unlocked", "family_sets"] \
+					or DivineCatalog.ids(group).is_empty()):
+				result.append("Groupe de dieux invalide pour '%s'." % quest_id)
 			var required_gate := str(quest.get("required_gate", ""))
 			if required_gate != "" and not gate_ids.has(required_gate):
 				result.append("Jalon inconnu pour '%s' : %s." % [quest_id, required_gate])
@@ -126,6 +130,8 @@ static func problems(config: Dictionary = {}) -> Array[String]:
 					result.append("Palier invalide pour '%s'." % quest_id)
 					continue
 				var tier: Dictionary = raw_tier
+				if tier.has("souls_per_god"):
+					result.append("Récompense par dieu ambiguë ou non prise en charge pour '%s'." % quest_id)
 				var threshold := int(tier.get("threshold", 0))
 				if threshold <= previous:
 					result.append("Paliers non croissants pour '%s'." % quest_id)
@@ -160,7 +166,7 @@ static func problems(config: Dictionary = {}) -> Array[String]:
 					result.append("Récompense d’âmes invalide pour '%s'." % quest_id)
 				else:
 					if metric == "family_sets" and (souls.has("neutral") or not reward_cards.is_empty() \
-							or souls.size() != MonsterLoader.get_all_gods().size()):
+							or not _matches_group(souls, group)):
 						result.append("Un lot d’âmes par dieu attendu pour '%s'." % quest_id)
 					for family in souls:
 						if not PlayerInventory.family_ids().has(family) or int(souls[family]) <= 0:
@@ -180,4 +186,52 @@ static func _read() -> Dictionary:
 	if not parsed is Dictionary:
 		push_error("QuestConfig: JSON invalide.")
 		return {}
-	return parsed
+	return expand_groups(parsed)
+
+
+static func _matches_group(souls: Dictionary, group: String) -> bool:
+	var ids := DivineCatalog.ids(group)
+	return souls.size() == ids.size() and souls.has_all(ids)
+
+
+## Résolution avant indexation : l'affichage, les reçus et la validation lisent
+## exactement les mêmes paliers. Les quêtes à récompenses explicites restent valides.
+static func expand_groups(source: Dictionary) -> Dictionary:
+	var config := source.duplicate(true)
+	var quests: Variant = config.get("unique")
+	if not quests is Array:
+		return config
+	for quest in quests:
+		if not quest is Dictionary or not quest.get("tiers") is Array \
+				or quest.get("metric") not in ["gods_unlocked", "family_sets"]:
+			continue
+		var ids := DivineCatalog.ids(str(quest.get("god_group", DivineCatalog.ALL)))
+		for tier in quest["tiers"]:
+			if not tier is Dictionary:
+				continue
+			var target := str(tier.get("threshold", ""))
+			if quest["metric"] == "gods_unlocked" and target == "group_size":
+				tier["threshold"] = ids.size()
+			if quest["metric"] == "family_sets" and target == "family_size":
+				var goals := _family_sizes(ids)
+				quest["family_goals"] = goals
+				# Le minimum sert aussi à rejeter un groupe contenant une famille vide.
+				tier["threshold"] = 0 if goals.is_empty() else goals.values().min()
+			if tier.has("souls_per_god") and not tier.has("souls_by_family"):
+				var souls := {}
+				for id in ids:
+					souls[id] = tier["souls_per_god"]
+				tier["souls_by_family"] = souls
+				tier.erase("souls_per_god")
+	return config
+
+
+static func _family_sizes(ids: Array) -> Dictionary:
+	var sizes := {}
+	for id in ids:
+		sizes[id] = 0
+	for lineage in MonsterLoader.lineage_ids():
+		var id := PlayerInventory.affinity_of(lineage)
+		if sizes.has(id):
+			sizes[id] += 1
+	return sizes

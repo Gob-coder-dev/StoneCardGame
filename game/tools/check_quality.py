@@ -124,8 +124,8 @@ def check_export(binary: str, output: Path, timeout: int) -> bool:
     if not succeeded(result) or not zipfile.is_zipfile(archive):
         print(f"FAIL export: see {output / 'export.log'}", flush=True)
         return False
-    gods = json.loads((PROJECT / "data/gods.json").read_text(encoding="utf-8"))["gods"]
-    policies = [f"data/bosses/{god['id']}.sspolicy" for god in gods]
+    gods = json.loads((PROJECT / "data/divine_catalog.json").read_text(encoding="utf-8"))["pantheon"]
+    policies = [f"data/bosses/{god}.sspolicy" for god in gods]
     with zipfile.ZipFile(archive) as package:
         names = package.namelist()
         excluded = ("tests/", "tools/", "data/audio/sources/", "data/campaign/authoring/",
@@ -138,6 +138,9 @@ def check_export(binary: str, output: Path, timeout: int) -> bool:
         bad_policies = [name for name in policies if name not in names
                         or not (PROJECT / name).is_file()
                         or package.read(name) != (PROJECT / name).read_bytes()]
+        catalog = "data/divine_catalog.json"
+        if catalog not in names or package.read(catalog) != (PROJECT / catalog).read_bytes():
+            invalid.append(catalog)
         clean = not unwanted and not invalid and not bad_policies and "project.binary" in names
     print(f"{'PASS' if clean else 'FAIL'} export: {archive.stat().st_size / 1024**2:.2f} MiB, "
           f"{len(unwanted)} excluded files found, {len(invalid)} invalid identities, "

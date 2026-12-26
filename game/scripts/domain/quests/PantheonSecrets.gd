@@ -8,7 +8,7 @@ const IDS := [FIRST, SECOND]
 
 
 static func unlocked(progress: Dictionary, owned: int) -> int:
-	var count := MonsterLoader.get_all_gods().size()
+	var count := DivineCatalog.ids(DivineCatalog.PANTHEON).size()
 	if count == 0 or progress.size() < count:
 		return 0
 	# Même à 36/36, la deuxième quête attend la première récolte.
@@ -24,7 +24,7 @@ static func pending(progress: Dictionary, owned: int) -> int:
 
 static func entries(progress: Dictionary, owned: int) -> Array:
 	var result := []
-	var count := MonsterLoader.get_all_gods().size()
+	var count := DivineCatalog.ids(DivineCatalog.PANTHEON).size()
 	var visible_level := maxi(owned, unlocked(progress, owned))
 	for level in range(1, visible_level + 1):
 		var first := level == 1

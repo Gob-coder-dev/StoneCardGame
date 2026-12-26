@@ -189,7 +189,7 @@ func _on_round_ready(config: Dictionary) -> void:
 		PvpMatchContext.lobby_local_profile(), PvpMatchContext.lobby_remote_profile(), true,
 		_flow.rules())
 	_disconnect_flow()
-	Routes.go_with_override(get_tree(), scene_changer, Routes.PRE_BATTLE)
+	Routes.go_with_override(get_tree(), scene_changer, ScreenId.PRE_BATTLE)
 
 
 func _on_series_finished(state: Dictionary) -> void:
@@ -243,7 +243,7 @@ func _leave_session() -> void:
 		"rules": rules,
 	})
 	LanSession.enter_lobby()
-	Routes.go_with_override(get_tree(), scene_changer, Routes.PVP_LOBBY)
+	Routes.go_with_override(get_tree(), scene_changer, ScreenId.PVP_LOBBY)
 
 
 func _remote_peer() -> int:

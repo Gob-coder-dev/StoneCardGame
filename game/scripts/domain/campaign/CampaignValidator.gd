@@ -100,7 +100,7 @@ static func _node_problems(raw_nodes: Array, map_size: Vector2,
 			result.append("mini-boss '%s' sans mini_boss_kind valide." % node_id)
 		if node.type != NodeModel.TYPE_MINI_BOSS and node.mini_boss_kind != "":
 			result.append("mini_boss_kind interdit sur '%s'." % node_id)
-		if node.theme_god_id != "" and MonsterLoader.get_god(node.theme_god_id).is_empty():
+		if node.theme_god_id != "" and node.theme_god_id not in DivineCatalog.ids(DivineCatalog.CAMPAIGN):
 			result.append("dieu de thème inconnu '%s' sur '%s'." % [node.theme_god_id, node_id])
 		_encounter_problems(node, result)
 
@@ -293,7 +293,7 @@ static func _encounter_problems(node: CampaignNode, result: Array[String]) -> vo
 		if god_id == "":
 			if deck_policy != NodeModel.DECK_FIXED:
 				result.append("dieu vide sur '%s' : un deck fixe neutre est requis." % node.id)
-		elif MonsterLoader.get_god(god_id).is_empty():
+		elif god_id not in DivineCatalog.ids(DivineCatalog.CAMPAIGN):
 			result.append("dieu inconnu '%s' sur '%s'." % [god_id, node.id])
 
 	if node.is_marathon():
@@ -327,7 +327,7 @@ static func _generator_problems(node: CampaignNode, result: Array[String]) -> vo
 	if generator_god_id != "":
 		if not [GameModeRulesModel.MODE_RANDOM, GameModeRulesModel.MODE_MIRROR].has(mode):
 			result.append("générateur contraint hors Aléatoire/Miroir sur '%s'." % node.id)
-		elif MonsterLoader.get_god(generator_god_id).is_empty():
+		elif generator_god_id not in DivineCatalog.ids(DivineCatalog.CAMPAIGN):
 			result.append("dieu de génération inconnu '%s' sur '%s'." % [
 				generator_god_id, node.id])
 	if generator_min > 0 and generator_god_id == "":
@@ -456,7 +456,7 @@ static func _marathon_problems(node: CampaignNode, result: Array[String]) -> voi
 			or node.opponent_god_policy() != NodeModel.GOD_FIXED \
 			or node.opponent_deck_policy() != NodeModel.DECK_FIXED or node.fixed_god_id() != "":
 		result.append("Marathon '%s' : la première manche doit opposer le joueur à Pr. Stone." % node.id)
-	var gods := MonsterLoader.get_all_gods()
+	var gods := DivineCatalog.ids(DivineCatalog.ORIGINAL)
 	var rounds := node.marathon_rounds()
 	if rounds.size() != gods.size():
 		result.append("Marathon '%s' : une manche par dieu est requise." % node.id)
@@ -466,16 +466,16 @@ static func _marathon_problems(node: CampaignNode, result: Array[String]) -> voi
 			result.append("Marathon '%s' : manche mal définie." % node.id)
 			continue
 		var god_id := str(raw.get("god_id", ""))
-		if MonsterLoader.get_god(god_id).is_empty() or seen.has(god_id):
+		if not gods.has(god_id) or seen.has(god_id):
 			result.append("Marathon '%s' : dieu inconnu ou répété '%s'." % [node.id, god_id])
 			continue
 		seen[god_id] = true
 		_deck_problems(node, raw["deck"], god_id, MIN_GOD_CARDS, "deck du marathon", result)
 	var stone_deck := node.fixed_deck()
-	for god in gods:
-		if DeckRulesModel.affinity_count(MonsterLoader, stone_deck, str(god["id"])) != 1:
+	for id in gods:
+		if DeckRulesModel.affinity_count(MonsterLoader, stone_deck, id) != 1:
 			result.append("Marathon '%s' : le deck de Stone doit avoir une carte de '%s'." % [
-				node.id, god["id"]])
+				node.id, id])
 	if DeckRulesModel.affinity_count(MonsterLoader, stone_deck, "neutral") != 2:
 		result.append("Marathon '%s' : le deck de Stone doit avoir deux cartes neutres." % node.id)
 

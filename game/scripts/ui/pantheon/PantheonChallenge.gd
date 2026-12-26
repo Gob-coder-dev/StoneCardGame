@@ -102,7 +102,7 @@ func _inspect(_id: String, card: MonsterCard) -> void:
 func _show_reward(winners: Array) -> void:
 	Layout.clear_children(badge)
 	var player := PlayerData.player_god_id
-	_complete = winners.size() == MonsterLoader.get_all_gods().size()
+	_complete = winners.size() == DivineCatalog.ids(DivineCatalog.PANTHEON).size()
 	badge.queue_redraw()
 	reward.visible = _complete or player != ""
 	if _complete:

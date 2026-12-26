@@ -5,12 +5,12 @@ extends Node
 const Routes := preload("res://scripts/ui/GameRoutes.gd")
 const Gesture := preload("res://scripts/ui/input/MenuSwipe.gd")
 const PageCache := preload("res://scripts/ui/MenuPageCache.gd")
-const PAGES := Routes.MAIN_MENUS
 const COMMIT_DISTANCE := 0.20
 const SETTLE_SECONDS := 0.18
 const MIN_SETTLE_SECONDS := 0.06
 const TAP_TRAVEL := 0.20
 
+var _paths := Routes.menu_paths()
 var _gesture := Gesture.new()
 var _current: Control
 var _incoming: Control
@@ -46,12 +46,12 @@ func _ready() -> void:
 ## Renvoie true lorsque ce coordinateur prend en charge la navigation.
 func navigate_to(path: String) -> bool:
 	var scene := get_tree().current_scene
-	if not scene is Control or not PAGES.has(scene.scene_file_path) or not PAGES.has(path):
+	if not scene is Control or not _paths.has(scene.scene_file_path) or not _paths.has(path):
 		return false
 	if _current != null or scene.scene_file_path == path:
 		return true
 	_prepare(scene)
-	_target = PAGES.find(path)
+	_target = _paths.find(path)
 	_direction = 1 if _target < _origin_index else -1
 	if not _load_neighbor():
 		_clear()
@@ -87,7 +87,7 @@ func _input(event: InputEvent) -> void:
 			_prepare(get_tree().current_scene)
 			_direction = 1 if _gesture.distance > 0.0 else -1
 			_target = _origin_index - _direction
-			if _target >= 0 and _target < PAGES.size():
+			if _target >= 0 and _target < _paths.size():
 				if not _load_neighbor():
 					cancel()
 					return
@@ -105,7 +105,7 @@ func _input(event: InputEvent) -> void:
 
 func _can_begin(point: Vector2) -> bool:
 	var scene := get_tree().current_scene
-	if not scene is Control or not PAGES.has(scene.scene_file_path):
+	if not scene is Control or not _paths.has(scene.scene_file_path):
 		return false
 	if StoryService.is_playing() or StoryService.is_tutorial_running():
 		return false
@@ -117,7 +117,7 @@ func _can_begin(point: Vector2) -> bool:
 
 func _prepare(scene: Control) -> void:
 	_current = scene
-	_origin_index = PAGES.find(scene.scene_file_path)
+	_origin_index = _paths.find(scene.scene_file_path)
 	_nav = scene.get_node("BottomNav")
 	_nav_x = _nav.position.x
 	_nav_z = _nav.z_index
@@ -126,7 +126,7 @@ func _prepare(scene: Control) -> void:
 
 
 func _load_neighbor() -> bool:
-	_incoming = _cache.take(PAGES[_target])
+	_incoming = _cache.take(_paths[_target])
 	if _incoming == null:
 		return false
 	_incoming.position.x = -_direction * _current.size.x

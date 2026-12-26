@@ -1,4 +1,7 @@
+## Composants communs des deux écrans mobiles de combat libre.
 extends Control
+
+const Choices := preload("res://scripts/ui/presentation/GodChoices.gd")
 
 const Touch := preload("res://scripts/ui/input/TouchButton.gd")
 const GOLD := Color("#ffc474")

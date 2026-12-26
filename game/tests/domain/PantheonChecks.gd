@@ -34,7 +34,7 @@ func _test_profile() -> void:
 	var migrated := Codec.decode(raw)
 	_check(Codec.is_complete(raw) and migrated["stats"]["wins"] == 17 and migrated["pantheon"].is_empty(),
 		"Panthéon : la version 14 conserve les statistiques sans inventer de médailles")
-	var gods := MonsterLoader.get_all_gods()
+	var gods := DivineCatalog.gods(DivineCatalog.PANTHEON)
 	var progress := Progress.normalize({"ilyr": [], "intrus": [], "sylkha": 9,
 		"nerava": ["kharun", null, "kharun", "intrus"]}, gods)
 	_check(progress == {"ilyr": [], "nerava": ["kharun"]}, "Panthéon : validation des identifiants")
@@ -159,7 +159,7 @@ func _test_replay_and_godless() -> void:
 
 func _test_secret_discovery() -> void:
 	var profile := PlayerData.get_profile()
-	for god in MonsterLoader.get_all_gods():
+	for god in DivineCatalog.gods(DivineCatalog.PANTHEON):
 		if god["id"] != "ilyr":
 			profile["pantheon"][god["id"]] = []
 	PlayerData._apply_profile(profile)

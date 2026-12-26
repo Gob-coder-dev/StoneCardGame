@@ -1,0 +1,69 @@
+{
+  "original": [
+    "veskar",
+    "nerava",
+    "kharun",
+    "ilyr",
+    "sylkha",
+    "enigma"
+  ],
+  "campaign": [
+    "veskar",
+    "nerava",
+    "kharun",
+    "ilyr",
+    "sylkha",
+    "enigma"
+  ],
+  "pantheon": [
+    "veskar",
+    "nerava",
+    "kharun",
+    "ilyr",
+    "sylkha",
+    "enigma"
+  ],
+  "families": {
+    "veskar": {
+      "soul_icon": "res://assets/ui/souls/veskar.svg",
+      "powers": [
+        "fortune",
+        "coin_horizontal",
+        "coin_vertical"
+      ]
+    },
+    "nerava": {
+      "soul_icon": "res://assets/ui/souls/nerava.svg",
+      "powers": [
+        "weaken_adjacent",
+        "weaken_row",
+        "weaken_column"
+      ]
+    },
+    "kharun": {
+      "soul_icon": "res://assets/ui/souls/kharun.svg",
+      "powers": [
+        "shield"
+      ]
+    },
+    "ilyr": {
+      "soul_icon": "res://assets/ui/souls/ilyr.svg",
+      "powers": [
+        "long"
+      ]
+    },
+    "sylkha": {
+      "soul_icon": "res://assets/ui/souls/sylkha.svg",
+      "powers": [
+        "swarm",
+        "swarm_advanced"
+      ]
+    },
+    "enigma": {
+      "soul_icon": "res://assets/ui/souls/enigma.svg",
+      "powers": [
+        "theft"
+      ]
+    }
+  }
+}

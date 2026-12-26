@@ -4,6 +4,7 @@ Pour lancer le jeu et ses tests, consulter le [README du projet](../README.md).
 
 | Document | Rôle |
 | --- | --- |
+| [Modularité](MODULARITE.md) | Ajouter une famille, définir les groupes de dieux et réutiliser les modèles de présentation. |
 | [Architecture](ARCHITECTURE.md) | Organisation du code, données, IA, interface et vérifications. |
 | [Qualité et livraison](QUALITY.md) | Frontières, conventions, performance, Git et checklist de validation. |
 | [Campagne unifiée](CAMPAIGN.md) | 165 niveaux, graphe, format JSON, modes, initiations miroir, mini-boss, progression, migration et ajout de contenu. |

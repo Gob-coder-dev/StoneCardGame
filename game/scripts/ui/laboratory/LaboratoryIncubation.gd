@@ -136,7 +136,7 @@ func _finish(full_reveal: bool) -> void:
 func _return_to_lab() -> void:
 	var tree := get_tree()
 	tree.set_meta("laboratory_target", _request.get("catalogue", {}))
-	GameRoutes.go_with_override(tree, scene_changer, GameRoutes.LABORATORY)
+	GameRoutes.go_with_override(tree, scene_changer, ScreenId.LABORATORY)
 
 
 func _back() -> void:

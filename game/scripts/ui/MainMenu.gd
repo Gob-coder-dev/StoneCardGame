@@ -2,15 +2,15 @@
 extends Control
 
 const Routes := preload("res://scripts/ui/GameRoutes.gd")
-const GodIdentityModel := preload("res://scripts/data/GodIdentity.gd")
+const Presenter := preload("res://scripts/ui/presentation/HomePresenter.gd")
 const FocusScope := preload("res://scripts/ui/input/FocusScope.gd")
 const Challenges := preload("res://scripts/application/campaign/BossChallenges.gd")
 const Reveal := preload("res://scripts/ui/ExtraContentReveal.gd")
 
 ## Destination de chaque mode, après validation du deck.
 const MODE_SCENES: Dictionary = {
-	"campaign": Routes.CAMPAIGN_MAP,
-	"pvp": Routes.PVP_LOBBY,
+	"campaign": ScreenId.CAMPAIGN_MAP,
+	"pvp": ScreenId.PVP_LOBBY,
 }
 const DECK_WARNING: String = "VEUILLEZ COMPLÉTER VOTRE DECK"
 
@@ -159,15 +159,15 @@ func _fit_portrait() -> void:
 
 
 func _refresh() -> void:
-	profile_button.text = "%s\nProfil & statistiques" % PlayerData.player_name
-	var identity := GodIdentityModel.player(PlayerData.player_god_id)
+	var view := Presenter.profile()
+	profile_button.text = view["profile"]
+	var identity: Dictionary = view["identity"]
 	background.set_god(identity)
 	var portrait_path := str(identity.get("asset", ""))
 	god_portrait.texture = load(portrait_path) as Texture2D if portrait_path != "" else null
-	god_name.text = str(identity.get("name", "Sans dieu")).to_upper()
-	var godless := str(identity.get("id", "")) == ""
-	god_title.text = "Deck neutre" if godless else str(identity.get("title", "")).capitalize()
-	god_family.text = str(identity.get("family_name", "Monstres neutres"))
+	god_name.text = view["name"]
+	god_title.text = view["title"]
+	god_family.text = view["family"]
 	god_family.add_theme_color_override("font_color", Color(str(identity.get("color", "#e9e1d1"))))
 	god_title.add_theme_color_override("font_color", UITheme.COL_TEXT_DIM)
 	_restore_deck_status()
@@ -176,7 +176,7 @@ func _refresh() -> void:
 		and not _new_challenge_unlock(CampaignContext.get_service())
 	_reserve_extra_space(show_extra)
 	_fit_refuge(1.0 if show_extra else 0.0)
-	recovery_notice.text = PlayerData.profile_load_notice
+	recovery_notice.text = view["notice"]
 	recovery_notice.visible = not recovery_notice.text.is_empty()
 	recovery_notice.add_theme_color_override("font_color", UITheme.COL_WARNING)
 	if not get_meta("menu_preview", false):
@@ -187,37 +187,20 @@ func _refresh() -> void:
 ## chaîne mémorisée. Un ancien minuteur ne peut donc pas restaurer un texte
 ## obsolète après plusieurs clics rapides.
 func _restore_deck_status() -> void:
-	var deck := PlayerData.get_active_deck()
-	deck_status.text = "Deck %d • %d/%d cartes • %s/%d points" % [
-		PlayerData.get_selected_deck() + 1, deck.size(), DeckRules.DECK_SIZE,
-		UIFormat.cost(DeckRules.deck_cost(MonsterLoader, deck)), DeckRules.DECK_BUDGET
-	]
+	deck_status.text = Presenter.deck_status()
 	deck_status.add_theme_color_override("font_color", UITheme.COL_TEXT)
-
-
-## Condition unique, partagée par les deux modes.
-func _deck_is_ready(mode: String = "") -> bool:
-	var deck := PlayerData.get_active_deck()
-	if DeckRules.is_deck_valid(MonsterLoader, deck, PlayerData.player_god_id):
-		return true
-	# Exception d'amorçage unique : le tout premier tutoriel est conçu pour les
-	# cinq cartes du profil neuf. Le PVP et tous les autres niveaux restent à 8.
-	if mode == "campaign" and PlayerData.player_god_id == "" and deck.size() >= 5:
-		var service := CampaignContext.get_service()
-		return service.is_ready() and not service.is_completed("tuto_01")
-	return false
 
 
 func _open_free_combat() -> void:
 	if not _revealing and Challenges.available():
-		Routes.go_with_override(get_tree(), scene_changer, Routes.FREE_COMBAT)
+		Routes.go_with_override(get_tree(), scene_changer, ScreenId.FREE_COMBAT)
 
 
 func _on_mode_pressed(mode: String) -> void:
 	if mode == "campaign" and CampaignContext.get_service().load_error() != OK:
-		Routes.go_with_override(get_tree(), scene_changer, Routes.CAMPAIGN_MAP)
+		Routes.go_with_override(get_tree(), scene_changer, ScreenId.CAMPAIGN_MAP)
 		return
-	if not _deck_is_ready(mode):
+	if not Presenter.deck_is_ready(mode):
 		_show_deck_warning(campaign_button if mode == "campaign" else pvp_button)
 		return
 	Routes.go_with_override(get_tree(), scene_changer, str(MODE_SCENES[mode]))
@@ -241,7 +224,7 @@ func _close_deck_warning() -> void:
 
 func _open_collection() -> void:
 	_close_deck_warning()
-	Routes.go_with_override(get_tree(), scene_changer, Routes.COLLECTION)
+	Routes.go_with_override(get_tree(), scene_changer, ScreenId.COLLECTION)
 
 
 func _input(event: InputEvent) -> void:
@@ -285,9 +268,9 @@ func _notification(what: int) -> void:
 
 
 func _on_profile_pressed() -> void:
-	Routes.go(get_tree(), Routes.STATS)
+	Routes.go(get_tree(), ScreenId.STATS)
 
 
 func _open_challenges() -> void:
 	if not _revealing and Challenges.available():
-		Routes.go_with_override(get_tree(), scene_changer, Routes.BOSS_CHALLENGES)
+		Routes.go_with_override(get_tree(), scene_changer, ScreenId.BOSS_CHALLENGES)

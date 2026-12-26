@@ -114,11 +114,7 @@ func _set_option(key: String, value: Variant) -> void:
 
 func _gods(side: String) -> void:
 	_page("TON DIEU" if side == "left" else "DIEU ADVERSE")
-	var choices := MonsterLoader.get_all_gods()
-	if cfg.mode != "draft":
-		choices.append(Identity.player_godless())
-	if side == "right":
-		choices.append({"id": "*", "name": "Aléatoire", "color": "#c49966"})
+	var choices := Choices.free_combat(side == "right", cfg.mode == "draft")
 	var list := grid(body, 2)
 	for god in choices:
 		god_card(list, god, 375, _choose_god.bind(side, god.id), cfg[side] == god.id)
@@ -223,7 +219,11 @@ func _launch(continuing: bool) -> void:
 	if not started:
 		_error(duel.error)
 		return
-	_go(duel.route())
+	if duel.needs_preparation():
+		_go(ScreenId.CAMPAIGN_PREPARATION)
+	else:
+		BattleContext.confirm_mode_preparation()
+		_go(ScreenId.PRE_BATTLE)
 
 func _results() -> void:
 	var result := duel.result
@@ -246,7 +246,7 @@ func _results() -> void:
 
 func _home() -> void:
 	BattleContext.clear_campaign_node()
-	_go(GameRoutes.MAIN_MENU)
+	_go(ScreenId.MAIN_MENU)
 
 func _go(path: String) -> void:
 	if _leaving:

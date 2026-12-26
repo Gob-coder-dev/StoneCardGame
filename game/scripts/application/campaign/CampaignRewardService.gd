@@ -29,8 +29,8 @@ static func prepare_victory(inventory: Dictionary, neutral_deck: Variant,
 	var souls := {"neutral": values["neutral"]}
 	if int(values["divine"]) > 0:
 		if node.is_marathon():
-			for god in MonsterLoader.get_all_gods():
-				souls[str(god["id"])] = values["divine"]
+			for id in DivineCatalog.ids(DivineCatalog.ORIGINAL):
+				souls[id] = values["divine"]
 		elif not MonsterLoader.get_god(opponent_god).is_empty():
 			souls[opponent_god] = values["divine"]
 	var cards: Array = reward.get("card_rewards", []) if first_victory and node_id == "tuto_01" else []

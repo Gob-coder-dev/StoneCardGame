@@ -5,7 +5,6 @@ extends Node
 
 const GeneratorModel := preload("res://scripts/domain/LoadoutGenerator.gd")
 const OUTPUT := "res://tools/campaign_deck_library.json"
-const GODS: Array[String] = ["veskar", "nerava", "kharun", "ilyr", "sylkha", "enigma"]
 const TIERS: Array[int] = [1, 2, 3, 4]
 const VARIANTS_PER_BUCKET: int = 24
 
@@ -13,8 +12,9 @@ const VARIANTS_PER_BUCKET: int = 24
 func _ready() -> void:
 	var library := {}
 	var generator := GeneratorModel.new()
-	for god_index in range(GODS.size()):
-		var god_id := GODS[god_index]
+	var gods := DivineCatalog.ids(DivineCatalog.CAMPAIGN)
+	for god_index in range(gods.size()):
+		var god_id := str(gods[god_index])
 		for tier in TIERS:
 			var key := "%s_n%d" % [god_id, tier]
 			var decks: Array = []

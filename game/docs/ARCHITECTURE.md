@@ -99,7 +99,7 @@ salon et les participants autoritaires de la manche. Le second peut recevoir un
 dieu ou un deck généré sans jamais écraser le premier.
 
 Le salon n'héberge aucune des préparations Aléatoire, Miroir et Sélection :
-après le double PRÊT, elles passent par `GameRoutes.PVP_PREPARATION`. Le
+après le double PRÊT, elles passent par `ScreenId.PVP_PREPARATION`. Le
 Classique FT1 démarre directement. Le Classique FT2/FT3 envoie d'abord
 `prepare_start` puis `round_start` sans quitter le salon, pour que le client
 initialise les mêmes identifiants de série et de préparation avant la manche.
@@ -183,6 +183,7 @@ Les déclencheurs détaillés, les fichiers et les règles d'extension sont dans
 | --- | --- | --- |
 | `data/monsters/manifest.json` + familles | — | Définition complète de chaque carte, regroupée par famille et chargée au démarrage |
 | `data/gods.json` | — | Dieux, familles, couleurs et descriptions |
+| `data/divine_catalog.json` | `DivineCatalog` | Groupes, emblèmes et pouvoirs présentés dans les menus. Voir [Modularité](MODULARITE.md). |
 | `data/campaign/campaign_v2.json` | `CampaignContentLoader` | Définition consolidée du graphe : 165 nœuds, rencontres, positions et arêtes |
 | `data/campaign/authoring/*.json` | `CampaignBalanceConfig` + builder Python | Courbe par chapitre et profils de récompense ; jamais lus par le combat |
 | `data/progression/content_gates.json` | `ContentGateConfig` | Boss obligatoires qui ouvrent les raretés épique et légendaire |
@@ -523,9 +524,10 @@ et la fermeture du tiroir au-dessus de la grille.
 chacun leur vue. `NumberedSelector` partage les boutons tactiles des decks et
 des niveaux ; il émet `value_selected` et ignore les règles et la sauvegarde.
 `GodSelector` présente l'identité équipée à côté de ses trois decks, puis crée
-les six choix dans une grille 3 × 2. Il ne modifie pas `PlayerData` : il émet
-seulement `god_selected`, que le contrôleur valide et enregistre comme auparavant.
-Le contrôleur appelle `PlayerData.set_selected_deck()`, puis actualise le deck
+une grille à trois colonnes pour le deck neutre et les dieux débloqués.
+Il émet `god_selected`. Le contrôleur transmet le choix du dieu et de
+l’emplacement à `DeckEditor`, qui utilise `PlayerData` et `CollectionDeckActions`.
+Après enregistrement, le contrôleur actualise le deck
 et les cartes masquées dans la collection, sans recréer celle-ci. Changer de
 contexte referme les panneaux de carte et annule tout remplacement en attente.
 L'interface reste silencieuse en cas de succès et affiche les erreurs d'écriture.
@@ -557,7 +559,7 @@ intérieur distinct indique la rareté par sa couleur et sa géométrie (simple,
 reflet, double ou ornée). L'état sélectionné reste un halo extérieur et ne
 recouvre donc aucune de ces informations. La propriété `_owner` subsiste pour
 les aperçus de combat, mais n'est plus dessinée sur le cadre de la carte.
-`CardGridLayout` crée les éléments visuels communs. Le tri est défini dans `CollectionGrid`
+`CardGridLayout` crée les éléments visuels communs. Le tri est défini dans `CollectionCatalog`
 (`SortMode`, dans l'ordre des boutons du menu) : FAMILLE par défaut (cartes du
 dieu puis neutres, chaque groupe par coût croissant), puis coût, rareté et nom,
 avec le nom pour départager les ex aequo.
@@ -657,13 +659,13 @@ debounce de 0,65 s. Une ancre devenue invalide retombe sur le dernier niveau
 terminé, puis le focus disponible, puis le départ. Le détail des mesures et des
 règles est dans [CAMPAIGN.md](CAMPAIGN.md).
 
-`GameRoutes` centralise les chemins des scènes de la boucle principale et
-diagnostique un changement impossible. Les contrôleurs conservent la décision
-de navigation propre à leur écran, mais ne recopient plus les chemins `res://`.
+Les contrôleurs demandent une destination `ScreenId`. `GameRoutes.resolve`
+choisit le chemin correspondant dans la table mobile avant le changement
+de scène. Les scénarios gardent leurs identifiants historiques.
 
 ## Navigation des menus
 
-`GameRoutes.MAIN_MENUS` définit l’ordre Labo, Decks, Accueil, Quêtes,
+`GameRoutes.TABS` définit l’ordre Labo, Decks, Accueil, Quêtes,
 Règles, partagé avec `BottomNav`. L’autoload `MenuNavigation` coordonne les
 glissements et les clics sur la barre. `input/MenuSwipe` reconnaît l’axe du
 geste sans dépendre des scènes. Chaque contrôleur indique si ses fenêtres

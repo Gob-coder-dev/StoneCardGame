@@ -28,14 +28,26 @@ static func is_complete(raw: Dictionary) -> bool:
 			and raw.get("player_god_id") is String and raw.get("player_name") is String \
 			and inventory is Dictionary and inventory.get("cards") is Dictionary \
 			and inventory.get("unlocked_god_ids") is Array \
-			and _valid_balances(inventory.get("souls_by_family"))
+			and _valid_balances(raw, inventory)
 	return raw.get("player_deck") is Array or raw.get("decks_by_god") is Dictionary
 
-static func _valid_balances(raw: Variant) -> bool:
-	if not raw is Dictionary or raw.size() != InventoryModel.family_ids().size():
+
+## Un profil antérieur à une extension n'a ni solde ni banque pour celle-ci.
+## Les monnaies historiques et celles déjà présentes dans le profil restent obligatoires.
+static func _valid_balances(profile: Dictionary, inventory: Dictionary) -> bool:
+	var balances: Variant = inventory.get("souls_by_family")
+	if not balances is Dictionary or not balances.has(NEUTRAL_DECK_KEY) \
+			or not balances.has_all(MigrationV16.FAMILIES):
 		return false
-	for family in InventoryModel.family_ids():
-		if Integer.read(raw.get(family), -1, -1) < 0:
+	var families := InventoryModel.family_ids()
+	for family in balances:
+		if not families.has(family) or Integer.read(balances[family], -1, -1) < 0:
+			return false
+	for family in families:
+		if balances.has(family):
+			continue
+		if profile["decks_by_god"].has(family) or profile["selected_deck_by_god"].has(family) \
+				or inventory["unlocked_god_ids"].has(family) or profile["player_god_id"] == family:
 			return false
 	return true
 

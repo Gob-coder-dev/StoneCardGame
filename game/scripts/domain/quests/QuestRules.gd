@@ -18,6 +18,10 @@ static func threshold(definition: Dictionary, tier: int) -> int:
 	return maxi(0, int(value.get("threshold", 0)))
 
 
+static func family_target(definition: Dictionary, family: String) -> int:
+	return int(definition.get("family_goals", {}).get(family, threshold(definition, 0)))
+
+
 static func reward(definition: Dictionary, tier: int) -> Dictionary:
 	var values := tiers(definition)
 	if tier < 0 or tier >= values.size() or not values[tier] is Dictionary:

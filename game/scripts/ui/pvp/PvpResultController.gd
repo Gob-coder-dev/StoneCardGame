@@ -239,7 +239,7 @@ func _on_series_round_ready(config: Dictionary) -> void:
 		_series_flow.rules() if _series_flow != null else PvpMatchContext.match_rules)
 	_close_return()
 	_detach_match()
-	Routes.go_with_override(get_tree(), scene_changer, Routes.PRE_BATTLE)
+	Routes.go_with_override(get_tree(), scene_changer, ScreenId.PRE_BATTLE)
 
 
 func _on_series_finished(state: Dictionary) -> void:
@@ -257,7 +257,7 @@ func _open_preparation() -> void:
 	PvpMatchContext.set_presence(LanPvpPresence.PREPARATION)
 	_close_return()
 	_detach_match()
-	Routes.go_with_override(get_tree(), scene_changer, Routes.PVP_PREPARATION)
+	Routes.go_with_override(get_tree(), scene_changer, ScreenId.PVP_PREPARATION)
 
 
 ## ─── Action principale ──────────────────────────────────────────────────────
@@ -357,7 +357,7 @@ func _on_match_ready(config: Dictionary) -> void:
 		PvpMatchContext.lobby_local_profile(), PvpMatchContext.lobby_remote_profile(), false,
 		PvpMatchContext.match_rules)
 	_detach_match()
-	Routes.go_with_override(get_tree(), scene_changer, Routes.PRE_BATTLE)
+	Routes.go_with_override(get_tree(), scene_changer, ScreenId.PRE_BATTLE)
 
 
 ## ─── Retour individuel au salon ─────────────────────────────────────────────
@@ -455,7 +455,7 @@ func _finish_return_to_lobby() -> void:
 		"rules": rules,
 	})
 	LanSession.enter_lobby()
-	Routes.go_with_override(get_tree(), scene_changer, Routes.PVP_LOBBY)
+	Routes.go_with_override(get_tree(), scene_changer, ScreenId.PVP_LOBBY)
 
 
 func _on_session_state(session_state: int) -> void:
@@ -484,7 +484,7 @@ func _quit() -> void:
 		_link = null
 	PvpMatchContext.clear()
 	LanSession.leave_with_notice("Partie PVP quittée. Créez ou rejoignez un salon.")
-	Routes.go_with_override(get_tree(), scene_changer, Routes.PVP_LOBBY)
+	Routes.go_with_override(get_tree(), scene_changer, ScreenId.PVP_LOBBY)
 
 
 func _close_series() -> void:

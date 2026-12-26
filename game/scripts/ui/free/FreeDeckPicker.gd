@@ -137,9 +137,7 @@ func _random() -> void:
 func _gods() -> void:
 	page = Page.GODS
 	_page("DIEU ADVERSE")
-	var choices := MonsterLoader.get_all_gods()
-	choices.append(Identity.player_godless())
-	choices.append({"id": Match.RANDOM, "name": "Aléatoire", "color": "#c49966"})
+	var choices := Choices.free_combat(true)
 	var list := grid(body, 2)
 	for choice in choices:
 		god_card(list, choice, 375, _choose_god.bind(choice.id), choice.id == god)

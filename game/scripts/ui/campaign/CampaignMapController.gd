@@ -207,7 +207,7 @@ func _edit_deck(node_id: String) -> void:
 		return
 	_save_position_now()
 	get_tree().set_meta("deck_return_node", node_id)
-	if Routes.go(get_tree(), Routes.COLLECTION) != OK:
+	if Routes.go(get_tree(), ScreenId.COLLECTION) != OK:
 		get_tree().remove_meta("deck_return_node")
 
 
@@ -229,8 +229,8 @@ func _on_launch_requested(node_id: String) -> void:
 		await story.finished
 	if not is_inside_tree():
 		return
-	Routes.go(get_tree(), Routes.CAMPAIGN_PREPARATION
-		if bool(started.get("needs_preparation", false)) else Routes.PRE_BATTLE)
+	Routes.go(get_tree(), ScreenId.CAMPAIGN_PREPARATION
+		if bool(started.get("needs_preparation", false)) else ScreenId.PRE_BATTLE)
 
 
 ## Toutes les séquences déjà vues du niveau sont relues dans l'ordre : une
@@ -378,7 +378,7 @@ func _go_back() -> void:
 		return
 	_save_position_now()
 	_nav_ready = false
-	Routes.go(get_tree(), Routes.MAIN_MENU)
+	Routes.go(get_tree(), ScreenId.MAIN_MENU)
 
 
 func _unhandled_input(event: InputEvent) -> void:

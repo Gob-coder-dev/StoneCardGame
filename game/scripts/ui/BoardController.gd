@@ -11,7 +11,7 @@
 extends Control
 
 const CombatResolverModel := preload("res://scripts/engine/CombatResolver.gd")
-const Symbols := preload("res://scripts/ui/MonsterSymbols.gd")
+const Presenter := preload("res://scripts/ui/presentation/BattlePresenter.gd")
 const CardInspector := preload("res://scripts/ui/combat/BattleCardInspector.gd")
 const CardDragController := preload("res://scripts/ui/CardDragController.gd")
 const CampaignDriver := preload("res://scripts/ui/match/CampaignMatchDriver.gd")
@@ -164,7 +164,7 @@ func _apply_match_identity() -> void:
 func _on_start_failed() -> void:
 	if BattleContext.free_combat != null:
 		BattleContext.free_combat.error = _driver.start_error
-		Routes.go.call_deferred(get_tree(), Routes.FREE_COMBAT)
+		Routes.go.call_deferred(get_tree(), ScreenId.FREE_COMBAT)
 	elif PvpMatchContext.is_active():
 		PvpMatchContext.clear()
 		LanSession.leave_with_notice("Impossible de démarrer la partie PVP.")
@@ -172,17 +172,17 @@ func _on_start_failed() -> void:
 	elif BattleContext.has_campaign_node() and _driver.start_error != "":
 		StoryService.stop_tutorial()
 		CampaignContext.match_start_error = _driver.start_error
-		Routes.go.call_deferred(get_tree(), Routes.CAMPAIGN_MAP)
+		Routes.go.call_deferred(get_tree(), ScreenId.CAMPAIGN_MAP)
 	else:
 		call_deferred("_return_to_cards")
 
 
 func _return_to_cards() -> void:
-	Routes.go(get_tree(), Routes.COLLECTION)
+	Routes.go(get_tree(), ScreenId.COLLECTION)
 
 
 func _return_to_pvp_lobby() -> void:
-	Routes.go(get_tree(), Routes.PVP_LOBBY)
+	Routes.go(get_tree(), ScreenId.PVP_LOBBY)
 
 
 func _connect_signals() -> void:
@@ -235,7 +235,7 @@ func _notification(what: int) -> void:
 			return
 		if _card_drag != null:
 			_card_drag.cancel()
-		if _human_can_play() and _selected_monster_id != "" and not StoryService.is_tutorial_running():
+		if Presenter.can_play(_driver) and _selected_monster_id != "" and not StoryService.is_tutorial_running():
 			_clear_selection()
 
 
@@ -252,7 +252,7 @@ func _on_card_selected(monster_id: String) -> void:
 		Audio.play_sfx(AudioCatalog.SFX_BUTTON)
 		return
 	_selected_monster_id = monster_id
-	board_view.set_miasma_preview(_miasma_axis(monster_id),
+	board_view.set_miasma_preview(Presenter.miasma_axis(_driver, monster_id),
 		func(row: int, col: int) -> bool: return _can_drop(monster_id, row, col))
 	hand_view.set_selected(monster_id)
 	hud.clear_move_feedback()
@@ -298,7 +298,7 @@ func _on_card_keyboard_selected(monster_id: String) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not _human_can_play() or not board_view.is_built():
+	if not Presenter.can_play(_driver) or not board_view.is_built():
 		return
 	if event.is_action_pressed("ui_cancel") and _selected_monster_id != "" and not StoryService.is_tutorial_running():
 		var card := hand_view.card_for_monster(_selected_monster_id)
@@ -311,7 +311,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if is_node_ready() and _human_can_play() and not StoryService.is_playing() \
+	if is_node_ready() and Presenter.can_play(_driver) and not StoryService.is_playing() \
 			and not StoryService.is_tutorial_running() and get_viewport().gui_get_focus_owner() == null \
 			and FocusScope.navigation_step(event) != 0:
 		_keyboard_play = true
@@ -339,7 +339,7 @@ func _can_inspect_card() -> bool:
 func _on_card_press_started(monster_id: String, card: MonsterCard, pointer: int, canvas_position: Vector2) -> void:
 	board_view.cancel_placement_tap()
 	_card_inspector.begin(card, pointer, canvas_position)
-	if _human_can_play():
+	if Presenter.can_play(_driver):
 		_keyboard_play = false
 		_card_drag.begin(monster_id, card, pointer, canvas_position)
 
@@ -348,7 +348,7 @@ func _on_card_press_started(monster_id: String, card: MonsterCard, pointer: int,
 func _on_card_drag_started(monster_id: String) -> void:
 	board_view.cancel_placement_tap()
 	_selected_monster_id = ""
-	board_view.set_miasma_preview(_miasma_axis(monster_id))
+	board_view.set_miasma_preview(Presenter.miasma_axis(_driver, monster_id))
 	hand_view.clear_selection()
 	Audio.play_sfx(AudioCatalog.SFX_BUTTON)
 
@@ -359,7 +359,7 @@ func _on_card_dropped(monster_id: String, row: int, col: int) -> void:
 
 
 func _try_place(monster_id: String, row: int, col: int, notify_press: bool) -> bool:
-	var reason := _placement_problem(monster_id, row, col)
+	var reason := Presenter.placement_problem(_driver, monster_id, row, col)
 	if not reason.is_empty():
 		_on_invalid_move(reason)
 		return false
@@ -372,48 +372,8 @@ func _try_place(monster_id: String, row: int, col: int, notify_press: bool) -> b
 	return false
 
 
-func _placement_problem(monster_id: String, row: int, col: int) -> String:
-	if _driver == null or not _driver.can_submit():
-		return "Attends ton tour."
-	if monster_id.is_empty():
-		return "Choisis d’abord une carte."
-	if StoryService.blocks_placement() or not StoryService.placement_allowed({"row": row,
-			"col": col, "monster_id": monster_id, "owner": _driver.local_side}):
-		return "Suis l’indication du tutoriel."
-	var state := turn_manager.get_state()
-	if PlacementRules.is_valid(state, row, col, monster_id, _driver.local_side):
-		return ""
-	if state.in_bounds(row, col):
-		var cell := state.get_cell(row, col)
-		if cell["cell_type"] == GameState.CELL_BLOCKED:
-			return "Cette case est bloquée."
-		if cell["owner"] != GameState.PLAYER_NONE:
-			return "Cette case est occupée."
-	return "Choisis une case libre."
-
-
-## Mêmes règles que pour un appui : PlacementRules décide, au tour du joueur.
 func _can_drop(monster_id: String, row: int, col: int) -> bool:
-	return _human_can_play() \
-		and not StoryService.blocks_placement() \
-		and StoryService.placement_allowed({"row": row, "col": col,
-			"monster_id": monster_id, "owner": _driver.local_side}) \
-		and PlacementRules.is_valid(turn_manager.get_state(), row, col, monster_id, _driver.local_side)
-
-
-func _miasma_axis(monster_id: String) -> String:
-	var affinity := MonsterLoader.monster_affinity(monster_id)
-	if affinity != "neutral" and affinity != turn_manager.get_state().god_of(_driver.local_side):
-		return ""
-	for axis in Symbols.AXIAL_MIASMA:
-		if MonsterLoader.has_effect(monster_id, Symbols.AXIAL_MIASMA[axis]):
-			return axis
-	return ""
-
-
-func _human_can_play() -> bool:
-	return _driver != null and _driver.can_submit() \
-		and not StoryService.blocks_placement()
+	return Presenter.placement_problem(_driver, monster_id, row, col).is_empty()
 
 
 ## Seul le camp local peut toucher le plateau, et seulement quand le driver
@@ -421,9 +381,7 @@ func _human_can_play() -> bool:
 func _update_interaction() -> void:
 	if _driver == null:
 		return
-	var state := turn_manager.get_state()
-	var local_turn := state != null and not state.is_game_over \
-		and state.current_player == _driver.local_side and _driver.can_submit()
+	var local_turn := Presenter.local_turn(_driver)
 	hand_view.set_keyboard_enabled(local_turn)
 	board_view.set_input_enabled(local_turn and not StoryService.blocks_placement())
 	if local_turn and _keyboard_play:
@@ -483,9 +441,8 @@ func _on_monster_captured(row: int, col: int, new_owner: int) -> void:
 
 func _on_turn_ended(score_human: int, score_ai: int) -> void:
 	## Le HUD affiche toujours le local à gauche.
-	var local_score := score_human if _driver.local_side == GameState.PLAYER_ONE else score_ai
-	var remote_score := score_ai if _driver.local_side == GameState.PLAYER_ONE else score_human
-	hud.set_scores(local_score, remote_score)
+	var scores := Presenter.scores(_driver.local_side, score_human, score_ai)
+	hud.set_scores(scores.x, scores.y)
 	_driver.on_turn_ended()
 
 
@@ -495,7 +452,7 @@ func _on_game_over(winner: int, score_human: int, score_ai: int) -> void:
 		BattleContext.free_combat.record(winner, score_human, score_ai)
 		await get_tree().create_timer(1.5).timeout
 		if is_inside_tree():
-			Routes.go(get_tree(), Routes.FREE_COMBAT)
+			Routes.go(get_tree(), ScreenId.FREE_COMBAT)
 		return
 	if _driver.records_campaign_stats and winner == GameState.PLAYER_HUMAN:
 		StoryService.notify_event("match_won", {
@@ -510,7 +467,7 @@ func _on_game_over(winner: int, score_human: int, score_ai: int) -> void:
 			BattleContext.record_mode_round(winner, score_human, score_ai)
 		BattleContext.persist_result()
 		await get_tree().create_timer(1.5).timeout
-		Routes.go(get_tree(), Routes.CAMPAIGN_RESULT)
+		Routes.go(get_tree(), ScreenId.CAMPAIGN_RESULT)
 		return
 	_driver.on_game_over(winner, score_human, score_ai)
 
@@ -539,7 +496,7 @@ func _on_match_finished(winner: int, score_one: int, score_two: int) -> void:
 	## Le verdict, le score et la revanche appartiennent à l'écran de résultat :
 	## la session réseau reste ouverte jusqu'à ce qu'il soit quitté.
 	_finished_pvp = true
-	Routes.go(get_tree(), Routes.PVP_RESULT)
+	Routes.go(get_tree(), ScreenId.PVP_RESULT)
 
 
 func _on_match_aborted(message: String) -> void:
@@ -548,7 +505,7 @@ func _on_match_aborted(message: String) -> void:
 	_leaving = true
 	PvpMatchContext.clear()
 	LanSession.leave_with_notice(message)
-	Routes.go(get_tree(), Routes.PVP_LOBBY)
+	Routes.go(get_tree(), ScreenId.PVP_LOBBY)
 
 
 func _exit_tree() -> void:

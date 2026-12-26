@@ -3,6 +3,7 @@ extends RefCounted
 
 signal god_selected(god_id: String)
 
+const Choices := preload("res://scripts/ui/presentation/GodChoices.gd")
 const TouchButtonScript := preload("res://scripts/ui/input/TouchButton.gd")
 const GodPortraitView := preload("res://scripts/ui/GodPortrait.gd")
 const GodIdentityModel := preload("res://scripts/data/GodIdentity.gd")
@@ -48,9 +49,7 @@ func _setup_god_menu() -> void:
 	var godless := GodIdentityModel.player_godless()
 	godless["color"] = UITheme.COL_TEXT_DIM.to_html()
 	var choices: Array = [godless]
-	for god in MonsterLoader.get_all_gods():
-		if PlayerData.has_unlocked_god(str(god.get("id", ""))):
-			choices.append(god)
+	choices.append_array(Choices.collection())
 	for god in choices:
 		var option: Button = TouchButtonScript.new()
 		option.custom_minimum_size = Vector2(0, UITheme.GOD_DRAWER_TILE_HEIGHT)
@@ -77,7 +76,7 @@ func _make_option_content(god: Dictionary) -> VBoxContainer:
 
 	var portrait := GodPortraitView.new()
 	portrait.name = "Portrait"
-	portrait.custom_minimum_size = Vector2(0, 198)
+	portrait.custom_minimum_size = Vector2(0, UITheme.GOD_OPTION_PORTRAIT)
 	portrait.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	portrait.setup(god)
 	content.add_child(portrait)
@@ -86,7 +85,7 @@ func _make_option_content(god: Dictionary) -> VBoxContainer:
 	name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	name_label.text = str(god.get("name", "Dieu")).to_upper()
 	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	name_label.add_theme_font_size_override("font_size", 31)
+	name_label.add_theme_font_size_override("font_size", UITheme.GOD_OPTION_NAME)
 	content.add_child(name_label)
 
 	var family_label := Label.new()
@@ -94,7 +93,7 @@ func _make_option_content(god: Dictionary) -> VBoxContainer:
 	family_label.text = str(god.get("family_name", "Famille"))
 	family_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	family_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	family_label.add_theme_font_size_override("font_size", 24)
+	family_label.add_theme_font_size_override("font_size", UITheme.GOD_OPTION_FAMILY)
 	family_label.add_theme_color_override("font_color", Color(str(god.get("color", UITheme.COL_TEXT.to_html()))))
 	content.add_child(family_label)
 	return content

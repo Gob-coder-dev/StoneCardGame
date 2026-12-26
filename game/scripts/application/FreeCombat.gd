@@ -194,11 +194,8 @@ func _prepare_board() -> void:
 			"blocked_cells": blocked}
 	}, true)
 
-func route() -> String:
-	if options.mode == "classic":
-		BattleContext.confirm_mode_preparation()
-		return GameRoutes.PRE_BATTLE
-	return GameRoutes.CAMPAIGN_PREPARATION
+func needs_preparation() -> bool:
+	return options.mode != "classic"
 
 func record(winner: int, human: int, ai: int) -> void:
 	BattleContext.record_mode_round(winner, human, ai)

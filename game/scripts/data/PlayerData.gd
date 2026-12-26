@@ -68,7 +68,8 @@ func record_match(result: Dictionary, result_key: String = "") -> Error:
 
 
 func pantheon_results() -> Dictionary:
-	return _pantheon.duplicate(true)
+	# Le profil conserve aussi les médailles des anciens défis hors rotation.
+	return ChallengeProgress.normalize(_pantheon, DivineCatalog.gods(DivineCatalog.PANTHEON))
 
 
 func record_match_with_quests(result: Dictionary, key: String,

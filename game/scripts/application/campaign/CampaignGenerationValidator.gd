@@ -34,7 +34,7 @@ static func _node_problems(node: CampaignNode, version: int,
 	var tier := node.max_power_tier()
 	var generation_seed := node.resolved_seed(version, 0)
 	if mode == GameModeRules.MODE_RANDOM or mode == GameModeRules.MODE_MIRROR:
-		var service := ModePreparationServiceModel.new()
+		var service := ModePreparationServiceModel.new([], DivineCatalog.ids(DivineCatalog.CAMPAIGN))
 		var prepared := service.prepare_immediate(mode, generation_seed, tier, {}, {},
 			node.generation_constraints())
 		if not bool(prepared.get("ok", false)):
@@ -68,8 +68,8 @@ static func _node_problems(node: CampaignNode, version: int,
 		if node.opponent_god_policy() == NodeModel.GOD_FIXED and opponent_god == "":
 			result.append("Sélection '%s' : dieu adverse requis." % node.id)
 			return
-		var service := ModePreparationServiceModel.new()
-		for god in MonsterLoader.get_all_gods():
+		var service := ModePreparationServiceModel.new([], DivineCatalog.ids(DivineCatalog.CAMPAIGN))
+		for god in DivineCatalog.gods(DivineCatalog.CAMPAIGN):
 			var player_god := str(god.get("id", ""))
 			var target_god := opponent_god if opponent_god != "" else player_god
 			var created := service.create_draft(generation_seed, tier,
@@ -90,7 +90,7 @@ static func _node_problems(node: CampaignNode, version: int,
 		return
 	if node.opponent_god_policy() == NodeModel.GOD_PROFILE:
 		var generator := LoadoutGeneratorModel.new()
-		for god in MonsterLoader.get_all_gods():
+		for god in DivineCatalog.gods(DivineCatalog.CAMPAIGN):
 			var generated := generator.generate_for_god(generation_seed, str(god.get("id", "")), tier)
 			if not bool(generated.get("ok", false)):
 				result.append("deck généré impossible sur '%s' pour '%s'." % [

@@ -20,7 +20,7 @@ var scene_changer: Callable
 func _ready() -> void:
 	back.pressed.connect(_on_back)
 	challenge.fight_requested.connect(_launch)
-	challenge.edit_requested.connect(_leave.bind(Routes.COLLECTION))
+	challenge.edit_requested.connect(_leave.bind(ScreenId.COLLECTION))
 	hide_hint.timeout.connect(hint.hide)
 	scroll.get_v_scroll_bar().value_changed.connect(_on_scroll)
 	hint.add_theme_stylebox_override("panel", UITheme.panel_style(
@@ -32,7 +32,7 @@ func _ready() -> void:
 		$Content/Summary.hide()
 		_show_status("Remportez le marathon du Pr. Stone pour débloquer le Panthéon.")
 		return
-	var gods := MonsterLoader.get_all_gods()
+	var gods := DivineCatalog.gods(DivineCatalog.PANTHEON)
 	var progress := PlayerData.pantheon_results()
 	$Content/Summary/Victories.text = "%d/%d dieux vaincus" % [progress.size(), gods.size()]
 	$Content/Summary/Medals.text = "%d/%d médailles" % [
@@ -68,7 +68,7 @@ func _open_challenge(god_id: String, opener: Button) -> void:
 func _launch(god_id: String) -> void:
 	var problem := Challenges.begin(god_id)
 	if problem.is_empty():
-		_leave(Routes.PRE_BATTLE)
+		_leave(ScreenId.PRE_BATTLE)
 	else:
 		challenge.show_problem(problem)
 
@@ -107,7 +107,7 @@ func _on_back() -> void:
 	elif hint.visible:
 		hint.hide()
 	else:
-		_leave(Routes.MAIN_MENU)
+		_leave(ScreenId.MAIN_MENU)
 
 
 func _unhandled_input(event: InputEvent) -> void:

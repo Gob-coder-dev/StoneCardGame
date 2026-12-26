@@ -281,27 +281,27 @@ func _go_back() -> void:
 	if BattleContext.free_combat != null:
 		_leaving = true
 		BattleContext.clear_campaign_node()
-		Routes.go(get_tree(), Routes.FREE_COMBAT)
+		Routes.go(get_tree(), ScreenId.FREE_COMBAT)
 		return
 	if _is_pvp():
 		_leaving = true
 		_close_start_link()
 		PvpMatchContext.clear()
 		LanSession.leave_with_notice("Partie annulée avant le premier coup.")
-		Routes.go(get_tree(), Routes.PVP_LOBBY)
+		Routes.go(get_tree(), ScreenId.PVP_LOBBY)
 		return
 	if BattleContext.campaign_marathon != null and StoryService.is_playing():
 		return
 	if BattleContext.challenge_ai != null:
 		_leaving = true
 		BattleContext.clear_campaign_node()
-		Routes.go(get_tree(), Routes.BOSS_CHALLENGES)
+		Routes.go(get_tree(), ScreenId.BOSS_CHALLENGES)
 		return
 	if BattleContext.has_campaign_node():
 		BattleContext.clear_campaign_node()
-		Routes.go(get_tree(), Routes.CAMPAIGN_MAP)
+		Routes.go(get_tree(), ScreenId.CAMPAIGN_MAP)
 		return
-	Routes.go(get_tree(), Routes.CAMPAIGN_MAP)
+	Routes.go(get_tree(), ScreenId.CAMPAIGN_MAP)
 
 
 func _on_start() -> void:
@@ -386,7 +386,7 @@ func _open_board() -> void:
 	_close_start_link()
 	if _is_pvp():
 		PvpMatchContext.set_presence(LanPvpPresence.IN_MATCH)
-	Routes.go(get_tree(), Routes.BOARD)
+	Routes.go(get_tree(), ScreenId.BOARD)
 
 
 func _close_start_link() -> void:

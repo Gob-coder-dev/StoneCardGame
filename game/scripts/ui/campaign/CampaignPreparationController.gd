@@ -91,7 +91,7 @@ func _on_confirm() -> void:
 		status_label.visible = true
 		status_label.add_theme_color_override("font_color", UITheme.COL_ERROR)
 		return
-	Routes.go(get_tree(), Routes.PRE_BATTLE)
+	Routes.go(get_tree(), ScreenId.PRE_BATTLE)
 
 
 func _on_back() -> void:
@@ -99,7 +99,7 @@ func _on_back() -> void:
 		return
 	var free := BattleContext.free_combat != null
 	BattleContext.clear_mode_session()
-	Routes.go(get_tree(), Routes.FREE_COMBAT if free else Routes.CAMPAIGN_MAP)
+	Routes.go(get_tree(), ScreenId.FREE_COMBAT if free else ScreenId.CAMPAIGN_MAP)
 
 
 func _unhandled_input(event: InputEvent) -> void:

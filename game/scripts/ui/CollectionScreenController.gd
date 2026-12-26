@@ -5,18 +5,19 @@ extends Control
 const Routes := preload("res://scripts/ui/GameRoutes.gd")
 const GodIdentityModel := preload("res://scripts/data/GodIdentity.gd")
 
-const SortMode = CollectionGridView.SortMode
+const Catalog := preload("res://scripts/ui/presentation/CollectionCatalog.gd")
+const Editor := preload("res://scripts/ui/presentation/DeckEditor.gd")
+const SortMode = Catalog.SortMode
 const Gesture := preload("res://scripts/ui/input/TapGesture.gd")
 
 ## Dans l'ordre de SortMode et des boutons du menu de tri.
-const SORT_LABELS: Array[String] = ["FAMILLE", "COÛT", "RARETÉ", "NOM"]
+const SORT_LABELS = Catalog.SORT_LABELS
 const SORT_PATH := "user://collection_view.cfg"
 const DeckPanelView := preload("res://scripts/ui/collection/DeckPanel.gd")
 const CollectionGridView := preload("res://scripts/ui/collection/CollectionGrid.gd")
 const GodSelectorView := preload("res://scripts/ui/collection/GodSelector.gd")
 const NumberedSelector := preload("res://scripts/ui/collection/NumberedSelector.gd")
 const Drawer := preload("res://scripts/ui/collection/CollectionDrawer.gd")
-const DeckActions := preload("res://scripts/application/CollectionDeckActions.gd")
 ## Ancre du bouton que le tutoriel peut mettre en surbrillance dans le tiroir.
 const GUIDED_DRAWER_ANCHOR := "collection.action.primary"
 const CLEAR_DECK_CONFIRMATION: String = "Voulez-vous vraiment supprimer complètement ce deck ?"
@@ -57,9 +58,9 @@ var _restore_view := {}
 @onready var sort_button: Button = $Content/Scroll/Page/CollectionHeader/SortButton
 @onready var copy_button: Button = $Content/Scroll/Page/CollectionHeader/CopyButton
 @onready var deck_slots: HBoxContainer = $Content/Scroll/Page/GodDeckPanel/GodDeckContent/GodDeckRow/IdentityDeck/DeckSlots
-var _copy_source := -1
-var _copy_target := -1
-var _copy_revision := -1
+var _editor := Editor.new()
+var _copy_source: int:
+	get: return _editor.source
 var _copy_pulse: Tween
 @onready var sort_menu: PanelContainer = $Content/Scroll/Page/SortMenu
 @onready var sort_options: VBoxContainer = $Content/Scroll/Page/SortMenu/SortOptions
@@ -74,9 +75,10 @@ var _copy_pulse: Tween
 
 @onready var _drawer := Drawer.new(action_drawer_layer, scroll, bottom_spacer)
 
-var _current_deck: Array = []
+var _current_deck: Array:
+	get: return _editor.deck
+	set(cards): _editor.deck = cards
 var _sort_mode: int = SortMode.FAMILY
-var _deck_actions := DeckActions.new(MonsterLoader, PlayerData.owns_monster, PlayerData.set_player_deck)
 var _replacement_monster_id: String = ""
 var _scroll_tap := Gesture.new()
 var _outside_pointer: int = -1
@@ -94,7 +96,7 @@ func _ready() -> void:
 		$Content/Header/ReturnToLevel.show()
 		$Content/Header/ReturnToLevel.pressed.connect(_return_to_level)
 	_load_view()
-	_current_deck = PlayerData.get_active_deck()
+	_editor.refresh()
 	_prepare_card_art()
 	scroll.gui_input.connect(_on_scroll_gui_input)
 	scroll.scroll_started.connect(_on_scroll_started)
@@ -243,11 +245,10 @@ func _select_god(next_god_id: String) -> void:
 		god_menu.visible = false
 		_refresh_god_panel()
 		return
-	if not PlayerData.set_player_god(next_god_id):
+	if not _editor.select_god(next_god_id):
 		_show_error("Impossible de changer de dieu : la sauvegarde a échoué.")
 		return
 	_close_card_panels()
-	_current_deck = PlayerData.get_active_deck()
 	_prepare_card_art()
 	god_menu.visible = false
 	sort_menu.visible = false
@@ -260,12 +261,11 @@ func _select_deck(slot: int) -> void:
 	if _copy_source >= 0:
 		_request_copy(slot)
 		return
-	if not PlayerData.set_selected_deck(slot):
+	if not _editor.select_slot(slot):
 		_show_error("Impossible de changer de deck : la sauvegarde a échoué.")
 		_refresh_god_panel()
 		return
 	_close_card_panels()
-	_current_deck = PlayerData.get_active_deck()
 	_prepare_card_art()
 	god_menu.visible = false
 	sort_menu.visible = false
@@ -448,12 +448,12 @@ func _go_back() -> void:
 	if _return_node != "":
 		_return_to_level()
 		return
-	Routes.go(get_tree(), Routes.MAIN_MENU)
+	Routes.go(get_tree(), ScreenId.MAIN_MENU)
 
 
 func _return_to_level() -> void:
 	CampaignContext.request_node(_return_node)
-	if Routes.go(get_tree(), Routes.CAMPAIGN_MAP) != OK:
+	if Routes.go(get_tree(), ScreenId.CAMPAIGN_MAP) != OK:
 		CampaignContext.take_requested_node()
 
 
@@ -601,9 +601,7 @@ func _toggle_copy() -> void:
 
 
 func _set_copy_mode(enabled: bool) -> void:
-	_copy_source = PlayerData.get_selected_deck() if enabled else -1
-	_copy_revision = PlayerData.profile_revision() if enabled else -1
-	_copy_target = -1
+	_editor.set_copy_mode(enabled)
 	copy_button.text = "ANNULER" if enabled else "COPIER LE DECK"
 	copy_button.theme_type_variation = &"DangerButton" if enabled else &""
 	# TouchButton conserve le style normal au survol du clic émulé.
@@ -637,10 +635,11 @@ func _set_copy_contrast(alpha: float) -> void:
 
 
 func _request_copy(slot: int) -> void:
-	if slot == _copy_source or _copy_source < 0 or confirm_popup.is_open():
+	if confirm_popup.is_open():
 		return
-	_copy_target = slot
-	var cards := PlayerData.get_deck(PlayerData.player_god_id, slot)
+	var cards := _editor.preview_copy(slot)
+	if _editor.target < 0:
+		return
 	# Aperçu uniquement. La sélection du profil et la source restent intactes.
 	_display_deck(cards)
 	_deck_slot_selector.refresh(slot)
@@ -658,13 +657,13 @@ func _request_copy(slot: int) -> void:
 
 
 func _reset_copy_preview() -> void:
-	_copy_target = -1
+	_editor.target = -1
 	confirm_popup.get_node("Center").anchor_bottom = 1.0
 	confirm_popup.get_node("Dim").modulate.a = 1.0
 
 
 func _cancel_copy_preview() -> void:
-	if _copy_target < 0:
+	if _editor.target < 0:
 		return
 	_reset_copy_preview()
 	_display_deck(_current_deck)
@@ -679,18 +678,16 @@ func _confirm_deck_action() -> void:
 	if _copy_source < 0:
 		_commit_operation(DeckRules.try_clear(_current_deck))
 		return
-	if _copy_target < 0:
+	if _editor.target < 0:
 		return
-	var unchanged := _copy_revision == PlayerData.profile_revision() and _copy_source == PlayerData.get_selected_deck()
-	var copied := unchanged and PlayerData.copy_active_deck_to(_copy_target)
+	var result := _editor.confirm_copy()
 	_reset_copy_preview()
 	_set_copy_mode(false)
-	_current_deck = PlayerData.get_active_deck()
 	_prepare_card_art()
 	_refresh_all()
-	if not unchanged:
+	if result == Editor.CopyResult.STALE:
 		_show_error("La sélection a changé. La copie a été annulée.")
-	elif not copied:
+	elif result == Editor.CopyResult.FAILED:
 		_show_error("La sauvegarde a échoué. Les decks sont inchangés.")
 	else:
 		_clear_status()
@@ -806,13 +803,13 @@ func _on_primary_requested(monster_id: String, source: CardActionDrawer.Source) 
 
 
 func _request_use(monster_id: String) -> void:
-	var operation := _deck_actions.equip(_current_deck, monster_id, PlayerData.player_god_id)
+	var operation := _editor.equip(monster_id)
 	if operation["success"]:
 		if _commit_operation(operation):
 			info_sheet.close_sheet()
 		return
 	match operation["reason"]:
-		DeckActions.REASON_NOT_OWNED:
+		Editor.Actions.REASON_NOT_OWNED:
 			_show_error("Cette carte ou ce niveau n'est pas encore débloqué.")
 		DeckRules.REASON_FULL:
 			_drawer.close()
@@ -829,7 +826,7 @@ func _request_use(monster_id: String) -> void:
 
 func _on_replacement_requested(old_id: String) -> void:
 	var incoming_id := _replacement_monster_id
-	var operation := _deck_actions.replace(_current_deck, old_id, incoming_id, PlayerData.player_god_id)
+	var operation := _editor.replace(old_id, incoming_id)
 	if not operation["success"]:
 		if operation["reason"] == DeckRules.REASON_BUDGET:
 			replacement_panel.show_budget_error(operation["cost"])
@@ -846,13 +843,7 @@ func _on_replacement_requested(old_id: String) -> void:
 ## avec le budget. Le scénario n'a pas à connaître son identifiant : il vise
 ## l'alias stable `collection.replace.first`.
 func _register_replacement_anchor(incoming_id: String) -> void:
-	var target_id := ""
-	for old_id in _current_deck:
-		if _deck_actions.replace(_current_deck, str(old_id), incoming_id, PlayerData.player_god_id)["success"]:
-			target_id = str(old_id)
-			break
-	if target_id == "" and not _current_deck.is_empty():
-		target_id = str(_current_deck[0])
+	var target_id := _editor.first_replacement(incoming_id)
 	if target_id == "":
 		return
 	var wrapper: Control = replacement_panel.wrapper_for(target_id)
@@ -863,11 +854,9 @@ func _register_replacement_anchor(incoming_id: String) -> void:
 func _commit_operation(operation: Dictionary) -> bool:
 	if not operation.get("success", false):
 		return false
-	var new_deck: Array = operation["deck"]
-	if not _deck_actions.commit(new_deck):
+	if not _editor.commit(operation):
 		_show_error("Impossible de modifier ce deck : la sauvegarde a échoué.")
 		return false
-	_current_deck = new_deck.duplicate()
 	_prepare_card_art()
 	_clear_status()
 	_refresh_all()

@@ -3,18 +3,16 @@ class_name SoulDisplay
 extends RefCounted
 
 const Neutral := preload("res://assets/ui/soul-placeholder.svg")
-const Icons := {
-	"veskar": preload("res://assets/ui/souls/veskar.svg"),
-	"nerava": preload("res://assets/ui/souls/nerava.svg"),
-	"kharun": preload("res://assets/ui/souls/kharun.svg"),
-	"ilyr": preload("res://assets/ui/souls/ilyr.svg"),
-	"sylkha": preload("res://assets/ui/souls/sylkha.svg"),
-	"enigma": preload("res://assets/ui/souls/enigma.svg"),
-}
+static var _icons: Dictionary[String, Texture2D] = {}
 
 
 static func icon(family: String) -> Texture2D:
-	return Icons.get(family, Neutral) as Texture2D
+	var path := DivineCatalog.soul_icon(family)
+	if path.is_empty():
+		return Neutral
+	if not _icons.has(path):
+		_icons[path] = load(path) as Texture2D
+	return _icons[path]
 
 
 static func caption(family: String) -> String:

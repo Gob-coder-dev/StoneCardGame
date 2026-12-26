@@ -296,7 +296,7 @@ func _go_back() -> void:
 	if _flow.mode == MODE_NONE and _flow.lobby == null:
 		_leaving = true
 		_reset_session()
-		Routes.go_with_override(get_tree(), scene_changer, Routes.MAIN_MENU)
+		Routes.go_with_override(get_tree(), scene_changer, ScreenId.MAIN_MENU)
 		return
 	_reset_session()
 	_refresh_status()
@@ -353,7 +353,7 @@ func _on_match_started(config: Dictionary) -> void:
 		PvpMatchContext.set_series(series_flow.public_state())
 		PvpMatchContext.keep_series(series_flow, kept_link)
 	LanSession.enter_match()
-	Routes.go_with_override(get_tree(), scene_changer, Routes.PRE_BATTLE)
+	Routes.go_with_override(get_tree(), scene_changer, ScreenId.PRE_BATTLE)
 
 
 ## ─── Préparation de série ───────────────────────────────────────────────────
@@ -383,7 +383,7 @@ func _on_series_ready(_rules: Dictionary) -> void:
 	_leaving = true
 	_flow.stop_discovery()
 	LanSession.enter_match()
-	Routes.go_with_override(get_tree(), scene_changer, Routes.PVP_PREPARATION)
+	Routes.go_with_override(get_tree(), scene_changer, ScreenId.PVP_PREPARATION)
 
 
 func _first_peer() -> int:

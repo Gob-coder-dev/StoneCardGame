@@ -3,7 +3,7 @@ extends "res://tests/support/CombatTestSuite.gd"
 const Fixture := preload("res://tests/support/PlayerProfileFixture.gd")
 const Secrets := preload("res://scripts/domain/quests/PantheonSecrets.gd")
 const Journal := preload("res://scripts/application/quests/QuestService.gd")
-const Grid := preload("res://scripts/ui/collection/CollectionGrid.gd")
+const Collection := preload("res://scripts/ui/presentation/CollectionCatalog.gd")
 const Fingerprint := preload("res://scripts/engine/StateFingerprint.gd")
 const N1 := "chamallow_n1"
 const N2 := "chamallow_n2"
@@ -20,15 +20,11 @@ func run() -> void:
 
 func _test_quests() -> void:
 	var journal := Journal.new()
-	var grid := Grid.new(null, null, null)
-	grid.set_preview_level(4)
 	var before := journal.view()
 	_check(journal.badge()["secret"] == 0 and not journal.claim(Secrets.FIRST)["ok"]
-		and not PlayerData.owns_monster(N1) and not str(grid._displayed_monsters()).contains("chamallow"),
+		and not PlayerData.owns_monster(N1) and not str(Collection.ordered("", 4, Collection.SortMode.FAMILY)).contains("chamallow"),
 		"Secrets : ni quête ni silhouette ni attribution sur ancien profil")
-	var ids := []
-	for god in MonsterLoader.get_all_gods():
-		ids.append(god["id"])
+	var ids := DivineCatalog.ids(DivineCatalog.PANTHEON)
 	var raw := PlayerData.get_profile()
 	for id in ids:
 		raw["pantheon"][id] = []
@@ -51,7 +47,7 @@ func _test_quests() -> void:
 	PlayerData.load_save()
 	_check(first.get("secret") == N1 and PlayerData.owns_monster(N1) and not PlayerData.owns_monster(N2)
 		and journal.badge()["secret"] == 2 and not journal.claim(Secrets.FIRST)["ok"]
-		and not str(grid._displayed_monsters()).contains(N2), "Secrets : N1 seule, même en aperçu maximal")
+		and not str(Collection.ordered("", 4, Collection.SortMode.FAMILY)).contains(N2), "Secrets : N1 seule, même en aperçu maximal")
 	_check(not EconomyService.new().improve_card("chamallow", 1)["ok"],
 		"Secrets : impossible de fabriquer la deuxième forme")
 	var second := journal.claim(Secrets.SECOND)

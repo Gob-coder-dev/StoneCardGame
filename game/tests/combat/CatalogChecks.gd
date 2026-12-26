@@ -86,8 +86,8 @@ func _test_card_texts() -> void:
 			var encoded: bool = candidate.contains("Ã") or candidate.contains("Â") or candidate.contains("â€")
 			if encoded:
 				broken.append(lineage)
-	_check(seen.size() == 96 and missing == 0,
-		"les 96 lignées racontent leur monstre")
+	_check(seen.size() == MonsterLoader.lineage_ids().size() and missing == 0,
+		"chaque lignée raconte son monstre")
 	_check(broken.is_empty(),
 		"aucun texte de carte n'est double-encodé (%s)" % ", ".join(broken))
 	_check(longest <= 140, "une description tient en deux lignes (%d signes)" % longest)
@@ -112,7 +112,8 @@ func _test_content_validation() -> void:
 		"un réglage d'IA mal orthographié dans npcs.json est signalé au chargement")
 
 func _test_catalog_and_decks() -> void:
-	_check(MonsterLoader.get_all_gods().size() == 6, "six dieux sont chargés")
+	var ids := DivineCatalog.ids(DivineCatalog.ALL)
+	_check(ids.size() >= 6 and DivineCatalog.ids(DivineCatalog.ORIGINAL).size() == 6, "le catalogue contient les dieux de lancement")
 	var neutral_count := 0
 	var family_counts := {}
 	for definition in MonsterLoader.get_all_monsters():
@@ -125,7 +126,7 @@ func _test_catalog_and_decks() -> void:
 	for god in MonsterLoader.get_all_gods():
 		var god_id := str(god["id"])
 		pools_match = pools_match and MonsterLoader.get_monsters_for_god(god_id).size() == neutral_count + int(family_counts.get(god_id, 0))
-	_check(pools_match and neutral_count > 0 and family_counts.size() == 6,
+	_check(pools_match and neutral_count > 0 and family_counts.size() == ids.size(),
 		"chaque dieu voit ses cartes de famille et toutes les neutres")
 	_check(MonsterLoader.is_monster_available_to_god("de_boiteux_n1", "veskar"), "Dé boiteux est disponible pour Véskar")
 	_check(not MonsterLoader.is_monster_available_to_god("de_boiteux_n1", "kharun"), "Dé boiteux est exclusif à Fortune")
@@ -157,8 +158,11 @@ func _test_catalog_and_decks() -> void:
 			catalog_respects_slots = catalog_respects_slots and preview.marker_count(side) <= 4
 	_check(catalog_respects_slots, "tout le catalogue respecte quatre symboles communs par face")
 	_check(even_shields, "les cartes à boucliers respectent les coûts en demi-points")
-	_check(MonsterLoader.get_all_monsters().size() == 275 and MonsterLoader.get_lineages_for_god("veskar").size() == 36,
-		"le catalogue contient 275 formes et chaque dieu voit 24 neutres et ses 12 lignées")
+	var original_count := neutral_count
+	for id in DivineCatalog.ids(DivineCatalog.ORIGINAL):
+		original_count += int(family_counts.get(id, 0))
+	_check(original_count == 275 and MonsterLoader.get_lineages_for_god("veskar").size() == 36,
+		"la campagne d’origine conserve 275 formes et Véskar voit ses 36 lignées")
 	_check(MonsterLoader.get_monster("le_voyeur_n1")["name"] == "Le Voyeur"
 		and MonsterLoader.get_monster("devoracle_n1")["random_blades"] == 4
 		and MonsterLoader.get_monster("devoracle_n2")["random_blades"] == 6

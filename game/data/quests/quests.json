@@ -244,18 +244,12 @@
       "title": "Le réveil des six",
       "description": "Débloquer les six dieux.",
       "metric": "gods_unlocked",
+      "god_group": "original",
       "show_after_nodes": 5,
       "tiers": [
         {
-          "threshold": 6,
-          "souls_by_family": {
-            "veskar": 60,
-            "nerava": 60,
-            "kharun": 60,
-            "ilyr": 60,
-            "sylkha": 60,
-            "enigma": 60
-          }
+          "threshold": "group_size",
+          "souls_per_god": 60
         }
       ]
     },
@@ -540,18 +534,12 @@
       "title": "Les six lignées divines",
       "description": "Débloquer les 12 lignées de chaque dieu. Chaque famille complète rapporte ses propres âmes.",
       "metric": "family_sets",
+      "god_group": "original",
       "required_gate": "legendary_cards",
       "tiers": [
         {
-          "threshold": 12,
-          "souls_by_family": {
-            "veskar": 80,
-            "nerava": 80,
-            "kharun": 80,
-            "ilyr": 80,
-            "sylkha": 80,
-            "enigma": 80
-          }
+          "threshold": "family_size",
+          "souls_per_god": 80
         }
       ]
     },

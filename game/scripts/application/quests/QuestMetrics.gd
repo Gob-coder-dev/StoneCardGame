@@ -51,7 +51,7 @@ func family_counts() -> Dictionary:
 	return counts
 
 
-func value(metric: String) -> int:
+func value(metric: String, definition: Dictionary = {}) -> int:
 	if metric.begins_with(FAMILY_PREFIX):
 		return _family_owned(metric.trim_prefix(FAMILY_PREFIX))
 	match metric:
@@ -74,7 +74,11 @@ func value(metric: String) -> int:
 		"lineages_owned":
 			return _owned_at_level(1)
 		"gods_unlocked":
-			return PlayerData.unlocked_god_ids().size()
+			var unlocked := PlayerData.unlocked_god_ids()
+			if not definition.has("god_group"):
+				return unlocked.size()
+			var ids := DivineCatalog.ids(str(definition["god_group"]))
+			return unlocked.filter(ids.has).size()
 		"total_captures":
 			return maxi(0, int(PlayerData.stats.get("total_captures", 0)))
 		"best_streak":

@@ -1,6 +1,7 @@
 ## Profil local et statistiques du joueur.
 extends Control
 
+const Summary := preload("res://scripts/ui/presentation/ProfileSummary.gd")
 const Routes := preload("res://scripts/ui/GameRoutes.gd")
 const GodIdentityModel := preload("res://scripts/data/GodIdentity.gd")
 
@@ -91,7 +92,7 @@ func _notification(what: int) -> void:
 
 
 func _close() -> void:
-	Routes.go(get_tree(), Routes.MAIN_MENU)
+	Routes.go(get_tree(), ScreenId.MAIN_MENU)
 
 
 func _build_global_stats() -> void:
@@ -155,8 +156,8 @@ func _refresh_stats() -> void:
 		section.queue_free()
 	_sections.clear()
 	_build_global_stats()
-	_build_progression()
-	_build_collection()
+	_summary("PROGRESSION DE CAMPAGNE", Summary.progression())
+	_summary("COLLECTION", Summary.collection())
 	_build_affinities()
 	_build_modes()
 	var records := _add_section("RECORDS DE COMBAT")
@@ -185,50 +186,10 @@ func _add_section(title: String) -> VBoxContainer:
 	return rows
 
 
-func _build_progression() -> void:
-	var rows := _add_section("PROGRESSION DE CAMPAGNE")
-	var service := CampaignContext.get_service()
-	if service == null or not service.is_ready():
-		rows.add_child(_make_stat_row("Campagne", "Indisponible"))
-		return
-	var completed := 0
-	var bosses := 0
-	var boss_total := 0
-	var mini_bosses := 0
-	var mini_total := 0
-	for node in service.graph().nodes():
-		var done := service.is_completed(node.id)
-		completed += 1 if done else 0
-		if node.is_boss():
-			boss_total += 1
-			bosses += 1 if done else 0
-		if node.is_mini_boss():
-			mini_total += 1
-			mini_bosses += 1 if done else 0
-	rows.add_child(_make_stat_row("Niveaux terminés", "%d / %d" % [completed, service.graph().nodes().size()]))
-	rows.add_child(_make_stat_row("Boss vaincus", "%d / %d" % [bosses, boss_total]))
-	rows.add_child(_make_stat_row("Mini-boss vaincus", "%d / %d" % [mini_bosses, mini_total]))
-
-
-func _build_collection() -> void:
-	var rows := _add_section("COLLECTION")
-	var owned := 0
-	var evolved := 0
-	var evolvable := 0
-	var lineages := MonsterLoader.lineage_ids()
-	var secret_level := int(PlayerData.card_entry(MonsterLoader.SECRET_LINEAGE)["unlocked_level"])
-	if secret_level > 0:
-		lineages.append(MonsterLoader.SECRET_LINEAGE)
-	for lineage_id in lineages:
-		var level := int(PlayerData.card_entry(lineage_id).get("unlocked_level", 0))
-		var maximum := secret_level if lineage_id == MonsterLoader.SECRET_LINEAGE else MonsterLoader.lineage_max_level(lineage_id)
-		owned += 1 if level > 0 else 0
-		if maximum > 1:
-			evolvable += 1
-			evolved += 1 if level >= maximum else 0
-	rows.add_child(_make_stat_row("Lignées obtenues", "%d / %d" % [owned, lineages.size()]))
-	rows.add_child(_make_stat_row("Dieux débloqués", "%d / %d" % [PlayerData.unlocked_god_ids().size(), MonsterLoader.get_all_gods().size()]))
-	rows.add_child(_make_stat_row("Lignées entièrement évoluées", "%d / %d" % [evolved, evolvable]))
+func _summary(title: String, entries: Array) -> void:
+	var rows := _add_section(title)
+	for entry in entries:
+		rows.add_child(_make_stat_row(entry[0], entry[1]))
 
 
 func _build_affinities() -> void:

@@ -8,8 +8,8 @@ const Calendar := preload("res://scripts/domain/quests/QuestCalendar.gd")
 
 enum Tab { LABORATORY, CARDS, PLAY, QUESTS, RULES }
 
-const QUESTS_TAB := 3
-const RULES_TAB := 4
+const QUESTS_TAB := Tab.QUESTS
+const RULES_TAB := Tab.RULES
 
 @export var current_tab: Tab = Tab.PLAY
 var _read_day: Callable = Calendar.today
@@ -25,8 +25,6 @@ var _refreshing_badge := false
 	$Tabs/QuestsButton,
 	$Tabs/RulesButton
 ]
-
-const SCENES: Array[String] = Routes.MAIN_MENUS
 
 const ICONS: Array[Texture2D] = [preload("res://assets/ui/nav-laboratory.svg"),
 	preload("res://assets/ui/nav-decks.svg"),
@@ -69,9 +67,9 @@ func _check_badge_day() -> void:
 
 
 func register_story_anchors() -> void:
-	StoryService.register_anchor("nav.shop", _buttons[0])
-	StoryService.register_anchor("nav.deck", _buttons[1])
-	StoryService.register_anchor("nav.home", _buttons[2])
+	StoryService.register_anchor("nav.shop", _buttons[Tab.LABORATORY])
+	StoryService.register_anchor("nav.deck", _buttons[Tab.CARDS])
+	StoryService.register_anchor("nav.home", _buttons[Tab.PLAY])
 	StoryService.register_anchor("nav.quests", _buttons[QUESTS_TAB])
 	StoryService.register_anchor("nav.rules", _buttons[RULES_TAB])
 
@@ -188,4 +186,4 @@ func _apply_tab_style(button: Button, selected: bool) -> void:
 func _on_tab_pressed(index: int) -> void:
 	if index == current_tab:
 		return
-	Routes.go(get_tree(), SCENES[index])
+	Routes.go(get_tree(), Routes.TABS[index])

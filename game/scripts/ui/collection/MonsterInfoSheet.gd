@@ -330,7 +330,7 @@ func _refresh_power_row(monster: Dictionary, god: Dictionary) -> void:
 	power_badges.visible = not titles.is_empty()
 	_god_label.text = str(god.get("name", ""))
 	_god_label.add_theme_color_override("font_color", family_color.lightened(0.2))
-	_god_help.visible = not _combat and PowerHelp.BY_GOD.has(str(god.get("id", "")))
+	_god_help.visible = not _combat and not PowerHelp.powers(str(god.get("id", ""))).is_empty()
 	if _combat:
 		power_row.visible = not titles.is_empty()
 		description_label.text = power_text

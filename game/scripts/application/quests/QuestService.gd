@@ -252,7 +252,6 @@ func _entry(definition: Dictionary, state: StateModel, daily: bool,
 func _family_entry(definition: Dictionary, state: StateModel) -> Dictionary:
 	var counts := _metrics.family_counts()
 	var rewards: Dictionary = Rules.reward(definition, 0)["souls"]
-	var target := Rules.threshold(definition, 0)
 	var progress := {}
 	var available := 0
 	var completed := 0
@@ -261,7 +260,8 @@ func _family_entry(definition: Dictionary, state: StateModel) -> Dictionary:
 		var key := "%s:%s" % [definition["id"], family]
 		var paid := state.claimed_tier(key, false) > 0
 		var count := int(counts.get(family, 0))
-		progress[family] = {"count": count, "paid": paid}
+		var target := Rules.family_target(definition, family)
+		progress[family] = {"count": count, "paid": paid, "target": target}
 		if paid or count >= target:
 			completed += 1
 			if not paid:
@@ -272,7 +272,7 @@ func _family_entry(definition: Dictionary, state: StateModel) -> Dictionary:
 	if not next.is_empty():
 		souls[next] = rewards[next]
 	return {"id": definition["id"], "kind": "unique", "title": definition["title"],
-		"description": definition["description"], "families": progress, "family_goal": target,
+		"description": definition["description"], "families": progress,
 		"value": completed, "threshold": rewards.size(), "tiers": 1,
 		"tier_index": rewards.keys().find(next), "claimable_tiers": available,
 		"claimable": available > 0, "finished": completed - available == rewards.size(),
@@ -287,8 +287,9 @@ func _claim_family(definition: Dictionary, state: StateModel, expected: int) -> 
 		return _fail("Cette famille n’est pas disponible.")
 	var family: String = rewards.keys()[index]
 	var key := "%s:%s" % [definition["id"], family]
+	var target := Rules.family_target(definition, family)
 	if state.claimed_tier(key, false) > 0 \
-			or int(_metrics.family_counts().get(family, 0)) < Rules.threshold(definition, 0):
+			or int(_metrics.family_counts().get(family, 0)) < target:
 		return _fail("Cette famille n’est pas disponible.")
 	var souls := {family: rewards[family]}
 	var inventory := InventoryModel.from_dict(PlayerData.inventory_dict())
@@ -312,7 +313,7 @@ func _value(definition: Dictionary, state: StateModel, daily: bool) -> int:
 	if daily:
 		raw = state.counter(metric, true)
 	elif MetricsModel.is_derived(metric):
-		raw = _metrics.value(metric)
+		raw = _metrics.value(metric, definition)
 	else:
 		raw = state.counter(metric, false)
 	if not daily and str(definition.get("progress_policy", "lifetime")) == "since_gate":

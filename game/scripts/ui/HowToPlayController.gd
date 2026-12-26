@@ -126,7 +126,7 @@ func _show_powers() -> void:
 	heading.add_theme_font_size_override("font_size", UITheme.FONT_SUBTITLE)
 	heading.add_theme_color_override("font_color", tint.lightened(0.2))
 	page.add_child(heading)
-	for kind in PowerHelp.BY_GOD.get(_god_id, []):
+	for kind in PowerHelp.powers(_god_id):
 		var badge := PowerHelp.make_badge(kind, tint, 0, 76.0)
 		_add_rule(PowerHelp.title(kind), PowerHelp.description(kind), badge)
 		_demos.add_clip("horizon" if kind == "long" else kind)
@@ -268,4 +268,4 @@ func _notification(what: int) -> void:
 
 
 func _go_back() -> void:
-	Routes.go(get_tree(), Routes.MAIN_MENU)
+	Routes.go(get_tree(), ScreenId.MAIN_MENU)

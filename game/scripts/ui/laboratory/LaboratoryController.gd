@@ -1,6 +1,7 @@
 ## Navigation des familles, aperçu au-dessus de la grille et achats du laboratoire.
 extends Control
 
+const Catalog := preload("res://scripts/ui/presentation/LaboratoryCatalog.gd")
 const TouchAction := preload("res://scripts/ui/input/TouchButton.gd")
 const Config := preload("res://scripts/data/economy/EconomyConfig.gd")
 const Identity := preload("res://scripts/data/GodIdentity.gd")
@@ -51,7 +52,7 @@ func menu_page_activated() -> void:
 			_family = family
 			_remember_family()
 		_lineage = str(request.get("lineage", ""))
-		_filter = clampi(int(request.get("filter", 0)), 0, 2)
+		_filter = clampi(int(request.get("filter", 0)), 0, Catalog.LABELS.size() - 1)
 		offset = maxi(0, int(request.get("offset", 0)))
 		_prepare_art()
 	_render(offset)
@@ -143,7 +144,7 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST and not _busy and not get_meta("menu_preview", false):
 		if not MenuNavigation.cancel_for_back() and not StoryService.is_playing() \
 				and not StoryService.is_tutorial_running():
-			GameRoutes.go_with_override(get_tree(), scene_changer, GameRoutes.MAIN_MENU)
+			GameRoutes.go_with_override(get_tree(), scene_changer, ScreenId.MAIN_MENU)
 
 
 func _render(offset: int = 0) -> void:
@@ -151,8 +152,9 @@ func _render(offset: int = 0) -> void:
 	_access = ProgressionAccessService.new().state(bool(get_meta("menu_preview", false)))
 	_prices = Config.get_config()
 	if MonsterLoader.variant_id(_lineage, 1).is_empty() \
-			or PlayerInventory.affinity_of(_lineage) != _family or _is_hidden_quest(_lineage):
-		_lineage = _first_lineage()
+			or PlayerInventory.affinity_of(_lineage) != _family or Catalog.hidden(_inventory, _lineage):
+		var lineages := Catalog.family_lineages(_inventory, _family)
+		_lineage = "" if lineages.is_empty() else lineages[0]
 	_clear(families)
 	_clear(page)
 	_card_buttons.clear()
@@ -171,22 +173,24 @@ func _render(offset: int = 0) -> void:
 
 func _draw_families() -> void:
 	var ids := PlayerInventory.family_ids()
-	for row_ids in [ids.slice(0, 4), ids.slice(4)]:
+	var columns := UITheme.LAB_FAMILY_COLUMNS
+	for start in range(0, ids.size(), columns):
+		var row_ids := ids.slice(start, start + columns)
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 10)
 		families.add_child(row)
-		if row_ids.size() < 4:
-			_add_family_spacer(row)
+		if row_ids.size() < columns:
+			_add_family_spacer(row, columns - row_ids.size())
 		for family: String in row_ids:
 			row.add_child(_family_tab(family))
-		if row_ids.size() < 4:
-			_add_family_spacer(row)
+		if row_ids.size() < columns:
+			_add_family_spacer(row, columns - row_ids.size())
 
 
-static func _add_family_spacer(row: HBoxContainer) -> void:
+static func _add_family_spacer(row: HBoxContainer, missing: int) -> void:
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	spacer.size_flags_stretch_ratio = 0.5
+	spacer.size_flags_stretch_ratio = missing * 0.5
 	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(spacer)
 
@@ -293,7 +297,7 @@ func _draw_preview() -> void:
 		SoulDisplay.configure_price(action, _family, verb, price)
 		action.pressed.connect(_improve.bind(level))
 		_preview.add_child(action)
-	if reason != "" and not _has_max_level(_lineage, level):
+	if reason != "" and not Catalog.maxed(_lineage, level):
 		var message := _label(reason, 25)
 		message.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		_preview.add_child(message)
@@ -352,34 +356,21 @@ func _draw_catalogue() -> void:
 	filters.name = "Filters"
 	page.add_child(filters)
 	filters.add_theme_constant_override("separation", 8)
-	for index in range(3):
-		var filter := _button(["Toutes", "À créer", "Possédées"][index], 69)
+	for index in range(Catalog.LABELS.size()):
+		var filter := _button(Catalog.LABELS[index], 69)
 		filter.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		filter.disabled = not available or index == _filter
 		filter.pressed.connect(_select_filter.bind(index))
 		filters.add_child(filter)
 	var grid := GridContainer.new()
 	grid.name = "Cards"
-	grid.columns = 3
+	grid.columns = UITheme.LAB_CARD_COLUMNS
 	grid.add_theme_constant_override("h_separation", 12)
 	grid.add_theme_constant_override("v_separation", 12)
 	page.add_child(grid)
 
-	var maxed: Array[String] = []
-	for definition in MonsterLoader.get_all_monsters():
-		var id := str(definition["id"])
-		if MonsterLoader.monster_level(id) != 1 or MonsterLoader.monster_affinity(id) != _family:
-			continue
-		var lineage := MonsterLoader.monster_lineage(id)
-		var level := _inventory.unlocked_level(lineage)
-		if _is_hidden_quest(lineage) or (_filter == 1 and level > 0) or (_filter == 2 and level == 0):
-			continue
-		if _has_max_level(lineage, level):
-			maxed.append(lineage)
-		else:
-			grid.add_child(_card_tile(lineage, level, available, false))
-	for lineage in maxed:
-		grid.add_child(_card_tile(lineage, _inventory.unlocked_level(lineage), available, true))
+	for item in Catalog.cards(_inventory, _family, _filter):
+		grid.add_child(_card_tile(item["lineage"], item["level"], available, item["maxed"]))
 	if grid.get_child_count() == 0:
 		page.add_child(_label("Aucune carte dans ce filtre.", 26))
 
@@ -421,13 +412,6 @@ func _card_tile(lineage: String, level: int, available: bool, maxed: bool) -> Bu
 	_style_tile(tile, lineage == _lineage)
 	return tile
 
-
-func _is_hidden_quest(lineage: String) -> bool:
-	return _inventory.unlocked_level(lineage) == 0 and QuestConfig.is_exclusive_lineage(lineage)
-
-
-static func _has_max_level(lineage: String, level: int) -> bool:
-	return level > 0 and level >= MonsterLoader.lineage_max_level(lineage)
 
 func _prioritize_first_cards() -> void:
 	var visible_lineages := _card_buttons.keys().slice(0, 6)
@@ -501,7 +485,7 @@ func _improve(level: int) -> void:
 		"level": level,
 		"catalogue": {"family": _family, "lineage": _lineage, "filter": _filter, "offset": scroll.scroll_vertical},
 	})
-	if GameRoutes.go_with_override(tree, scene_changer, GameRoutes.LABORATORY_INCUBATION) != OK:
+	if GameRoutes.go_with_override(tree, scene_changer, ScreenId.LABORATORY_INCUBATION) != OK:
 		tree.remove_meta("laboratory_incubation")
 		_busy = false
 		_render()
@@ -514,17 +498,6 @@ func _style_tile(button: Button, selected: bool) -> void:
 		tint if selected else tint.darkened(0.73), 2, 12))
 	button.add_theme_stylebox_override("hover", UITheme.panel_style(
 		Color("#29293a"), tint.darkened(0.30), 2, 12))
-
-
-func _first_lineage() -> String:
-	for definition in MonsterLoader.get_all_monsters():
-		var id := str(definition["id"])
-		if MonsterLoader.monster_level(id) != 1 or MonsterLoader.monster_affinity(id) != _family:
-			continue
-		var lineage := MonsterLoader.monster_lineage(id)
-		if not _is_hidden_quest(lineage):
-			return lineage
-	return ""
 
 
 static func _accent_for(family: String) -> Color:

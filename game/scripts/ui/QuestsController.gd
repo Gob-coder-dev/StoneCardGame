@@ -2,6 +2,7 @@
 ## paliers cumulatifs. Les compteurs et les récompenses restent dans QuestService.
 extends Control
 
+const Sections := preload("res://scripts/ui/presentation/QuestSections.gd")
 const Routes := preload("res://scripts/ui/GameRoutes.gd")
 const QuestServiceModel := preload("res://scripts/application/quests/QuestService.gd")
 const Calendar := preload("res://scripts/domain/quests/QuestCalendar.gd")
@@ -76,7 +77,7 @@ func _close() -> void:
 	if not menu_swipe_allowed():
 		_reveal.dismiss()
 		return
-	Routes.go(get_tree(), Routes.MAIN_MENU)
+	Routes.go(get_tree(), ScreenId.MAIN_MENU)
 
 
 ## ─── Sections ────────────────────────────────────────────────────────────────
@@ -170,17 +171,15 @@ func _build(date: Dictionary = {}) -> void:
 	var unique: Array = view.get("unique", [])
 	for entry in daily:
 		daily_list.add_child(_quest_card(entry))
-	var finished := []
-	for entry in unique:
-		if entry["finished"]:
-			finished.append(entry)
-		elif entry.get("kind") == "secret" and entry["claimable"]:
-			var banner := SecretBanner.new()
-			banner.setup(entry, _claim)
-			_secret_list.add_child(banner)
-			_secret_list.show()
-		else:
-			unique_list.add_child(_quest_card(entry))
+	var sections := Sections.group(unique)
+	var finished: Array = sections["finished"]
+	for entry in sections["secrets"]:
+		var banner := SecretBanner.new()
+		banner.setup(entry, _claim)
+		_secret_list.add_child(banner)
+		_secret_list.show()
+	for entry in sections["active"]:
+		unique_list.add_child(_quest_card(entry))
 	if not finished.is_empty():
 		_add_archive(finished)
 	_unique_subtitle.text = "%d / %d terminées" % [finished.size(), unique.size()]
@@ -303,7 +302,7 @@ func _objectives(entry: Dictionary) -> HFlowContainer:
 	for id in entry.get("families", {}):
 		var progress: Dictionary = entry["families"][id]
 		var count := int(progress["count"])
-		var target := int(entry["family_goal"])
+		var target := int(progress["target"])
 		var caption := "Reçu" if progress["paid"] else "%d/%d" % [count, target]
 		row.add_child(_objective(SoulDisplay.icon(id), caption, _god_name(id),
 			count >= target or progress["paid"], progress["paid"]))

@@ -247,8 +247,8 @@ func _restore_name_focus() -> void:
 func set_gods(human_god: Dictionary, ai_god: Dictionary) -> void:
 	_human_god_id = str(human_god.get("id", ""))
 	_ai_god_id = str(ai_god.get("id", ""))
-	_human_help.visible = PowerHelp.BY_GOD.has(_human_god_id)
-	_ai_help.visible = PowerHelp.BY_GOD.has(_ai_god_id)
+	_human_help.visible = not PowerHelp.powers(_human_god_id).is_empty()
+	_ai_help.visible = not PowerHelp.powers(_ai_god_id).is_empty()
 	_human_portrait.setup(human_god)
 	_ai_portrait.setup(ai_god)
 	_human_god.text = str(human_god.get("name", "Dieu"))

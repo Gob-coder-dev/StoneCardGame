@@ -85,7 +85,7 @@ func _sync_gate_activations(state: StateModel) -> bool:
 				or state.is_activated(quest_id) or not _is_accessible(definition):
 			continue
 		var metric := str(definition.get("metric", ""))
-		var baseline := _metrics.value(metric) if MetricsModel.is_derived(metric) \
+		var baseline := _metrics.value(metric, definition) if MetricsModel.is_derived(metric) \
 			else state.counter(metric, false)
 		state.activate(quest_id, baseline)
 		changed = true

@@ -8,6 +8,7 @@ const Calendar := preload("res://scripts/domain/quests/QuestCalendar.gd")
 const CHECK_INTERVAL := 0.25
 const BUILD_INTERVAL := 0.08
 
+var _paths := Routes.menu_paths()
 var _pages: Dictionary[String, Control] = {}
 var _keys: Dictionary[String, Array] = {}
 var _wanted: Array[String] = []
@@ -24,15 +25,15 @@ func setup(can_prepare: Callable) -> void:
 
 func synchronize() -> void:
 	var scene := get_tree().current_scene as Control
-	if scene == null or not Routes.MAIN_MENUS.has(scene.scene_file_path):
+	if scene == null or not _paths.has(scene.scene_file_path):
 		clear()
 		return
 	_active = scene
 	_wanted.clear()
-	var index := Routes.MAIN_MENUS.find(scene.scene_file_path)
+	var index := _paths.find(scene.scene_file_path)
 	for neighbor in [index - 1, index + 1]:
-		if neighbor >= 0 and neighbor < Routes.MAIN_MENUS.size():
-			_wanted.append(Routes.MAIN_MENUS[neighbor])
+		if neighbor >= 0 and neighbor < _paths.size():
+			_wanted.append(_paths[neighbor])
 	for path in _pages.keys():
 		if not _wanted.has(path) or not is_instance_valid(_pages[path]) or _keys[path] != _state_key(path):
 			_discard(path)

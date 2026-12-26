@@ -349,8 +349,8 @@ func _test_god_selector_ui() -> void:
 	var portraits_loaded := true
 	for option in options.get_children():
 		portraits_loaded = portraits_loaded and option.get_node("Content/Portrait").has_portrait()
-	_check(menu.visible and options.columns == 3 and options.get_child_count() == 7 and portraits_loaded,
-		"le tiroir affiche les portraits de Sans dieu et des six dieux")
+	_check(menu.visible and options.columns == 3 and options.get_child_count() == 1 + PlayerData.unlocked_god_ids().size() and portraits_loaded,
+		"le tiroir affiche les portraits de Sans dieu et des dieux débloqués")
 	_check(page.god_portrait.has_portrait() and page.god_name.text == "VÉSKAR"
 		and page.get_node("Content/Scroll/Page/GodDeckPanel/GodDeckContent/GodDeckRow/IdentityDeck/DeckSlots").get_child_count() == 3,
 		"le panneau associe un grand portrait à l'identité du dieu et à ses trois decks")

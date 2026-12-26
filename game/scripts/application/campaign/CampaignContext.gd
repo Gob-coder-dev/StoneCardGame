@@ -91,6 +91,9 @@ func take_requested_node() -> String:
 
 
 func deck_problem(node: CampaignNode, player_deck: Array) -> String:
+	if not PlayerData.player_god_id.is_empty() \
+			and PlayerData.player_god_id not in DivineCatalog.ids(DivineCatalog.CAMPAIGN):
+		return "Choisissez un dieu de la campagne ou un deck neutre."
 	var deck_is_valid := DeckRules.is_deck_valid(MonsterLoader, player_deck, PlayerData.player_god_id)
 	if node.allows_incomplete_player_deck():
 		deck_is_valid = player_deck.size() >= node.player_hand_size() \
@@ -177,7 +180,8 @@ func _match_setup_problem(node: CampaignNode, built: Dictionary, player_count: i
 
 func _prepare_mode_session(built: Dictionary) -> Dictionary:
 	var opponent: Dictionary = built.get("opponent", {})
-	var session := CampaignModeSession.new()
+	var preparation := ModePreparationService.new([], DivineCatalog.ids(DivineCatalog.CAMPAIGN))
+	var session := CampaignModeSession.new(preparation)
 	var result := session.configure(built.get("mode_config", {}), {
 		"name": PlayerData.player_name,
 		"god_id": PlayerData.player_god_id,

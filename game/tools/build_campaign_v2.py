@@ -18,7 +18,7 @@ from campaign_builder.reward_model import assign_rewards
 
 ROOT = Path(__file__).resolve().parents[1]
 LIBRARY = json.loads((ROOT / "tools" / "campaign_deck_library.json").read_text(encoding="utf-8"))
-GODS = ["veskar", "nerava", "kharun", "ilyr", "sylkha", "enigma"]
+GODS = json.loads((ROOT / "data" / "divine_catalog.json").read_text(encoding="utf-8"))["campaign"]
 GODS_DATA = {str(g["id"]): g for g in json.loads((ROOT / "data" / "gods.json").read_text(encoding="utf-8"))["gods"]}
 BALANCE_CONFIG = json.loads((ROOT / "data" / "campaign" / "authoring" / "balance_stages.json").read_text(encoding="utf-8"))
 REWARD_CONFIG = json.loads((ROOT / "data" / "campaign" / "authoring" / "reward_profiles.json").read_text(encoding="utf-8"))

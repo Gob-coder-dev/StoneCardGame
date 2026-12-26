@@ -148,7 +148,7 @@ func _build_series_view() -> Dictionary:
 			var winner := str(MonsterLoader.get_god(player).get("name", "Sans dieu"))
 			var medals: Array = PlayerData.pantheon_results().get(opponent, [])
 			view["caption"] = "%s contre %s" % [winner, _opponent_name]
-			view["note"] = "%d/%d médailles" % [medals.size(), MonsterLoader.get_all_gods().size()]
+			view["note"] = "%d/%d médailles" % [medals.size(), DivineCatalog.ids(DivineCatalog.PANTHEON).size()]
 	return view
 
 
@@ -446,8 +446,8 @@ func _on_next_level() -> void:
 		if not bool(prepared.get("ok", false)):
 			_show_action_error(str(prepared.get("reason", "Manche suivante impossible.")))
 			return
-		Routes.go(get_tree(), Routes.CAMPAIGN_PREPARATION
-			if bool(prepared.get("requires_draft", false)) else Routes.PRE_BATTLE)
+		Routes.go(get_tree(), ScreenId.CAMPAIGN_PREPARATION
+			if bool(prepared.get("requires_draft", false)) else ScreenId.PRE_BATTLE)
 		return
 
 func _next_level_entries() -> Array:
@@ -574,7 +574,7 @@ func _on_next_level_pressed(node_id: String) -> void:
 	if node_id == "":
 		return
 	CampaignContext.request_node(node_id)
-	Routes.go_with_override(get_tree(), scene_changer, Routes.CAMPAIGN_MAP)
+	Routes.go_with_override(get_tree(), scene_changer, ScreenId.CAMPAIGN_MAP)
 
 
 func _on_replay() -> void:
@@ -585,17 +585,17 @@ func _on_replay() -> void:
 		if problem != "":
 			_show_action_error(problem)
 			return
-		Routes.go(get_tree(), Routes.PRE_BATTLE)
+		Routes.go(get_tree(), ScreenId.PRE_BATTLE)
 		return
 	if _campaign:
 		var replay := CampaignContext.replay_current()
 		if not bool(replay.get("ok", false)):
 			_show_action_error(str(replay.get("reason", "Revanche impossible.")))
 			return
-		Routes.go(get_tree(), Routes.CAMPAIGN_PREPARATION
-			if bool(replay.get("needs_preparation", false)) else Routes.PRE_BATTLE)
+		Routes.go(get_tree(), ScreenId.CAMPAIGN_PREPARATION
+			if bool(replay.get("needs_preparation", false)) else ScreenId.PRE_BATTLE)
 		return
-	Routes.go(get_tree(), Routes.PRE_BATTLE)
+	Routes.go(get_tree(), ScreenId.PRE_BATTLE)
 
 
 ## Le choix d'un autre niveau passe par la carte de campagne.
@@ -607,19 +607,19 @@ func _on_level_select() -> void:
 				"player": BattleContext.effective_player_god_id(),
 			})
 		BattleContext.clear_campaign_node()
-		Routes.go(get_tree(), Routes.BOSS_CHALLENGES)
+		Routes.go(get_tree(), ScreenId.BOSS_CHALLENGES)
 		return
 	if _campaign:
 		CampaignContext.focus_node_id = BattleContext.campaign_node_id
-		Routes.go(get_tree(), Routes.CAMPAIGN_MAP)
+		Routes.go(get_tree(), ScreenId.CAMPAIGN_MAP)
 		return
-	Routes.go(get_tree(), Routes.CAMPAIGN_MAP)
+	Routes.go(get_tree(), ScreenId.CAMPAIGN_MAP)
 
 
 func _on_menu() -> void:
 	if _challenge:
 		BattleContext.clear_campaign_node()
-	Routes.go(get_tree(), Routes.MAIN_MENU)
+	Routes.go(get_tree(), ScreenId.MAIN_MENU)
 
 
 func _show_action_error(message: String) -> void:

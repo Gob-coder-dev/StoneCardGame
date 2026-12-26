@@ -1,8 +1,5 @@
-## Noms canoniques des scènes qui composent la boucle de jeu.
-##
-## Les contrôleurs ne recopient plus de chemins `res://` : une scène renommée
-## ne demande qu'une modification ici. `go()` centralise aussi le diagnostic
-## d'un changement de scène impossible au lieu de laisser une erreur muette.
+## Résout les destinations avant le cache, les transitions et les interceptions de test.
+## Les chemins canoniques restent aussi les identifiants historiques des scénarios.
 class_name GameRoutes
 extends RefCounted
 
@@ -24,17 +21,55 @@ const CAMPAIGN_RESULT := "res://scenes/menus/Result.tscn"
 const PVP_LOBBY := "res://scenes/menus/PvpLobby.tscn"
 const PVP_PREPARATION := "res://scenes/menus/PvpPreparation.tscn"
 const PVP_RESULT := "res://scenes/menus/PvpResult.tscn"
-const MAIN_MENUS: Array[String] = [LABORATORY, COLLECTION, MAIN_MENU, QUESTS, HOW_TO_PLAY]
+const MOBILE := {
+	ScreenId.MAIN_MENU: MAIN_MENU,
+	ScreenId.LABORATORY: LABORATORY,
+	ScreenId.LABORATORY_INCUBATION: LABORATORY_INCUBATION,
+	ScreenId.COLLECTION: COLLECTION,
+	ScreenId.HOW_TO_PLAY: HOW_TO_PLAY,
+	ScreenId.STATS: STATS,
+	ScreenId.QUESTS: QUESTS,
+	ScreenId.CAMPAIGN_MAP: CAMPAIGN_MAP,
+	ScreenId.BOSS_CHALLENGES: BOSS_CHALLENGES,
+	ScreenId.FREE_COMBAT: FREE_COMBAT,
+	ScreenId.CAMPAIGN_PREPARATION: CAMPAIGN_PREPARATION,
+	ScreenId.PRE_BATTLE: PRE_BATTLE,
+	ScreenId.BOARD: BOARD,
+	ScreenId.CAMPAIGN_RESULT: CAMPAIGN_RESULT,
+	ScreenId.PVP_LOBBY: PVP_LOBBY,
+	ScreenId.PVP_PREPARATION: PVP_PREPARATION,
+	ScreenId.PVP_RESULT: PVP_RESULT,
+}
+
+## Ordre commun à la barre mobile, au balayage et au préchargement.
+const TABS: Array[String] = [
+	ScreenId.LABORATORY, ScreenId.COLLECTION, ScreenId.MAIN_MENU, ScreenId.QUESTS, ScreenId.HOW_TO_PLAY,
+]
+
+
+static func resolve(destination: String, scenes: Dictionary = MOBILE) -> String:
+	# Les appelants historiques (scénario, tests) peuvent fournir le chemin canonique.
+	if destination.begins_with("res://"):
+		return destination
+	return scenes.get(destination, "")
+
+
+static func menu_paths() -> Array[String]:
+	var paths: Array[String] = []
+	for destination in TABS:
+		paths.append(resolve(destination))
+	return paths
 
 
 static func open_laboratory(tree: SceneTree, family: String, lineage: String = "") -> Error:
 	tree.set_meta("laboratory_target", {"family": family, "lineage": lineage})
-	return go(tree, LABORATORY)
+	return go(tree, ScreenId.LABORATORY)
 
 
-static func go(tree: SceneTree, scene_path: String) -> Error:
+static func go(tree: SceneTree, destination: String) -> Error:
+	var scene_path := resolve(destination)
 	if tree == null or scene_path.is_empty() or not ResourceLoader.exists(scene_path, "PackedScene"):
-		push_error("GameRoutes: scène introuvable '%s'." % scene_path)
+		push_error("GameRoutes: scène introuvable '%s'." % destination)
 		return ERR_FILE_NOT_FOUND
 	var menus := tree.root.get_node_or_null("MenuNavigation")
 	if menus != null and menus.navigate_to(scene_path):
@@ -51,8 +86,8 @@ static func go(tree: SceneTree, scene_path: String) -> Error:
 ## Point d'entrée commun aux contrôleurs testables. Une suite peut injecter un
 ## changement de scène sans que chaque écran recopie ce branchement.
 static func go_with_override(tree: SceneTree, override: Callable,
-		scene_path: String) -> Error:
+		destination: String) -> Error:
 	if override.is_valid():
-		override.call(scene_path)
+		override.call(resolve(destination))
 		return OK
-	return go(tree, scene_path)
+	return go(tree, destination)

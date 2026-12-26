@@ -211,9 +211,8 @@ func _refresh_rewards(summary: Dictionary) -> void:
 	if divine > 0:
 		var god := str(summary.get("opponent_god_id", ""))
 		if bool(rewards.get("marathon", false)):
-			for family in PlayerInventory.family_ids():
-				if family != "neutral":
-					souls_row.add_child(SoulDisplay.amount(family, divine, 30))
+			for family in DivineCatalog.ids(DivineCatalog.ORIGINAL):
+				souls_row.add_child(SoulDisplay.amount(family, divine, 30))
 		elif god != "":
 			souls_row.add_child(SoulDisplay.amount(god, divine, 30))
 		elif bool(summary.get("opponent_god_unknown", false)):

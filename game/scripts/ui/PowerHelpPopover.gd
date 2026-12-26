@@ -73,7 +73,7 @@ func _ready() -> void:
 
 
 func open_for_god(god_id: String, anchor: Button) -> void:
-	var powers: Array = PowerHelp.BY_GOD.get(god_id, [])
+	var powers: Array = PowerHelp.powers(god_id)
 	if powers.is_empty():
 		return
 	_anchor = anchor

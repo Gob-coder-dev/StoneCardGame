@@ -738,7 +738,7 @@ func _check_pantheon_reward(page: Control, profile: Dictionary) -> void:
 		"Panthéon : aucune médaille proposée Sans dieu")
 	popup.dismiss()
 	state["player_god_id"] = "veskar"
-	state["pantheon"]["veskar"] = MonsterLoader.get_all_gods().map(func(god): return god["id"])
+	state["pantheon"]["veskar"] = DivineCatalog.ids(DivineCatalog.PANTHEON)
 	PlayerData._apply_profile(state)
 	await _tap(_center(opener))
 	_check(popup.reward.visible and popup.medal_label.text == "Collection complète"
@@ -1249,7 +1249,7 @@ func _check_board_hold() -> void:
 			_check(state.human_hand.size() == DeckRules.DECK_SIZE and board._selected_monster_id == id,
 				"terrain : sortir du plateau avant le délai conserve la carte")
 			_press(start)
-			await get_tree().create_timer(0.34).timeout
+			await get_tree().create_timer(BoardView.PLACEMENT_HOLD_SECONDS + 0.05).timeout
 			_drag(outside, outside - start)
 			_release(outside)
 			await _settle()
@@ -1257,7 +1257,7 @@ func _check_board_hold() -> void:
 				and board._selected_monster_id == id and card.hand_lift() > 0 and is_equal_approx(card.modulate.a, 1.0),
 				"terrain : lâcher hors plateau conserve la sélection et retire la copie")
 			_press(start)
-			await get_tree().create_timer(0.34).timeout
+			await get_tree().create_timer(BoardView.PLACEMENT_HOLD_SECONDS + 0.05).timeout
 			_release(start, true)
 			await _settle()
 			_check(not board._card_drag.is_dragging() and board._selected_monster_id == id
@@ -1265,13 +1265,13 @@ func _check_board_hold() -> void:
 				"terrain : une annulation système après maintien ne pose rien")
 			_press(start)
 			_drag(end, end - start)
-		await get_tree().create_timer(0.22).timeout
+		await get_tree().create_timer(BoardView.PLACEMENT_HOLD_SECONDS * 0.5).timeout
 		_check(not board._card_drag.is_dragging() and state.human_hand.size() == DeckRules.DECK_SIZE,
 			"terrain : le mouvement initial ne pose rien avant le relâchement " + device)
-		await get_tree().create_timer(0.12).timeout
+		await get_tree().create_timer(BoardView.PLACEMENT_HOLD_SECONDS).timeout
 		_check(board._card_drag.is_dragging() and view._drop_target == second and card.modulate.a < 1.0
 			and state.human_hand.size() == DeckRules.DECK_SIZE,
-			"terrain : après 0,3 s la visée apparaît sur la case rejointe dès l'appui " + device)
+			"terrain : après le seuil de maintien la visée apparaît sur la case rejointe dès l'appui " + device)
 		if mouse:
 			_mouse_move(start)
 		else:
@@ -1317,8 +1317,8 @@ func _check_board_hold() -> void:
 	var point := _center(slot) - Vector2(0, slot.size.y * 0.30)
 	await _tap(_center(still.hand_view.card_at(0)))
 	_press(point)
-	await get_tree().create_timer(0.34).timeout
-	_check(still._card_drag.is_dragging(), "terrain : un maintien immobile affiche la carte dès 0,3 s")
+	await get_tree().create_timer(BoardView.PLACEMENT_HOLD_SECONDS + 0.05).timeout
+	_check(still._card_drag.is_dragging(), "terrain : un maintien immobile affiche la carte après le seuil prévu")
 	_release(point)
 	await _settle()
 	_check(current.get_cell(cell.x, cell.y).owner == GameState.PLAYER_HUMAN
